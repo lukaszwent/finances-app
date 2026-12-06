@@ -1,8 +1,8 @@
 import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { MatSlideToggle } from '@angular/material/slide-toggle';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [MatSlideToggle],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
