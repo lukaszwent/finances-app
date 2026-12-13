@@ -1,44 +1,59 @@
-# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
-
-# Compiled output
+# ==========================================
+# Angular & Build Artifacts
+# ==========================================
 /dist
 /tmp
 /out-tsc
 /bazel-out
+/.angular/cache
 
-# Node
+# ==========================================
+# Dependencies & Package Managers
+# ==========================================
 /node_modules
-npm-debug.log
-yarn-error.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
 
-# IDEs and editors
-.idea/
-.project
-.classpath
-.c9/
-*.launch
-.settings/
-*.sublime-workspace
+# ==========================================
+# Testing (Vitest & Playwright)
+# ==========================================
+/coverage
+/.vitest
+/test-results
+/playwright-report
+/playwright/.cache
+/blob-report
 
-# Visual Studio Code
+# ==========================================
+# AI Agents, MCP & Local Env
+# ==========================================
+# Tracked in Git: GEMINI.md, docs/, and .agents/skills/
+# Ignored: local MCP config (may contain API keys like Context7) and cache/logs
+.agents/mcp_config.json
+.agents/.cache/
+.agents/logs/
+.gemini/
+
+# Environment variables (API keys)
+.env
+.env.local
+.env.*.local
+
+# ==========================================
+# IDEs & OS
+# ==========================================
 .vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
-!.vscode/mcp.json
-.history/*
-
-# Miscellaneous
-/.angular/cache
-.sass-cache/
-/connect.lock
-/coverage
-/libpeerconnection.log
-testem.log
-/typings
-__screenshots__/
-
-# System files
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
 .DS_Store
 Thumbs.db

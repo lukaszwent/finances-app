@@ -1,6 +1,7 @@
 import { sameTag, SheriffConfig } from '@softarc/sheriff-core';
 
 export const config: SheriffConfig = {
+  version: 1,
   enableBarrelLess: true,
   modules: {
     'src/app/domains/<domain>/feature-<name>': ['domain:<domain>', 'type:feature'],
@@ -12,8 +13,8 @@ export const config: SheriffConfig = {
     root: '*',
     'domain:*': [sameTag, 'domain:shared'],
     'type:feature': ['type:ui', 'type:data', 'type:util'],
-    'type:ui': ['type:data', 'type:util'],
-    'type:data': ['type:util'],
-    'type:util': [],
+    'type:ui': ['type:ui', 'type:data', 'type:util'],
+    'type:data': ['type:data', 'type:util'],
+    'type:util': ['type:util'],
   },
 };

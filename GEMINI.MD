@@ -1,45 +1,35 @@
-# Projekt: Aplikacja Angular (Local-First -> Desktop/Mobile)
+# Project: Local-First Finance App (Angular v22+ -> PWA / Mobile)
 
-## 1. Stack Technologiczny i Paradygmat
+## 1. Tech Stack & Angular v22+ Rules
 
-- **Framework:** Angular (najnowsza wersja, wyłącznie **Standalone Components**, `ngModules` są zakazane).
-- **Reaktywność i Stan:** Wyłącznie **Angular Signals** (`signal`, `computed`, `effect`, `input()`, `output()`, `model()`). Nie używaj dekoratorów `@Input()` ani `@Output()`.
-- **Szablony:** Wyłącznie nowa składnia control flow (`@if`, `@for` z obowiązkowym `track`, `@switch`). Nie używaj `*ngIf`, `*ngFor`, `*ngSwitch`.
-- **UI & Styling:** Angular Material (bezpośrednie ścieżki importów, np. `@angular/material/button`) + SCSS. Projektuj widoki _mobile-first_ (responsywne pod PWA, przyszły Capacitor oraz Tauri).
-- **Baza danych (Local-First):** Dexie.js (IndexedDB). Brak SSR (`ssr: false`).
+- **Architecture:** Strictly Standalone Components (`NgModules` forbidden). Do NOT set `standalone: true` or `changeDetection: ChangeDetectionStrategy.OnPush` (`OnPush` is default in v22+).
+- **Reactivity:** Exclusively Signals (`signal`, `computed`, `linkedSignal`, `effect`, `input()`, `output()`, `model()`). No `@Input()`, `@Output()`, or `.mutate()`.
+- **Templates:** Built-in control flow (`@if`, `@for` with `track`, `@switch`). No `*ngIf`, `*ngFor`, `*ngSwitch`, `ngClass`, `ngStyle`, or `CommonModule`.
+- **Components & DI:** Use `host: {}` instead of `@HostBinding`/`@HostListener`. Use `inject()` instead of constructors. Prefer `@Service` over `@Injectable({ providedIn: 'root' })` for new singletons. Lazy-load feature routes.
+- **Forms:** Prefer Signal Forms (`@angular/forms/signals`), fallback to Reactive Forms.
+- **UI & Design (MVP):** Angular Material (direct imports like `@angular/material/button`) + mobile-first SCSS (390px baseline, touch targets min 44x44px, WCAG AA contrast, safe-area padding for future Capacitor/PWA).
+- **Persistence:** Dexie.js (IndexedDB), `ssr: false`.
 
-## 2. Architektura i Struktura Folderów (Angular Architects / Sheriff)
+## 2. TypeScript Rules
 
-Projekt jest podzielony na izolowane **domeny** (`src/app/domains/<domena>`) oraz warstwy: `feature`, `ui`, `data`, `util`.
+- Strict mode, no `any` (use `unknown`), prefer inference, use `satisfies` over `as`.
+- Model async/UI state with discriminated unions (`idle | loading | success | error`), never multiple booleans.
 
-### Struktura każdej domeny:
+## 3. Sheriff Domain Architecture (`src/app/domains/<domain>/`)
 
-- `domains/<domena>/feature/` – Smart components (kontenery). Łączą warstwę `data` z `ui`, obsługują routing i akcje użytkownika.
-- `domains/<domena>/ui/` – Dumb components (prezentacyjne). Komunikują się **wyłącznie** przez `input()` i `output()`. **Zakaz wstrzykiwania serwisów i repozytoriów.**
-- `domains/<domena>/data/` – Modele domenowe, repozytoria Dexie.js / HTTP, serwisy stanu oparte o Signals.
-- `domains/<domena>/util/` – Czyste funkcje pomocnicze, walidatory, mappery (bez zależności od Angular DI i UI).
+- Layers: `feature-<name>` (smart containers), `ui-<name>` (dumb, `input()`/`output()`/`model()` only, NO DI/services), `data` (models, abstract repos, Dexie repos, Signal state), `util-<name>` (pure functions, no Angular DI).
+- **Barrel-Less (`enableBarrelLess: true`):** NO `index.ts` files. Same-domain imports use relative paths; shared imports use `@finances-app/shared/...`. Private files go in `internal/`.
+- **Boundaries:** `domain:A` cannot import `domain:B`. `feature` -> `ui, data, util`; `ui` -> `ui, util, data (types only)`; `data` -> `data, util`; `util` -> `util`.
 
-### Ścisłe reguły zależności i hermetyzacji (ESLint Sheriff `enableBarrelLess: true`):
+## 4. Local-First Data Pattern
 
-1. **Brak plików `index.ts` (Barrel-Less):** Nie twórz plików `index.ts` w modułach domenowych. Importuj bezpośrednio konkretne pliki z innych dozwolonych modułów (np. `../data/task.repository`).
-2. **Hermetyzacja przez `internal/`:** Wszystkie pliki w module są domyślnie publiczne dla uprawnionych warstw. Jeśli plik pomocniczy ma być prywatny wyłącznie dla danego modułu (np. `feature-list`), umieść go w podfolderze `internal/` (np. `feature-list/internal/...`).
-3. **Izolacja domen (`domain:*`):** Kod w `domains/A` **nie może** importować niczego z `domains/B`. Wspólny kod umieszczaj w `src/app/shared/`.
-4. **Hierarchia warstw (`type:*`):**
-   - `type:feature` -> może importować z `type:ui`, `type:data`, `type:util` oraz `domain:shared`.
-   - `type:ui` -> może importować tylko z `type:util` (oraz `type:data` wyłącznie dla typów/interfejsów modeli, jeśli zezwala na to `sheriff.config.ts`).
-   - `type:data` -> może importować tylko z `type:util` oraz `domain:shared`.
-   - `type:util` -> brak zależności od innych warstw (`[]`).
+- Never call `Dexie` or `localStorage` from `feature-*` or `ui-*`.
+- Abstract every repository (`abstract class XRepository`) in `data/`, bound via DI to `DexieXRepository`.
+- Every entity requires: `id: string` (`crypto.randomUUID()`), `createdAt: number`, `updatedAt: number`, `deletedAt: number | null` (soft delete).
 
-## 3. Wzorzec Danych (Gotowość pod przyszły Backend)
+## 5. Verification Loop (Run Before Finishing Any Task)
 
-- Komponenty i serwisy UI nie mogą bezpośrednio wywoływać `Dexie` ani `localStorage`.
-- Dostęp do danych musi być ukryty za abstrakcyjnym repozytorium (np. `abstract class TaskRepository`) w warstwie `data`, z implementacją `DexieTaskRepository` podpiętą w DI.
-- Wszystkie encje muszą używać UUID (`crypto.randomUUID()`) jako `id` oraz zawierać pole `updatedAt: number` pod przyszłą synchronizację z backendem.
-
-## 4. Pętla Weryfikacji (Obowiązkowa po każdym zadaniu)
-
-Zadanie uznaje się za ukończone dopiero wtedy, gdy wszystkie poniższe komendy przejdą bez błędów:
-
-1. `npm run lint` (weryfikuje reguły Angular ESLint oraz granice architektoniczne `@softarc/eslint-plugin-sheriff`).
-2. `npx prettier --write .` (formatuje zmodyfikowane pliki).
-3. `npm run build` (potwierdza poprawność kompilacji TypeScript i szablonów).
+1. `npm run lint`
+2. `npx prettier --write .`
+3. `npm run build`
+4. `npm test -- --run`

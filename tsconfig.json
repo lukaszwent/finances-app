@@ -12,7 +12,10 @@
     "experimentalDecorators": true,
     "importHelpers": true,
     "target": "ES2022",
-    "module": "preserve"
+    "module": "preserve",
+    "paths": {
+      "@finances-app/*": ["./src/app/domains/*"]
+    }
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,
@@ -27,9 +30,5 @@
     {
       "path": "./tsconfig.spec.json"
     }
-  ],
-  "baseUrl": ".",
-  "paths": {
-    "@finances-app/*": ["src/app/domains/*"]
-  }
+  ]
 }
