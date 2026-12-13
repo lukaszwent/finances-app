@@ -1,59 +1,55 @@
-# 03. Środowisko macOS: Desktop (Tauri v2), PWA oraz Przyszły Mobile (Capacitor)
+# 03. macOS Environment: Desktop (Tauri v2), PWA & Future Mobile (Capacitor)
 
-Ten dokument jest praktycznym przewodnikiem dla programisty Angulara pracującego na **macOS**, który pierwszy raz buduje z aplikacji webowej natywną aplikację desktopową oraz planuje jej późniejsze przeniesienie na telefon.
+This guide is a practical walkthrough for an Angular developer on **macOS** packaging a web app into a native desktop app and preparing for future mobile deployment.
 
 ---
 
-## 1. Jak z Jednego Projektu Angular Powstaje Desktop i Mobile?
+## 1. One Angular Codebase -> Desktop & Mobile
 
-W tym projekcie **nie piszemy osobnego kodu w Swift, Rust ani Kotlinie dla interfejsu użytkownika**. Cała aplikacja to Twój projekt **Angular 22** (z wyłączonym SSR: `ssr: false`), który po uruchomieniu `npm run build` generuje statyczną paczkę HTML/CSS/JS w folderze:
+We **do not write separate Swift, Rust, or Kotlin UI code**. The entire app is **Angular 22** (`ssr: false`), which compiles via `npm run build` into static files in:
 
 ```text
 dist/finances-app/browser/
 ```
 
-Tę samą paczkę możemy uruchamiać na trzy sposoby:
+The same bundle runs in three ways:
 
 ```mermaid
 flowchart LR
-    ANG["Kod Angular 22 + Dexie.js\n(src/)"] -->|"npm run build"| DIST["Statyczny Build\n(dist/finances-app/browser)"]
-    DIST --> PWA["1. Web / PWA\n(Chrome / Safari 'Dodaj do Docka')"]
-    DIST --> TAURI["2. Desktop macOS (Tauri v2)\nNatywny plik .app / .dmg (~10 MB)"]
-    DIST --> CAP["3. Mobile iOS & Android (Capacitor)\nProjekt Xcode / Android Studio"]
+    ANG["Angular 22 + Dexie.js\n(src/)"] -->|"npm run build"| DIST["Static Build\n(dist/finances-app/browser)"]
+    DIST --> PWA["1. Web / PWA\n(Chrome / Safari 'Add to Dock')"]
+    DIST --> TAURI["2. macOS Desktop (Tauri v2)\nNative .app / .dmg (~10 MB)"]
+    DIST --> CAP["3. Mobile iOS & Android (Capacitor)\nXcode / Android Studio Project"]
 ```
 
-### Dlaczego Tauri v2 zamiast Electrona na macOS?
+### Why Tauri v2 Instead of Electron on macOS?
 
-| Cecha                             | Tauri v2 (Rekomendowane)                                                                                                            | Electron                                                        |
-| :-------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------- |
-| **Rozmiar pliku `.dmg` / `.app`** | **~8–12 MB**                                                                                                                        | ~200–300 MB                                                     |
-| **Zużycie RAM**                   | Bardzo niskie (używa wbudowanego w macOS silnika WebKit)                                                                            | Wysokie (pakuje własną kopię przeglądarki Chromium)             |
-| **Integracja z Angular**          | Wskazuje bezpośrednio na `http://localhost:4200` w trybie dev i na `dist/finances-app/browser` w prod                               | Wymaga konfiguracji procesu głównego Node.js i preload skryptów |
-| **Czy trzeba pisać kod w Rust?**  | **Nie!** W naszym MVP cała logika i baza Dexie.js działają w Angularze. Rust służy wyłącznie jako gotowy kompilator okna natywnego. | Nie                                                             |
+| Feature                  | Tauri v2 (Recommended)                                                                    | Electron                                             |
+| :----------------------- | :---------------------------------------------------------------------------------------- | :--------------------------------------------------- |
+| **`.dmg` / `.app` size** | **~8–12 MB**                                                                              | ~200–300 MB                                          |
+| **RAM usage**            | Very low (uses macOS built-in WebKit)                                                     | High (bundles its own Chromium instance)             |
+| **Angular integration**  | Points directly to `http://localhost:4200` in dev and `dist/finances-app/browser` in prod | Requires Node.js main process & preload script setup |
+| **Need to write Rust?**  | **No.** All logic and Dexie.js run in Angular; Rust is only the native window shell.      | No                                                   |
 
 ---
 
-## 2. Co Doinstalować na macOS pod Aplikację Desktopową (Tauri v2)
+## 2. macOS Setup for Desktop App (Tauri v2)
 
-Większość narzędzi prawdopodobnie już masz (Node.js + npm działają w repozytorium). Do budowania natywnego pliku `.app` i instalatora `.dmg` na macOS potrzebujesz tylko dwóch rzeczy:
+### Step 1: Apple Xcode Command Line Tools
 
-### Krok 1: Narzędzia kompilatora Apple (Xcode Command Line Tools)
-
-Sprawdź w terminalu:
+Check in Terminal:
 
 ```bash
 xcode-select -p
 ```
 
-Jeśli nie są zainstalowane, uruchom:
+If not installed:
 
 ```bash
 xcode-select --install
 ```
 
-### Krok 2: Kompilator Rust (`rustup`) – wymagany przez Tauri CLI
-
-Zainstaluj oficjalnym skryptem (trwa ok. 1–2 minuty):
+### Step 2: Rust Toolchain (`rustup`) – Required by Tauri CLI
 
 ```bash
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
@@ -61,47 +57,45 @@ source "$HOME/.cargo/env"
 rustc --version
 ```
 
-### Krok 3: Dodanie Tauri CLI do projektu Angular (realizowane w Zadaniu 11)
-
-W katalogu projektu zainstalujemy CLI jako `devDependency` i zainicjalizujemy folder `src-tauri/`:
+### Step 3: Add Tauri CLI to the Angular Project (Task 11)
 
 ```bash
 npm install -D @tauri-apps/cli@^2.0.0
 npx tauri init
 ```
 
-Podczas `npx tauri init` ustawiamy:
+Configure `npx tauri init` with:
 
 - **Web assets path:** `../dist/finances-app/browser`
 - **Dev server URL:** `http://localhost:4200`
 - **Before dev command:** `npm run start`
 - **Before build command:** `npm run build`
 
-Od tego momentu:
+From then on:
 
-- `npm run tauri:dev` – odpala `ng serve` i otwiera natywne okno aplikacji macOS z Hot Reloadem!
-- `npm run tauri:build` – kompiluje Angulara produkcyjnie i tworzy gotową aplikację `Finances App.app` oraz instalator `.dmg` w `src-tauri/target/release/bundle/macos/`, którą możesz przeciągnąć do folderu `/Applications` na swoim Macu.
-
----
-
-## 3. Alternatywa Zero-Install: Instalacja jako PWA (Działa od Razu)
-
-Projekt posiada już skonfigurowany `@angular/service-worker` (`ngsw-config.json`). Oznacza to, że po zbudowaniu wersji produkcyjnej i zaserwowaniu jej przez HTTPS (lub `localhost`):
-
-- **Na macOS:** w Chrome/Brave klikasz ikonę instalacji w pasku adresu (lub w Safari: _Plik -> Dodaj do Docka_). Aplikacja otwiera się we własnym oknie bez paska przeglądarki i działa w 100% offline.
-- **Na iPhonie / Androidzie:** otwierasz adres aplikacji w Safari (iOS) lub Chrome (Android) i wybierasz **"Dodaj do ekranu początkowego"**.
+- `npm run tauri:dev` – starts `ng serve` and opens the native macOS window with hot reload.
+- `npm run tauri:build` – builds Angular for production and outputs `Finances App.app` + `.dmg` in `src-tauri/target/release/bundle/macos/`.
 
 ---
 
-## 4. Jak Przenieść Aplikację na Telefon w Przyszłości (Capacitor)
+## 3. Zero-Install Alternative: PWA
 
-Ponieważ od dnia pierwszego stosujemy w projekcie zasady:
+The project already includes `@angular/service-worker` (`ngsw-config.json`). After serving the production build over HTTPS (or `localhost`):
 
-1. **Widoki _mobile-first_** (responsywny layout: boczny panel na szerokim ekranie Maca, dolna nawigacja na wąskim ekranie telefonu, obsługa bezpiecznych stref ekranu `env(safe-area-inset-bottom)` dla notcha i paska Home na iPhonie).
-2. **Brak zależności od API przeglądarkowych niedostępnych w WebView** oraz brak SSR (`ssr: false`).
-3. **Abstrakcyjne repozytoria danych (`abstract class ...Repository`).**
+- **macOS:** click the install icon in Chrome/Brave or _File -> Add to Dock_ in Safari for a standalone offline window.
+- **iOS / Android:** open in Safari (iOS) or Chrome (Android) and tap **"Add to Home Screen"**.
 
-Przeniesienie gotowej aplikacji na telefon sprowadzi się do 4 komend:
+---
+
+## 4. Future Mobile Packaging (Capacitor)
+
+Because the project enforces from day one:
+
+1. **Mobile-first views** (responsive sidebar on macOS, bottom nav on mobile, `env(safe-area-inset-bottom)` support).
+2. **No SSR (`ssr: false`)** and no browser-only APIs unavailable in WebView.
+3. **Abstract data repositories (`abstract class ...Repository`).**
+
+Packaging for mobile takes 4 commands:
 
 ```bash
 npm install @capacitor/core
@@ -109,23 +103,17 @@ npm install -D @capacitor/cli
 npx cap init "Finances App" "com.financesapp.local" --web-dir dist/finances-app/browser
 ```
 
-Następnie:
+Then:
 
-- **Dla iPhone'a (na Twoim Macu):**
-  1. Instalujesz pełny **Xcode** z Mac App Store oraz `brew install cocoapods`.
-  2. `npm install @capacitor/ios && npx cap add ios`
-  3. `npm run build && npx cap sync ios && npx cap open ios` – otwiera projekt w Xcode gotowy do wgrania kablem/Wi-Fi na Twojego iPhone'a.
-- **Dla Androida:**
-  1. Instalujesz **Android Studio**.
-  2. `npm install @capacitor/android && npx cap add android`
-  3. `npm run build && npx cap sync android && npx cap open android`.
+- **iOS (on macOS):** install **Xcode** + `brew install cocoapods`, then `npm install @capacitor/ios && npx cap add ios && npm run build && npx cap sync ios && npx cap open ios`.
+- **Android:** install **Android Studio**, then `npm install @capacitor/android && npx cap add android && npm run build && npx cap sync android && npx cap open android`.
 
 ---
 
-## 5. Przechowywanie Danych Lokalnych i Bezpieczeństwo w MVP
+## 5. Local Data Storage & Safety in MVP
 
-- **Gdzie fizycznie leżą dane IndexedDB (Dexie.js)?**
-  - W aplikacji desktopowej **Tauri na macOS**: w dedykowanym katalogu systemowym użytkownika `~/Library/WebKit/<bundle-identifier>/WebsiteData/IndexedDB/` – dane są trwałe i niezależne od czyszczenia historii w Safari czy Chrome!
-  - W przeglądarce / **PWA**: w profilu przeglądarki dla danej domeny. Aplikacja przy starcie wywołuje `navigator.storage.persist()`, prosząc system o ochronę bazy przed automatycznym czyszczeniem pamięci podręcznej.
-- **Przenoszenie danych przed powstaniem Backendu:**
-  - W Zadaniu 10 budujemy funkcję **Eksport / Import pliku `.json`**. Możesz w 2 sekundy wyeksportować plik `finances-backup-2026-12.json` na Macu (np. na iCloud Drive / AirDrop) i zaimportować go na drugim komputerze lub telefonie.
+- **Where IndexedDB (Dexie.js) data lives:**
+  - **Tauri on macOS:** dedicated user directory `~/Library/WebKit/<bundle-identifier>/WebsiteData/IndexedDB/` — persistent and unaffected by clearing Safari/Chrome browser history.
+  - **Browser / PWA:** browser origin storage, protected via `navigator.storage.persist()` on startup.
+- **Cross-device transfer before Backend Sync:**
+  - Task 10 adds **`.json` Export / Import**, allowing instant backup and transfer (e.g. via iCloud Drive or AirDrop).

@@ -84,8 +84,8 @@ Open `http://localhost:4200/` in your browser.
 
 ## Documentation
 
-- [Architecture & Stack](docs/01-architektura-i-stack.md)
-- [Data Model & Financial Algorithms](docs/02-model-danych-i-algorytmy.md)
+- [Architecture & Stack](docs/01-architecture-and-stack.md)
+- [Data Model & Financial Algorithms](docs/02-data-model-and-algorithms.md)
 - [macOS Desktop, PWA & Mobile](docs/03-macos-desktop-pwa-mobile.md)
-- [Implementation Task Index](docs/tasks/00_indeks-zadan-mvp.md)
+- [Implementation Task Index](docs/tasks/00_mvp-task-index.md)
 - [Project Engineering Rules](GEMINI.MD)

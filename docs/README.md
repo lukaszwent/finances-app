@@ -1,93 +1,93 @@
-# Dokumentacja Projektu: Finances App (Budżet Domowy Pary + Tricount)
+# Project Documentation: Finances App (Couple Household Budget + Tricount)
 
-## 1. Wizja i Cel Aplikacji
+## 1. Vision & Goal
 
-**Finances App** to wieloplatformowa aplikacja typu **Local-First** (Desktop macOS, Web/PWA, z gotowością do przeniesienia na iOS/Android przez Capacitor oraz późniejszej synchronizacji z backendem), zaprojektowana dla **dwóch osób prowadzących wspólne gospodarstwo domowe**.
+**Finances App** is a cross-platform **Local-First** application (macOS Desktop, Web/PWA, ready for iOS/Android via Capacitor and future backend sync), designed for **two people sharing a household**.
 
-Aplikacja łączy w jednym spójnym narzędziu cztery kluczowe obszary, które zazwyczaj wymagają osobnych arkuszy kalkulacyjnych i kilku aplikacji:
+It unifies four core areas that normally require separate spreadsheets and multiple apps:
 
-1. **Inteligentny podział kosztów stałych i zmiennych wg proporcji przychodów** – zamiast dzielić każdy przelew na pół albo ręcznie liczyć procenty w Excelu, aplikacja wylicza udział każdej osoby na podstawie jej przychodów w danym miesiącu i **przypisuje całe konkretne opłaty do konkretnych osób** (np. Osoba A opłaca kredyt i ubezpieczenie, Osoba B opłaca wspólnotę i prąd, a wyliczone reszty obie osoby przelewają na Konto Wspólne na jedzenie i bieżące zakupy).
-2. **Elastyczna obsługa rachunków zmiennych (np. prąd, gaz, rozliczenia mediów)** – możliwość planowania miesiąca na podstawie prognozy, cyklu 1- lub 2-miesięcznego bądź stałej rezerwy miesięcznej, a następnie aktualizacji kwoty po otrzymaniu faktury z automatycznym przeliczeniem różnicy.
-3. **Harmonogram finansowy ("Kto, co, ile, gdzie i do kiedy wpłaca")** – przejrzysta oś czasu terminów wpływów wypłat oraz terminów opłat wraz ze wskazaniem konta docelowego/sposobu płatności i ostrzeżeniem o płynności finansowej (cashflow przed wypłatą).
-4. **Rozliczenia wydatków bieżących w stylu Tricount + Śledzenie finansów** – szybkie wpisywanie codziennych zakupów i wydatków ad-hoc (kto płacił, z jakiego konta, jak dzielimy: 50/50, proporcjonalnie wg dochodów, kwotowo lub 100% za drugą osobę), bieżące saldo kto komu ile jest winien, historia zwrotów oraz analityka wszystkich wydatków gospodarstwa domowego.
+1. **Smart Income-Proportional Splitting of Fixed & Variable Costs** – instead of splitting every bank transfer 50/50 or calculating percentages manually in Excel, the app computes each partner's share from their monthly income and **assigns whole specific bills to specific people** (e.g. Person A pays the mortgage and insurance, Person B pays HOA/rent and electricity, and both transfer the remaining amounts to the Joint Account for groceries and everyday purchases).
+2. **Flexible Variable Bill Handling (e.g. electricity, gas, utilities)** – supports planning the month with an estimate, a 1- or 2-month billing cycle, or a fixed monthly reserve, then updating the actual amount once the invoice arrives with automatic delta calculation.
+3. **Payment Schedule ("Who pays what, how much, where, and by when")** – a clear timeline of expected income dates and bill due dates with target accounts/payment hints and pre-payday cashflow warnings.
+4. **Tricount-Style Shared Expense Tracking & Analytics** – quick logging of everyday ad-hoc purchases (who paid, from which account, split mode: 50/50, proportional by income, exact amounts, percentage, or 100% for the other person), live net balance, settlement history, and household spending analytics.
 
 ---
 
-## 2. Życiowy Przykład Działania (Case Study)
+## 2. Real-World Case Study
 
-Załóżmy, że gospodarstwo domowe tworzą dwie osoby w grudniu (`2026-12`):
+Suppose a household of two people in December (`2026-12`):
 
-### Krok 1: Przychody i wyznaczenie proporcji
+### Step 1: Monthly Income & Split Ratio
 
-| Osoba       | Przychód netto w miesiącu | Termin wpływu        | Wyliczony udział w budżecie |
-| :---------- | ------------------------: | :------------------- | --------------------------: |
-| **Osoba A** |             `9 000,00 zł` | do 10. dnia miesiąca |                  **60,00%** |
-| **Osoba B** |             `6 000,00 zł` | do 10. dnia miesiąca |                  **40,00%** |
-| **Razem**   |        **`15 000,00 zł`** | —                    |                 **100,00%** |
+| Person       | Net Monthly Income | Expected Payday      | Calculated Budget Share |
+| :----------- | -----------------: | :------------------- | ----------------------: |
+| **Person A** |      `9 000,00 zł` | by the 10th of month |              **60.00%** |
+| **Person B** |      `6 000,00 zł` | by the 10th of month |              **40.00%** |
+| **Total**    | **`15 000,00 zł`** | —                    |             **100.00%** |
 
-### Krok 2: Wspólne koszty w danym miesiącu
+### Step 2: Shared Monthly Costs
 
-| Pozycja kosztowa       | Typ kosztu                        |  Kwota w miesiącu | Termin płatności  | Gdzie / Jak płacone           |
-| :--------------------- | :-------------------------------- | ----------------: | :---------------- | :---------------------------- |
-| **Kredyt hipoteczny**  | Stały (aktualizowany okresowo)    |     `3 500,00 zł` | do 10. dnia mies. | Autopobranie z konta Osoby A  |
-| **Ubezpieczenie**      | Stały                             |       `200,00 zł` | do 15. dnia mies. | Przelew / karta Osoby A       |
-| **Wspólnota (czynsz)** | Stały (aktualizowany okresowo)    |       `800,00 zł` | do 10. dnia mies. | Przelew na rachunek Wspólnoty |
-| **Prąd**               | **Zmienny** (prognoza -> faktura) |       `300,00 zł` | do 24. dnia mies. | eBOK dostawcy energii         |
-| **Jedzenie i dom**     | Pula na Konto Wspólne             |     `2 200,00 zł` | do 11. dnia mies. | Wpłata na Konto Wspólne pary  |
-| **Suma kosztów**       | —                                 | **`7 000,00 zł`** | —                 | —                             |
+| Cost Item       | Type                            |    Monthly Amount | Due Date      | Where / How Paid              |
+| :-------------- | :------------------------------ | ----------------: | :------------ | :---------------------------- |
+| **Mortgage**    | Fixed (periodically updated)    |     `3 500,00 zł` | 10th of month | Auto-debit from Person A      |
+| **Insurance**   | Fixed                           |       `200,00 zł` | 15th of month | Transfer / card by Person A   |
+| **HOA / Rent**  | Fixed (periodically updated)    |       `800,00 zł` | 10th of month | Transfer to HOA account       |
+| **Electricity** | **Variable** (estimate -> bill) |       `300,00 zł` | 24th of month | Energy provider portal (eBOK) |
+| **Food & Home** | Joint Account Pool              |     `2 200,00 zł` | 11th of month | Transfer to Joint Account     |
+| **Total Costs** | —                               | **`7 000,00 zł`** | —             | —                             |
 
-### Krok 3: Wynik algorytmu "Sensownego Podziału"
+### Step 3: Optimal Assignment Result
 
-Z proporcji `60% : 40%` przy łącznych kosztach `7 000,00 zł` wynika docelowe obciążenie:
+With a `60% : 40%` ratio on `7 000,00 zł` total costs, the target contributions are:
 
-- **Osoba A (60%)** powinna ponieść łącznie: **`4 200,00 zł`**
-- **Osoba B (40%)** powinna ponieść łącznie: **`2 800,00 zł`**
+- **Person A (60%)** should contribute: **`4 200,00 zł`**
+- **Person B (40%)** should contribute: **`2 800,00 zł`**
 
-Zamiast dzielić każdy z 5 rachunków na dwa przelewy, aplikacja układa plan obowiązków:
+Instead of splitting all 5 bills into two transfers each, the app creates a clean payment plan:
 
-- **Osoba A płaci bezpośrednio:**
-  - Kredyt hipoteczny: `3 500,00 zł` (do 10.12, automat z konta Osoby A)
-  - Ubezpieczenie: `200,00 zł` (do 15.12)
-  - **Wpłata na Konto Wspólne:** `500,00 zł` (do 11.12)
-  - _Suma wydatków Osoby A:_ `3 500 + 200 + 500 = 4 200,00 zł` (**dokładnie 60%**)
-- **Osoba B płaci bezpośrednio:**
-  - Wspólnota mieszkaniowa: `800,00 zł` (do 10.12, rachunek Wspólnoty)
-  - Prąd (szacunek, potem faktura): `300,00 zł` (do 24.12, eBOK)
-  - **Wpłata na Konto Wspólne:** `1 700,00 zł` (do 11.12)
-  - _Suma wydatków Osoby B:_ `800 + 300 + 1 700 = 2 800,00 zł` (**dokładnie 40%**)
-- **Konto Wspólne otrzymuje:** `500,00 zł + 1 700,00 zł = 2 200,00 zł` na zakupy spożywcze i codzienne wydatki.
+- **Person A pays directly:**
+  - Mortgage: `3 500,00 zł` (due Dec 10, auto-debit from Person A's account)
+  - Insurance: `200,00 zł` (due Dec 15)
+  - **Joint Account deposit:** `500,00 zł` (due Dec 11)
+  - _Person A total:_ `3 500 + 200 + 500 = 4 200,00 zł` (**exactly 60%**)
+- **Person B pays directly:**
+  - HOA / Rent: `800,00 zł` (due Dec 10, HOA account)
+  - Electricity (estimate, then actual): `300,00 zł` (due Dec 24, eBOK)
+  - **Joint Account deposit:** `1 700,00 zł` (due Dec 11)
+  - _Person B total:_ `800 + 300 + 1 700 = 2 800,00 zł` (**exactly 40%**)
+- **Joint Account receives:** `500,00 zł + 1 700,00 zł = 2 200,00 zł` for groceries and daily expenses.
 
 > [!TIP]
-> Co jeśli 20. dnia miesiąca przyjdzie prawdziwa faktura za prąd na kwotę `350,00 zł` zamiast prognozowanych `300,00 zł` (czyli o `+50,00 zł` więcej)?
-> Osoba B opłaca całą fakturę `350,00 zł`. Ponieważ udział Osoby B w dodatkowych `50,00 zł` to `20,00 zł` (40%), a Osoby A to `30,00 zł` (60%), aplikacja albo skoryguje jeszcze niewykonaną wpłatę na Konto Wspólne, albo – jeśli wpłaty na Konto Wspólne już wyszły – automatycznie dopisze w module **Tricount**, że Osoba A jest winna Osobie B `30,00 zł` korekty za prąd!
+> What if on December 20 the actual electricity invoice arrives for `350,00 zł` instead of the estimated `300,00 zł` (`+50,00 zł` delta)?
+> Person B pays the full `350,00 zł` invoice. Since Person B's share of the extra `50,00 zł` is `20,00 zł` (40%) and Person A's share is `30,00 zł` (60%), the app either adjusts the pending Joint Account deposit or—if Joint Account deposits were already completed—automatically records a `30,00 zł` adjustment in **Tricount** owed by Person A to Person B.
 
 ---
 
-## 3. Zakres MVP vs Rozwój Poza MVP (Post-MVP)
+## 3. MVP Scope vs Post-MVP
 
-### Zakres MVP (Faza `0_feature` – Local-First Desktop & PWA)
+### MVP Scope (`0_feature` – Local-First Desktop & PWA)
 
-- Konfiguracja 2 członków gospodarstwa domowego, słownika kont/odbiorców płatności ("gdzie wpłacać") oraz kategorii wydatków.
-- Zarządzanie przychodami obu osób z datami wypłat i wyliczaniem proporcji w ujęciu miesięcznym.
-- Szablony kosztów stałych, zmiennych (prąd – prognoza/faktura, cykl 1- lub 2-miesięczny, rezerwa) oraz pul wpłacanych na Konto Wspólne, z historią zmian kwot w kolejnych miesiącach.
-- Interaktywny silnik podziału kosztów (automatyczna propozycja + możliwość ręcznego przypięcia konkretnego rachunku do danej osoby).
-- Kalendarz / harmonogram wpłat z kontrolą terminów, miejsc wpłat, oznaczaniem płatności jako zrealizowanych (`PAID`) i weryfikacją cashflow.
-- Moduł **Tricount** (wydatki ad-hoc z kont osobistych lub konta wspólnego, 5 trybów podziału, kalkulator salda długu i rozliczenia "Settle up").
-- Dashboard analityczny (Przychody vs Koszty, Plan vs Wykonanie, wydatki wg kategorii i osób).
-- Pełna pamięć lokalna w **IndexedDB (Dexie.js)** + eksport/import bazy danych do pliku `.json` (backup i przenoszenie danych między urządzeniami).
-- Działanie jako natywna aplikacja desktopowa na **macOS (Tauri v2)** oraz instalowalna aplikacja **PWA** (działająca offline).
+- Configuration of 2 household members, payment destinations ("where to pay"), and expense categories.
+- Monthly income management for both members with expected paydays and ratio calculation.
+- Templates for fixed bills, variable bills (electricity: estimate/invoice, 1- or 2-month cycle, monthly reserve), and Joint Account pools, preserving historical monthly snapshots.
+- Interactive cost-allocation engine (automatic optimal assignment + manual member pinning).
+- Payment calendar/schedule with due dates, payment hints, `PAID` status tracking, and pre-payday cashflow checks.
+- **Tricount** module (ad-hoc expenses from personal or joint accounts, 5 split modes, net debt balance, "Settle up").
+- Analytics dashboard (Income vs Costs, Planned vs Actual, breakdown by category and member).
+- Full local persistence in **IndexedDB (Dexie.js)** + `.json` database export/import (backup & cross-device transfer).
+- Native **macOS desktop app (Tauri v2)** + installable offline **PWA**.
 
-### Poza MVP (Faza `1_cloud_and_mobile`)
+### Post-MVP (`1_cloud_and_mobile`)
 
-- **Integracja z Backendem i Synchronizacja (Cloud Sync):** uwierzytelnianie pary, synchronizacja delta oparta o `UUID` + `updatedAt` + `deletedAt` pomiędzy dwoma telefonami i komputerami w czasie rzeczywistym (np. NestJS / Supabase / PostgreSQL).
-- **Natywna aplikacja mobilna (iOS / Android):** opakowanie tego samego buildu Angulara w **Capacitor** (App Store / TestFlight / APK) z natywnymi powiadomieniami lokalnymi przypominającymi o nadchodzącym terminie płatności.
-- **Import CSV z banków i załączniki PDF/zdjęć faktur** (np. podpięcie PDF-a z fakturą za prąd lub zdjęcia paragonu w Tricount).
+- **Backend & Cloud Sync:** authentication for the couple, delta sync based on `UUID` + `updatedAt` + `deletedAt` across devices (e.g. NestJS / Supabase / PostgreSQL).
+- **Native Mobile App (iOS / Android):** packaging the same Angular build with **Capacitor** (App Store / TestFlight / APK) and local due-date push notifications.
+- **Bank CSV Import & Invoice/Receipt Attachments (PDF/photos).**
 
 ---
 
-## 4. Spis Dokumentacji
+## 4. Documentation Index
 
-1. [01-architektura-i-stack.md](./01-architektura-i-stack.md) – Stack technologiczny (Angular 22, Signals, Angular Material, Dexie.js), podział na izolowane domeny biznesowe (DDD + ESLint Sheriff `enableBarrelLess: true`) oraz wzorzec abstrakcyjnych repozytoriów gotowych pod przyszły backend.
-2. [02-model-danych-i-algorytmy.md](./02-model-danych-i-algorytmy.md) – Dokładny schemat tabel i encji, arytmetyka groszowa, wzory matematyczne podziału kosztów, obsługa zmiennego prądu oraz silnik salda Tricount.
-3. [03-macos-desktop-pwa-mobile.md](./03-macos-desktop-pwa-mobile.md) – Przewodnik dla programisty Angulara na macOS: instalacja narzędzi (Rust + Tauri v2), budowanie aplikacji desktopowej `.app`/`.dmg`, PWA oraz ścieżka przeniesienia projektu na telefon (Capacitor).
-4. [Mapa zadań implementacyjnych MVP (`docs/tasks/0_feature`)](./tasks/0_feature/00_indeks-zadan-mvp.md) – Kompletny, ponumerowany podział prac na zadania krok po kroku.
+1. [01-architecture-and-stack.md](./01-architecture-and-stack.md) – Tech stack (Angular 22, Signals, Angular Material, Dexie.js), Sheriff barrel-less DDD boundaries, and abstract repository pattern ready for backend sync.
+2. [02-data-model-and-algorithms.md](./02-data-model-and-algorithms.md) – Database schema and entities, integer-cent arithmetic, cost-allocation math, variable electricity handling, and Tricount balance engine.
+3. [03-macos-desktop-pwa-mobile.md](./03-macos-desktop-pwa-mobile.md) – macOS developer guide: Rust + Tauri v2 setup, `.app`/`.dmg` packaging, offline PWA, and Capacitor mobile path.
+4. [MVP Implementation Task Index](./tasks/00_mvp-task-index.md) – Complete numbered task breakdown.
