@@ -1,0 +1,64 @@
+import { TestBed } from '@angular/core/testing';
+import { describe, expect, it } from 'vitest';
+import { StorageManagerLike } from '../storage-persistence.model';
+import { STORAGE_MANAGER, StoragePersistenceService } from './storage-persistence.service';
+
+describe('StoragePersistenceService', () => {
+    function setup(storageManager: StorageManagerLike | null): StoragePersistenceService {
+        TestBed.configureTestingModule({
+            providers: [{ provide: STORAGE_MANAGER, useValue: storageManager }],
+        });
+
+        return TestBed.inject(StoragePersistenceService);
+    }
+
+    it('starts in idle state with isPersisted set to false', () => {
+        const service = setup({ persist: async () => true });
+
+        expect(service.state()).toEqual({ status: 'idle' });
+        expect(service.isPersisted()).toBe(false);
+    });
+
+    it('transitions to success(persisted: true) when browser grants persistent storage', async () => {
+        const service = setup({ persist: async () => true });
+        const granted = await service.requestPersistence();
+
+        expect(granted).toBe(true);
+        expect(service.state()).toEqual({ status: 'success', persisted: true, supported: true });
+        expect(service.isPersisted()).toBe(true);
+    });
+
+    it('transitions to success(persisted: false, supported: true) when browser denies persistence', async () => {
+        const service = setup({ persist: async () => false });
+        const granted = await service.requestPersistence();
+
+        expect(granted).toBe(false);
+        expect(service.state()).toEqual({ status: 'success', persisted: false, supported: true });
+        expect(service.isPersisted()).toBe(false);
+    });
+
+    it('reports unsupported when navigator.storage is unavailable', async () => {
+        const service = setup(null);
+        const granted = await service.requestPersistence();
+
+        expect(granted).toBe(false);
+        expect(service.state()).toEqual({ status: 'success', persisted: false, supported: false });
+        expect(service.isPersisted()).toBe(false);
+    });
+
+    it('captures errors in discriminated error state without throwing', async () => {
+        const service = setup({
+            persist: async () => {
+                throw new Error('Permission API unavailable');
+            },
+        });
+        const granted = await service.requestPersistence();
+
+        expect(granted).toBe(false);
+        expect(service.state()).toEqual({
+            status: 'error',
+            message: 'Permission API unavailable',
+        });
+        expect(service.isPersisted()).toBe(false);
+    });
+});
