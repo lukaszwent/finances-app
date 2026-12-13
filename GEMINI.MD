@@ -14,6 +14,11 @@
 
 - Strict mode, no `any` (use `unknown`), prefer inference, use `satisfies` over `as`.
 - Model async/UI state with discriminated unions (`idle | loading | success | error`), never multiple booleans.
+- Extract data models, interfaces, and types into dedicated `*.model.ts` / `*.types.ts` files instead of co-locating them in services or components.
+- Module-level/global constants must use `UPPER_CASE` (enforced via `@typescript-eslint/naming-convention`).
+- Group every tested unit (helper function, service, repository, component, database) together with its `.spec.ts` test inside a dedicated kebab-case folder named after it (e.g. `util-money/pln-to-cents/pln-to-cents.ts` + `pln-to-cents.spec.ts`, `data/finances-db/finances.db.ts` + `finances.db.spec.ts`).
+- Indentation: 4 spaces for TypeScript/SCSS (2 spaces for HTML/JSON/Markdown) via `.prettierrc` and `.editorconfig`.
+- Code spacing (enforced via ESLint `padding-line-between-statements`): blank line before `return`, blank line before/after `if`, group consecutive variable declarations (`const`/`let`/`var`) together, and add a blank line after variable declarations before other statements.
 
 ## 3. Sheriff Domain Architecture (`src/app/domains/<domain>/`)
 

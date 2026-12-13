@@ -23,6 +23,7 @@ flowchart TD
     T09 --> T10["10. Backup Local-First: Eksport/Import JSON, Dane Demo i Gotowość pod Sync"]
     T10 --> T11["11. Desktop macOS (Tauri v2), Konfiguracja PWA Offline i Przygotowanie pod Mobile"]
     T11 --> T12["12. Testy E2E/Unit, Audyt Architektury i Finalizacja MVP"]
+    T12 --> T13["13. Uproszczenia Biblioteczne i Hooki Dexie.js"]
 ```
 
 ---
@@ -43,6 +44,7 @@ flowchart TD
 | **10** | [10_backup-eksport-import-json-i-gotowosc-pod-sync.md](./10_backup-eksport-import-json-i-gotowosc-pod-sync.md)             | `settings`            | Eksport i transakcyjny import całej bazy IndexedDB do pliku `.json`, zestaw danych demonstracyjnych, ustawienia motywu i ochrona pamięci `storage.persist()`.                |
 | **11** | [11_aplikacja-desktopowa-macos-tauri-i-pwa.md](./11_aplikacja-desktopowa-macos-tauri-i-pwa.md)                             | Infrastruktura        | Instalacja Rust + Tauri v2 na macOS, konfiguracja `src-tauri`, budowa natywnej aplikacji `.app`/`.dmg`, dopracowanie PWA offline i przygotowanie pod Capacitor.              |
 | **12** | [12_testy-weryfikacja-jakosci-i-finalizacja-mvp.md](./12_testy-weryfikacja-jakosci-i-finalizacja-mvp.md)                   | Cały projekt          | Kompleksowy pakiet testów Vitest dla przypadków brzegowych, audyt dostępności, optymalizacja bundla i końcowy przegląd reguł Sheriff.                                        |
+| **13** | [13_uproszczenia-biblioteki-i-hooki-dexie.md](./13_uproszczenia-biblioteki-i-hooki-dexie.md)                               | `shared`              | Wdrożenie hooków `creating`/`updating` w `FinancesDatabase`, `big.js` w `util-money`, `date-fns` w `util-date` oraz opcjonalnie `zod` dla walidacji backupu JSON.            |
 
 ---
 
