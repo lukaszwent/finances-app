@@ -1,0 +1,145 @@
+<mat-sidenav-container class="app-shell">
+  @if (!isMobile()) {
+    <mat-sidenav class="app-shell__sidenav" mode="side" opened fixedInViewport>
+      <div class="app-shell__sidenav-inner">
+        <div class="app-shell__brand">
+          <mat-icon class="app-shell__brand-icon" aria-hidden="true">wallet</mat-icon>
+          <span class="app-shell__brand-title">{{ appTitle() }}</span>
+        </div>
+
+        <nav class="app-shell__nav" aria-label="Nawigacja główna">
+          <mat-nav-list class="app-shell__nav-list">
+            @for (item of navItems(); track item.route) {
+              <a
+                mat-list-item
+                [routerLink]="item.route"
+                routerLinkActive="app-shell__nav-link--active"
+                #rla="routerLinkActive"
+                [activated]="rla.isActive"
+              >
+                <mat-icon matListItemIcon aria-hidden="true">{{ item.icon }}</mat-icon>
+                <span matListItemTitle>{{ item.label }}</span>
+              </a>
+            }
+          </mat-nav-list>
+        </nav>
+
+        <div class="app-shell__storage-footer" aria-live="polite">
+          @let state = storageState();
+
+          @switch (state.status) {
+            @case ('idle') {
+              <span class="app-shell__storage-status">
+                <mat-icon class="app-shell__storage-icon" aria-hidden="true"
+                  >hourglass_empty</mat-icon
+                >
+                <span>Sprawdzanie zapisu…</span>
+              </span>
+            }
+            @case ('loading') {
+              <span class="app-shell__storage-status">
+                <mat-icon class="app-shell__storage-icon" aria-hidden="true">sync</mat-icon>
+                <span>Sprawdzanie zapisu…</span>
+              </span>
+            }
+            @case ('success') {
+              @if (state.persisted) {
+                <span class="app-shell__storage-status">
+                  <mat-icon
+                    class="app-shell__storage-icon app-shell__storage-icon--ok"
+                    aria-hidden="true"
+                  >
+                    verified_user
+                  </mat-icon>
+                  <span>Zapis trwały aktywny</span>
+                </span>
+              } @else if (!state.supported) {
+                <span class="app-shell__storage-status">
+                  <mat-icon class="app-shell__storage-icon" aria-hidden="true">info</mat-icon>
+                  <span>Brak wsparcia trwałego zapisu</span>
+                </span>
+              } @else {
+                <button
+                  mat-button
+                  type="button"
+                  class="app-shell__storage-retry"
+                  (click)="retryStoragePersistence.emit()"
+                >
+                  <mat-icon
+                    class="app-shell__storage-icon app-shell__storage-icon--warn"
+                    aria-hidden="true"
+                  >
+                    warning
+                  </mat-icon>
+                  <span>Zapis tymczasowy — ponów</span>
+                </button>
+              }
+            }
+            @case ('error') {
+              <button
+                mat-button
+                type="button"
+                class="app-shell__storage-retry"
+                (click)="retryStoragePersistence.emit()"
+              >
+                <mat-icon
+                  class="app-shell__storage-icon app-shell__storage-icon--warn"
+                  aria-hidden="true"
+                >
+                  error
+                </mat-icon>
+                <span>Błąd zapisu — ponów</span>
+              </button>
+            }
+          }
+        </div>
+      </div>
+    </mat-sidenav>
+  }
+
+  <mat-sidenav-content class="app-shell__body">
+    <header class="app-shell__header">
+      <mat-toolbar class="app-shell__toolbar">
+        <div class="app-shell__toolbar-center">
+          <app-month-picker
+            [yearMonth]="activeMonth()"
+            [isCurrentMonth]="isCurrentMonth()"
+            (previous)="previousMonth.emit()"
+            (next)="nextMonth.emit()"
+            (resetToday)="resetMonth.emit()"
+          />
+        </div>
+
+        @if (isMobile()) {
+          <a
+            mat-icon-button
+            class="app-shell__settings-btn"
+            [routerLink]="settingsRoute()"
+            aria-label="Ustawienia"
+          >
+            <mat-icon aria-hidden="true">settings</mat-icon>
+          </a>
+        }
+      </mat-toolbar>
+    </header>
+
+    <main class="app-shell__content" [class.app-shell__content--mobile]="isMobile()">
+      <ng-content />
+    </main>
+
+    @if (isMobile()) {
+      <nav class="bottom-nav" aria-label="Dolna nawigacja">
+        @for (item of bottomNavItems(); track item.route) {
+          <a
+            class="bottom-nav__item"
+            [routerLink]="item.route"
+            routerLinkActive="bottom-nav__item--active"
+          >
+            <mat-icon class="bottom-nav__icon" aria-hidden="true">{{ item.icon }}</mat-icon>
+            <span class="bottom-nav__label">{{ item.label }}</span>
+          </a>
+        }
+      </nav>
+    }
+  </mat-sidenav-content>
+</mat-sidenav-container>

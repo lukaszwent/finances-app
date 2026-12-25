@@ -1,0 +1,28 @@
+:host {
+    display: inline-flex;
+    align-items: center;
+}
+
+.month-picker {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.month-picker__label {
+    font: var(--mat-sys-title-medium);
+    min-width: 140px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.month-picker__nav-btn,
+.month-picker__today-btn {
+    min-width: var(--app-touch-target-min);
+    min-height: var(--app-touch-target-min);
+}
+
+.month-picker__today-btn--hidden {
+    visibility: hidden;
+    pointer-events: none;
+}

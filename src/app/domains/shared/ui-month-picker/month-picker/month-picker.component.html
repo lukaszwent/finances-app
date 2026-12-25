@@ -1,0 +1,36 @@
+<div class="month-picker" role="group" aria-label="Wybór miesiąca rozliczeniowego">
+  <button
+    mat-icon-button
+    type="button"
+    class="month-picker__nav-btn"
+    aria-label="Poprzedni miesiąc"
+    (click)="previous.emit()"
+  >
+    <mat-icon aria-hidden="true">chevron_left</mat-icon>
+  </button>
+
+  <span class="month-picker__label" aria-live="polite">{{ label() }}</span>
+
+  <button
+    mat-icon-button
+    type="button"
+    class="month-picker__nav-btn"
+    aria-label="Następny miesiąc"
+    (click)="next.emit()"
+  >
+    <mat-icon aria-hidden="true">chevron_right</mat-icon>
+  </button>
+
+  <button
+    mat-button
+    type="button"
+    class="month-picker__today-btn"
+    [class.month-picker__today-btn--hidden]="isCurrentMonth()"
+    [disabled]="isCurrentMonth()"
+    [attr.aria-hidden]="isCurrentMonth() ? 'true' : null"
+    aria-label="Wróć do bieżącego miesiąca"
+    (click)="resetToday.emit()"
+  >
+    Dziś
+  </button>
+</div>

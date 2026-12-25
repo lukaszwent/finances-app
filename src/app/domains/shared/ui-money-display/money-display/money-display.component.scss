@@ -1,0 +1,16 @@
+:host {
+    display: inline;
+}
+
+.money-display {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.money-display[data-tone='positive'] {
+    color: light-dark(#146c2e, #6dd58c);
+}
+
+.money-display[data-tone='negative'] {
+    color: light-dark(#b3261e, #f2b8b5);
+}
