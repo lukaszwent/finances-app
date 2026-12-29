@@ -6,7 +6,9 @@ export const routes: Routes = [
         title: 'Pulpit — Finanse',
         loadComponent: () =>
             import('./domains/analytics/feature-dashboard/dashboard-page/dashboard-page.component').then(
-                (m) => m.DashboardPageComponent,
+                (
+                    m: typeof import('./domains/analytics/feature-dashboard/dashboard-page/dashboard-page.component'),
+                ) => m.DashboardPageComponent,
             ),
     },
     {
@@ -14,7 +16,9 @@ export const routes: Routes = [
         title: 'Budżet — Finanse',
         loadComponent: () =>
             import('./domains/budget/feature-overview/budget-overview-page/budget-overview-page.component').then(
-                (m) => m.BudgetOverviewPageComponent,
+                (
+                    m: typeof import('./domains/budget/feature-overview/budget-overview-page/budget-overview-page.component'),
+                ) => m.BudgetOverviewPageComponent,
             ),
     },
     {
@@ -22,7 +26,9 @@ export const routes: Routes = [
         title: 'Harmonogram — Finanse',
         loadComponent: () =>
             import('./domains/budget/feature-schedule/payment-schedule-page/payment-schedule-page.component').then(
-                (m) => m.PaymentSchedulePageComponent,
+                (
+                    m: typeof import('./domains/budget/feature-schedule/payment-schedule-page/payment-schedule-page.component'),
+                ) => m.PaymentSchedulePageComponent,
             ),
     },
     {
@@ -30,7 +36,9 @@ export const routes: Routes = [
         title: 'Rozliczenia — Finanse',
         loadComponent: () =>
             import('./domains/tricount/feature-expenses/shared-expenses-page/shared-expenses-page.component').then(
-                (m) => m.SharedExpensesPageComponent,
+                (
+                    m: typeof import('./domains/tricount/feature-expenses/shared-expenses-page/shared-expenses-page.component'),
+                ) => m.SharedExpensesPageComponent,
             ),
     },
     {
@@ -38,7 +46,9 @@ export const routes: Routes = [
         title: 'Dom — Finanse',
         loadComponent: () =>
             import('./domains/household/feature-setup/household-setup-page/household-setup-page.component').then(
-                (m) => m.HouseholdSetupPageComponent,
+                (
+                    m: typeof import('./domains/household/feature-setup/household-setup-page/household-setup-page.component'),
+                ) => m.HouseholdSetupPageComponent,
             ),
     },
     {
@@ -46,7 +56,9 @@ export const routes: Routes = [
         title: 'Ustawienia — Finanse',
         loadComponent: () =>
             import('./domains/settings/feature-settings/settings-page/settings-page.component').then(
-                (m) => m.SettingsPageComponent,
+                (
+                    m: typeof import('./domains/settings/feature-settings/settings-page/settings-page.component'),
+                ) => m.SettingsPageComponent,
             ),
     },
     {

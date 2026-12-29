@@ -21,9 +21,9 @@ export const appConfig: ApplicationConfig = {
             registrationStrategy: 'registerWhenStable:30000',
         }),
         provideAppInitializer(() => {
-            const iconRegistry = inject(MatIconRegistry);
-            const storagePersistence = inject(StoragePersistenceService);
-            const database = inject(FinancesDatabase);
+            const iconRegistry: MatIconRegistry = inject(MatIconRegistry);
+            const storagePersistence: StoragePersistenceService = inject(StoragePersistenceService);
+            const database: FinancesDatabase = inject(FinancesDatabase);
 
             iconRegistry.setDefaultFontSetClass('material-symbols-outlined');
             void storagePersistence.requestPersistence();

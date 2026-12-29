@@ -67,6 +67,27 @@ module.exports = defineConfig([
                     format: ['UPPER_CASE'],
                 },
             ],
+            '@typescript-eslint/no-inferrable-types': 'off',
+            '@typescript-eslint/explicit-member-accessibility': [
+                'error',
+                {
+                    accessibility: 'explicit',
+                    overrides: {
+                        constructors: 'off',
+                    },
+                },
+            ],
+            '@typescript-eslint/typedef': [
+                'error',
+                {
+                    arrowParameter: true,
+                    memberVariableDeclaration: true,
+                    parameter: true,
+                    propertyDeclaration: true,
+                    variableDeclaration: true,
+                    variableDeclarationIgnoreFunction: true,
+                },
+            ],
         },
     },
     {

@@ -1,12 +1,12 @@
 import { parseYearMonth } from '../year-month-parser';
 import { YearMonth } from '../year-month.types';
 
-const DEFAULT_LOCALE = 'pl-PL';
+const DEFAULT_LOCALE: string = 'pl-PL';
 
 export function formatYearMonthLabel(ym: YearMonth, locale: string = DEFAULT_LOCALE): string {
     const { year, monthIndex } = parseYearMonth(ym);
-    const date = new Date(Date.UTC(year, monthIndex, 1));
-    const formatted = new Intl.DateTimeFormat(locale, {
+    const date: Date = new Date(Date.UTC(year, monthIndex, 1));
+    const formatted: string = new Intl.DateTimeFormat(locale, {
         month: 'long',
         year: 'numeric',
         timeZone: 'UTC',

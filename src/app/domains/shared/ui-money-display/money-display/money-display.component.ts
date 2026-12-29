@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, InputSignal, Signal } from '@angular/core';
 import { formatPln } from '../../util-money/format-pln/format-pln';
 import { MoneyCents } from '../../util-money/money.types';
 import { MoneyDisplayTone, ResolvedMoneyDisplayTone } from '../money-display.types';
@@ -9,41 +9,43 @@ import { MoneyDisplayTone, ResolvedMoneyDisplayTone } from '../money-display.typ
     styleUrl: './money-display.component.scss',
 })
 export class MoneyDisplayComponent {
-    readonly amountCents = input.required<MoneyCents>();
-    readonly tone = input<MoneyDisplayTone>('neutral');
-    readonly estimated = input(false);
-    readonly showSign = input(false);
+    public readonly amountCents: InputSignal<MoneyCents> = input.required<MoneyCents>();
+    public readonly tone: InputSignal<MoneyDisplayTone> = input<MoneyDisplayTone>('neutral');
+    public readonly estimated: InputSignal<boolean> = input(false);
+    public readonly showSign: InputSignal<boolean> = input(false);
 
-    protected readonly normalizedCents = computed<MoneyCents>(() => {
-        const value = this.amountCents();
+    protected readonly normalizedCents: Signal<MoneyCents> = computed((): MoneyCents => {
+        const value: MoneyCents = this.amountCents();
 
         return value === 0 ? 0 : value;
     });
 
-    protected readonly resolvedTone = computed<ResolvedMoneyDisplayTone>(() => {
-        const currentTone = this.tone();
+    protected readonly resolvedTone: Signal<ResolvedMoneyDisplayTone> = computed(
+        (): ResolvedMoneyDisplayTone => {
+            const currentTone: MoneyDisplayTone = this.tone();
 
-        if (currentTone !== 'auto') {
-            return currentTone;
-        }
+            if (currentTone !== 'auto') {
+                return currentTone;
+            }
 
-        const cents = this.normalizedCents();
+            const cents: MoneyCents = this.normalizedCents();
 
-        if (cents > 0) {
-            return 'positive';
-        }
+            if (cents > 0) {
+                return 'positive';
+            }
 
-        if (cents < 0) {
-            return 'negative';
-        }
+            if (cents < 0) {
+                return 'negative';
+            }
 
-        return 'neutral';
-    });
+            return 'neutral';
+        },
+    );
 
-    protected readonly formatted = computed(() => {
-        const cents = this.normalizedCents();
-        const estimatedPrefix = this.estimated() ? '~' : '';
-        const signPrefix = this.showSign() && cents > 0 ? '+' : '';
+    protected readonly formatted: Signal<string> = computed((): string => {
+        const cents: MoneyCents = this.normalizedCents();
+        const estimatedPrefix: string = this.estimated() ? '~' : '';
+        const signPrefix: string = this.showSign() && cents > 0 ? '+' : '';
 
         return `${estimatedPrefix}${signPrefix}${formatPln(cents)}`;
     });

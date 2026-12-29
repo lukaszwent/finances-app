@@ -1,6 +1,6 @@
 import { MonthNumber, YearMonth } from './year-month.types';
 
-const MONTH_NUMBERS = [
+const MONTH_NUMBERS: readonly MonthNumber[] = [
     '01',
     '02',
     '03',
@@ -13,10 +13,10 @@ const MONTH_NUMBERS = [
     '10',
     '11',
     '12',
-] as const satisfies readonly MonthNumber[];
+];
 
 export function toYearMonth(year: number, monthIndexZeroBased: number): YearMonth {
-    const month = MONTH_NUMBERS[monthIndexZeroBased];
+    const month: MonthNumber | undefined = MONTH_NUMBERS[monthIndexZeroBased];
 
     if (!month) {
         throw new Error(`Invalid month index: ${monthIndexZeroBased}`);
@@ -27,8 +27,8 @@ export function toYearMonth(year: number, monthIndexZeroBased: number): YearMont
 
 export function parseYearMonth(ym: YearMonth): { year: number; monthIndex: number } {
     const [yearPart, monthPart] = ym.split('-');
-    const year = Number(yearPart);
-    const monthIndex = Number(monthPart) - 1;
+    const year: number = Number(yearPart);
+    const monthIndex: number = Number(monthPart) - 1;
 
     if (
         !Number.isInteger(year) ||

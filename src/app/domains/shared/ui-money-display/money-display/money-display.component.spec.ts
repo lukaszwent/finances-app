@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { MoneyDisplayTone } from '../money-display.types';
 import { MoneyDisplayComponent } from './money-display.component';
@@ -13,7 +13,8 @@ describe('MoneyDisplayComponent', () => {
         estimated?: boolean;
         showSign?: boolean;
     }) {
-        const fixture = TestBed.createComponent(MoneyDisplayComponent);
+        const fixture: ComponentFixture<MoneyDisplayComponent> =
+            TestBed.createComponent(MoneyDisplayComponent);
 
         fixture.componentRef.setInput('amountCents', options.amountCents);
 
@@ -35,9 +36,15 @@ describe('MoneyDisplayComponent', () => {
     }
 
     it('formats cent amounts as PLN and normalizes negative zero', async () => {
-        const positive = await setup({ amountCents: 12345 });
-        const negative = await setup({ amountCents: -4250 });
-        const negativeZero = await setup({ amountCents: -0 });
+        const positive: ComponentFixture<MoneyDisplayComponent> = await setup({
+            amountCents: 12345,
+        });
+        const negative: ComponentFixture<MoneyDisplayComponent> = await setup({
+            amountCents: -4250,
+        });
+        const negativeZero: ComponentFixture<MoneyDisplayComponent> = await setup({
+            amountCents: -0,
+        });
 
         expect(normalizeText(positive.nativeElement as HTMLElement)).toBe('123,45 zł');
         expect(normalizeText(negative.nativeElement as HTMLElement)).toBe('-42,50 zł');
@@ -45,12 +52,27 @@ describe('MoneyDisplayComponent', () => {
     });
 
     it('adds ~ prefix when estimated and + prefix when showSign is true for positive amounts', async () => {
-        const estimatedPos = await setup({ amountCents: 10000, estimated: true });
-        const estimatedNeg = await setup({ amountCents: -10000, estimated: true });
-        const signedPos = await setup({ amountCents: 10000, showSign: true });
-        const signedZero = await setup({ amountCents: 0, showSign: true });
-        const signedNeg = await setup({ amountCents: -10000, showSign: true });
-        const estimatedSignedPos = await setup({
+        const estimatedPos: ComponentFixture<MoneyDisplayComponent> = await setup({
+            amountCents: 10000,
+            estimated: true,
+        });
+        const estimatedNeg: ComponentFixture<MoneyDisplayComponent> = await setup({
+            amountCents: -10000,
+            estimated: true,
+        });
+        const signedPos: ComponentFixture<MoneyDisplayComponent> = await setup({
+            amountCents: 10000,
+            showSign: true,
+        });
+        const signedZero: ComponentFixture<MoneyDisplayComponent> = await setup({
+            amountCents: 0,
+            showSign: true,
+        });
+        const signedNeg: ComponentFixture<MoneyDisplayComponent> = await setup({
+            amountCents: -10000,
+            showSign: true,
+        });
+        const estimatedSignedPos: ComponentFixture<MoneyDisplayComponent> = await setup({
             amountCents: 10000,
             estimated: true,
             showSign: true,

@@ -1,11 +1,12 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { YearMonth } from '../../util-date/year-month.types';
 import { MonthPickerComponent } from './month-picker.component';
 
 describe('MonthPickerComponent', () => {
-    async function setup(yearMonth: YearMonth = '2026-12', isCurrentMonth = true) {
-        const fixture = TestBed.createComponent(MonthPickerComponent);
+    async function setup(yearMonth: YearMonth = '2026-12', isCurrentMonth: boolean = true) {
+        const fixture: ComponentFixture<MonthPickerComponent> =
+            TestBed.createComponent(MonthPickerComponent);
 
         fixture.componentRef.setInput('yearMonth', yearMonth);
         fixture.componentRef.setInput('isCurrentMonth', isCurrentMonth);
@@ -15,17 +16,17 @@ describe('MonthPickerComponent', () => {
     }
 
     it('renders the Polish month and year label', async () => {
-        const fixture = await setup('2026-12', true);
-        const element = fixture.nativeElement as HTMLElement;
+        const fixture: ComponentFixture<MonthPickerComponent> = await setup('2026-12', true);
+        const element: HTMLElement = fixture.nativeElement as HTMLElement;
 
         expect(element.textContent).toContain('Grudzień 2026');
     });
 
     it('emits previous and next when navigation buttons are clicked', async () => {
-        const fixture = await setup('2026-12', true);
-        const element = fixture.nativeElement as HTMLElement;
-        let previousCount = 0;
-        let nextCount = 0;
+        const fixture: ComponentFixture<MonthPickerComponent> = await setup('2026-12', true);
+        const element: HTMLElement = fixture.nativeElement as HTMLElement;
+        let previousCount: number = 0;
+        let nextCount: number = 0;
 
         fixture.componentInstance.previous.subscribe(() => {
             previousCount += 1;
@@ -34,10 +35,10 @@ describe('MonthPickerComponent', () => {
             nextCount += 1;
         });
 
-        const prevButton = element.querySelector<HTMLButtonElement>(
+        const prevButton: HTMLButtonElement | null = element.querySelector<HTMLButtonElement>(
             'button[aria-label="Poprzedni miesiąc"]',
         );
-        const nextButton = element.querySelector<HTMLButtonElement>(
+        const nextButton: HTMLButtonElement | null = element.querySelector<HTMLButtonElement>(
             'button[aria-label="Następny miesiąc"]',
         );
 
@@ -49,15 +50,15 @@ describe('MonthPickerComponent', () => {
     });
 
     it('emits resetToday when Dziś button is clicked on a non-current month', async () => {
-        const fixture = await setup('2026-10', false);
-        const element = fixture.nativeElement as HTMLElement;
-        let resetCount = 0;
+        const fixture: ComponentFixture<MonthPickerComponent> = await setup('2026-10', false);
+        const element: HTMLElement = fixture.nativeElement as HTMLElement;
+        let resetCount: number = 0;
 
         fixture.componentInstance.resetToday.subscribe(() => {
             resetCount += 1;
         });
 
-        const todayButton = element.querySelector<HTMLButtonElement>(
+        const todayButton: HTMLButtonElement | null = element.querySelector<HTMLButtonElement>(
             'button[aria-label="Wróć do bieżącego miesiąca"]',
         );
 
@@ -71,9 +72,9 @@ describe('MonthPickerComponent', () => {
     });
 
     it('hides and disables the Dziś button when already on the current month', async () => {
-        const fixture = await setup('2026-12', true);
-        const element = fixture.nativeElement as HTMLElement;
-        const todayButton = element.querySelector<HTMLButtonElement>(
+        const fixture: ComponentFixture<MonthPickerComponent> = await setup('2026-12', true);
+        const element: HTMLElement = fixture.nativeElement as HTMLElement;
+        const todayButton: HTMLButtonElement | null = element.querySelector<HTMLButtonElement>(
             'button[aria-label="Wróć do bieżącego miesiąca"]',
         );
 

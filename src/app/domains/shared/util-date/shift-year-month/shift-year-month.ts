@@ -1,7 +1,7 @@
 import { parseYearMonth, toYearMonth } from '../year-month-parser';
 import { YearMonth } from '../year-month.types';
 
-const MONTHS_PER_YEAR = 12;
+const MONTHS_PER_YEAR: number = 12;
 
 export function shiftYearMonth(ym: YearMonth, deltaMonths: number): YearMonth {
     if (!Number.isInteger(deltaMonths)) {
@@ -9,9 +9,10 @@ export function shiftYearMonth(ym: YearMonth, deltaMonths: number): YearMonth {
     }
 
     const { year, monthIndex } = parseYearMonth(ym);
-    const totalMonths = year * MONTHS_PER_YEAR + monthIndex + deltaMonths;
-    const nextYear = Math.floor(totalMonths / MONTHS_PER_YEAR);
-    const nextMonthIndex = ((totalMonths % MONTHS_PER_YEAR) + MONTHS_PER_YEAR) % MONTHS_PER_YEAR;
+    const totalMonths: number = year * MONTHS_PER_YEAR + monthIndex + deltaMonths;
+    const nextYear: number = Math.floor(totalMonths / MONTHS_PER_YEAR);
+    const nextMonthIndex: number =
+        ((totalMonths % MONTHS_PER_YEAR) + MONTHS_PER_YEAR) % MONTHS_PER_YEAR;
 
     return toYearMonth(nextYear, nextMonthIndex);
 }

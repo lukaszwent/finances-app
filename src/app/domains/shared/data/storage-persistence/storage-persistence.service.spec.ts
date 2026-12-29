@@ -13,15 +13,15 @@ describe('StoragePersistenceService', () => {
     }
 
     it('starts in idle state with isPersisted set to false', () => {
-        const service = setup({ persist: async () => true });
+        const service: StoragePersistenceService = setup({ persist: async () => true });
 
         expect(service.state()).toEqual({ status: 'idle' });
         expect(service.isPersisted()).toBe(false);
     });
 
     it('transitions to success(persisted: true) when browser grants persistent storage', async () => {
-        const service = setup({ persist: async () => true });
-        const granted = await service.requestPersistence();
+        const service: StoragePersistenceService = setup({ persist: async () => true });
+        const granted: boolean = await service.requestPersistence();
 
         expect(granted).toBe(true);
         expect(service.state()).toEqual({ status: 'success', persisted: true, supported: true });
@@ -29,8 +29,8 @@ describe('StoragePersistenceService', () => {
     });
 
     it('transitions to success(persisted: false, supported: true) when browser denies persistence', async () => {
-        const service = setup({ persist: async () => false });
-        const granted = await service.requestPersistence();
+        const service: StoragePersistenceService = setup({ persist: async () => false });
+        const granted: boolean = await service.requestPersistence();
 
         expect(granted).toBe(false);
         expect(service.state()).toEqual({ status: 'success', persisted: false, supported: true });
@@ -38,8 +38,8 @@ describe('StoragePersistenceService', () => {
     });
 
     it('reports unsupported when navigator.storage is unavailable', async () => {
-        const service = setup(null);
-        const granted = await service.requestPersistence();
+        const service: StoragePersistenceService = setup(null);
+        const granted: boolean = await service.requestPersistence();
 
         expect(granted).toBe(false);
         expect(service.state()).toEqual({ status: 'success', persisted: false, supported: false });
@@ -47,12 +47,12 @@ describe('StoragePersistenceService', () => {
     });
 
     it('captures errors in discriminated error state without throwing', async () => {
-        const service = setup({
+        const service: StoragePersistenceService = setup({
             persist: async () => {
                 throw new Error('Permission API unavailable');
             },
         });
-        const granted = await service.requestPersistence();
+        const granted: boolean = await service.requestPersistence();
 
         expect(granted).toBe(false);
         expect(service.state()).toEqual({

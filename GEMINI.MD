@@ -12,7 +12,9 @@
 
 ## 2. TypeScript Rules
 
-- Strict mode, no `any` (use `unknown`), prefer inference, use `satisfies` over `as`.
+- Strict mode (`"strict": true` in `tsconfig.json`), no `any` (use `unknown`), use `satisfies` over `as`.
+- **Member accessibility (enforced via `@typescript-eslint/explicit-member-accessibility`):** every class member must explicitly declare the minimal accessibility modifier — `private` when used only inside the class body (TS-only), `protected` when the member is also referenced from the component template, `public` when the member is part of the external API (`input()`/`output()`/`model()` or members used by other classes, host components, or tests). Constructors are exempt.
+- **Explicit type annotations (enforced via `@typescript-eslint/typedef`):** every class property, variable, and parameter (including arrow function parameters) must have an explicit type annotation, even when it is trivially inferable from the initializer (e.g. `const x: number = 5`). Exception: variables initialized with a typed arrow/function expression are exempt (`variableDeclarationIgnoreFunction`), because their type is already fully determined. `@typescript-eslint/no-inferrable-types` is intentionally disabled as it conflicts with this rule.
 - Model async/UI state with discriminated unions (`idle | loading | success | error`), never multiple booleans.
 - Extract data models, interfaces, and types into dedicated `*.model.ts` / `*.types.ts` files instead of co-locating them in services or components.
 - Module-level/global constants must use `UPPER_CASE` (enforced via `@typescript-eslint/naming-convention`).
