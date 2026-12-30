@@ -21,32 +21,36 @@ export class MoneyDisplayComponent {
     });
 
     protected readonly resolvedTone: Signal<ResolvedMoneyDisplayTone> = computed(
-        (): ResolvedMoneyDisplayTone => {
-            const currentTone: MoneyDisplayTone = this.tone();
-
-            if (currentTone !== 'auto') {
-                return currentTone;
-            }
-
-            const cents: MoneyCents = this.normalizedCents();
-
-            if (cents > 0) {
-                return 'positive';
-            }
-
-            if (cents < 0) {
-                return 'negative';
-            }
-
-            return 'neutral';
-        },
+        (): ResolvedMoneyDisplayTone => this.resolveTone(),
     );
 
-    protected readonly formatted: Signal<string> = computed((): string => {
+    protected readonly formatted: Signal<string> = computed((): string => this.formatAmount());
+
+    private resolveTone(): ResolvedMoneyDisplayTone {
+        const currentTone: MoneyDisplayTone = this.tone();
+
+        if (currentTone !== 'auto') {
+            return currentTone;
+        }
+
+        const cents: MoneyCents = this.normalizedCents();
+
+        if (cents > 0) {
+            return 'positive';
+        }
+
+        if (cents < 0) {
+            return 'negative';
+        }
+
+        return 'neutral';
+    }
+
+    private formatAmount(): string {
         const cents: MoneyCents = this.normalizedCents();
         const estimatedPrefix: string = this.estimated() ? '~' : '';
         const signPrefix: string = this.showSign() && cents > 0 ? '+' : '';
 
         return `${estimatedPrefix}${signPrefix}${formatPln(cents)}`;
-    });
+    }
 }

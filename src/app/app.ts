@@ -35,12 +35,7 @@ export class App {
 
     protected readonly appTitle: string = APP_TITLE;
     protected readonly navItems: readonly NavItem[] = NAV_ITEMS;
-    protected readonly isMobile: Signal<boolean> = toSignal(
-        this.breakpointObserver
-            .observe(MOBILE_MEDIA_QUERY)
-            .pipe(map((state: BreakpointState) => state.matches)),
-        { initialValue: false },
-    );
+    protected readonly isMobile: Signal<boolean> = this.createIsMobileSignal();
     protected readonly activeMonth: Signal<YearMonth> = this.activeMonthStore.activeMonth;
     protected readonly isCurrentMonth: Signal<boolean> = this.activeMonthStore.isCurrentMonth;
     protected readonly storageState: Signal<StoragePersistenceState> =
@@ -60,5 +55,14 @@ export class App {
 
     protected onRetryStoragePersistence(): void {
         void this.storagePersistence.requestPersistence();
+    }
+
+    private createIsMobileSignal(): Signal<boolean> {
+        return toSignal(
+            this.breakpointObserver
+                .observe(MOBILE_MEDIA_QUERY)
+                .pipe(map((state: BreakpointState) => state.matches)),
+            { initialValue: false },
+        );
     }
 }
