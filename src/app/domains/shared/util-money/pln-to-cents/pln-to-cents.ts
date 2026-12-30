@@ -1,6 +1,6 @@
 import { MoneyCents } from '../money.types';
 
-const CENTS_PER_PLN: number = 100;
+const CENTS_PER_PLN = 100;
 
 export function plnToCents(plnValue: number | string): MoneyCents {
     if (typeof plnValue === 'number') {
@@ -19,7 +19,7 @@ export function plnToCents(plnValue: number | string): MoneyCents {
         throw new Error('PLN value cannot be empty');
     }
 
-    const parsed: number = Number(normalized);
+    const parsed = Number(normalized);
 
     if (!Number.isFinite(parsed)) {
         throw new Error(`Invalid PLN value: "${plnValue}"`);

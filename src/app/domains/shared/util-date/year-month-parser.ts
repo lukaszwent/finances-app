@@ -27,7 +27,7 @@ export function toYearMonth(year: number, monthIndexZeroBased: number): YearMont
 
 export function parseYearMonth(ym: YearMonth): { year: number; monthIndex: number } {
     const [yearPart, monthPart] = ym.split('-');
-    const year: number = Number(yearPart);
+    const year = Number(yearPart);
     const monthIndex: number = Number(monthPart) - 1;
 
     if (

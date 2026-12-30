@@ -1,7 +1,7 @@
 import { parseYearMonth, toYearMonth } from '../year-month-parser';
 import { YearMonth } from '../year-month.types';
 
-const MONTHS_PER_YEAR: number = 12;
+const MONTHS_PER_YEAR = 12;
 
 export function shiftYearMonth(ym: YearMonth, deltaMonths: number): YearMonth {
     if (!Number.isInteger(deltaMonths)) {

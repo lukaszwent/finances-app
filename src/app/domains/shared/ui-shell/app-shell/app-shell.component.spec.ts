@@ -36,19 +36,19 @@ const NAV_ITEMS: readonly NavItem[] = [
     `,
 })
 class TestHostComponent {
-    public isMobile: boolean = false;
+    public isMobile = false;
     public navItems: readonly NavItem[] = NAV_ITEMS;
     public activeMonth: YearMonth = '2026-12';
-    public isCurrentMonth: boolean = true;
+    public isCurrentMonth = true;
     public storageState: StoragePersistenceState = {
         status: 'success',
         persisted: true,
         supported: true,
     };
-    public previousCount: number = 0;
-    public nextCount: number = 0;
-    public resetCount: number = 0;
-    public retryCount: number = 0;
+    public previousCount = 0;
+    public nextCount = 0;
+    public resetCount = 0;
+    public retryCount = 0;
 }
 
 describe('AppShellComponent', () => {

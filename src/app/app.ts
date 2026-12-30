@@ -10,8 +10,8 @@ import { AppShellComponent } from '@finances-app/shared/ui-shell/app-shell/app-s
 import { YearMonth } from '@finances-app/shared/util-date/year-month.types';
 import { map } from 'rxjs';
 
-const MOBILE_MEDIA_QUERY: string = '(max-width: 959.98px)';
-const APP_TITLE: string = 'Finanse';
+const MOBILE_MEDIA_QUERY = '(max-width: 959.98px)';
+const APP_TITLE = 'Finanse';
 const NAV_ITEMS: readonly NavItem[] = [
     { label: 'Pulpit', route: '/dashboard', icon: 'dashboard', showInBottomNav: true },
     { label: 'Budżet', route: '/budget', icon: 'pie_chart', showInBottomNav: true },

@@ -1,7 +1,7 @@
 import { MoneyCents } from '../money.types';
 
-const EQUAL_SPLIT_RATIO: number = 0.5;
-const TIE_EPSILON: number = 1e-12;
+const EQUAL_SPLIT_RATIO = 0.5;
+const TIE_EPSILON = 1e-12;
 
 export function allocateByWeights(
     totalCents: MoneyCents,

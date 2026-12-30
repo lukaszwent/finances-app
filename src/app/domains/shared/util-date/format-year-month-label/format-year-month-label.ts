@@ -1,7 +1,7 @@
 import { parseYearMonth } from '../year-month-parser';
 import { YearMonth } from '../year-month.types';
 
-const DEFAULT_LOCALE: string = 'pl-PL';
+const DEFAULT_LOCALE = 'pl-PL';
 
 export function formatYearMonthLabel(ym: YearMonth, locale: string = DEFAULT_LOCALE): string {
     const { year, monthIndex } = parseYearMonth(ym);

@@ -14,7 +14,7 @@
 
 - Strict mode (`"strict": true` in `tsconfig.json`), no `any` (use `unknown`), use `satisfies` over `as`.
 - **Member accessibility (enforced via `@typescript-eslint/explicit-member-accessibility`):** every class member must explicitly declare the minimal accessibility modifier — `private` when used only inside the class body (TS-only), `protected` when the member is also referenced from the component template, `public` when the member is part of the external API (`input()`/`output()`/`model()` or members used by other classes, host components, or tests). Constructors are exempt.
-- **Explicit type annotations (enforced via `@typescript-eslint/typedef`):** every class property, variable, and parameter (including arrow function parameters) must have an explicit type annotation, even when it is trivially inferable from the initializer (e.g. `const x: number = 5`). Exception: variables initialized with a typed arrow/function expression are exempt (`variableDeclarationIgnoreFunction`), because their type is already fully determined. `@typescript-eslint/no-inferrable-types` is intentionally disabled as it conflicts with this rule.
+- **Type inference:** prefer TypeScript inference for variables, class properties, and parameters when the type is trivially inferable; do not add redundant annotations (enforced via `@typescript-eslint/no-inferrable-types` from the `typescript-eslint` stylistic config). Add explicit annotations where TypeScript cannot infer the intended type or where they materially improve API clarity. Do not use the deprecated `@typescript-eslint/typedef` rule.
 - Model async/UI state with discriminated unions (`idle | loading | success | error`), never multiple booleans.
 - Extract data models, interfaces, and types into dedicated `*.model.ts` / `*.types.ts` files instead of co-locating them in services or components.
 - Module-level/global constants must use `UPPER_CASE` (enforced via `@typescript-eslint/naming-convention`).
@@ -34,9 +34,13 @@
 - Abstract every repository (`abstract class XRepository`) in `data/`, bound via DI to `DexieXRepository`.
 - Every entity requires: `id: string` (`crypto.randomUUID()`), `createdAt: number`, `updatedAt: number`, `deletedAt: number | null` (soft delete).
 
-## 5. Verification Loop (Run Before Finishing Any Task)
+## 5. Task Documentation Cleanup
+
+- When completing a task defined in `docs/tasks/*.md`, delete that completed task markdown file as part of the same change. This applies to task files only; keep `docs/tasks/00_mvp-task-index.md` unless explicitly asked otherwise.
+
+## 6. Verification Loop (Run Before Finishing Any Task)
 
 1. `npm run lint`
 2. `npx prettier --write .`
 3. `npm run build`
-4. `npm test -- --run`
+4. `npm test -- --watch=false`

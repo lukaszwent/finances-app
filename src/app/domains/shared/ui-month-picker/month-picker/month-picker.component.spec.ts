@@ -4,7 +4,7 @@ import { YearMonth } from '../../util-date/year-month.types';
 import { MonthPickerComponent } from './month-picker.component';
 
 describe('MonthPickerComponent', () => {
-    async function setup(yearMonth: YearMonth = '2026-12', isCurrentMonth: boolean = true) {
+    async function setup(yearMonth: YearMonth = '2026-12', isCurrentMonth = true) {
         const fixture: ComponentFixture<MonthPickerComponent> =
             TestBed.createComponent(MonthPickerComponent);
 
@@ -25,8 +25,8 @@ describe('MonthPickerComponent', () => {
     it('emits previous and next when navigation buttons are clicked', async () => {
         const fixture: ComponentFixture<MonthPickerComponent> = await setup('2026-12', true);
         const element: HTMLElement = fixture.nativeElement as HTMLElement;
-        let previousCount: number = 0;
-        let nextCount: number = 0;
+        let previousCount = 0;
+        let nextCount = 0;
 
         fixture.componentInstance.previous.subscribe(() => {
             previousCount += 1;
@@ -52,7 +52,7 @@ describe('MonthPickerComponent', () => {
     it('emits resetToday when Dziś button is clicked on a non-current month', async () => {
         const fixture: ComponentFixture<MonthPickerComponent> = await setup('2026-10', false);
         const element: HTMLElement = fixture.nativeElement as HTMLElement;
-        let resetCount: number = 0;
+        let resetCount = 0;
 
         fixture.componentInstance.resetToday.subscribe(() => {
             resetCount += 1;

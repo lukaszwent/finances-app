@@ -4,7 +4,7 @@ import { createEntityMeta } from './create-entity-meta';
 
 describe('createEntityMeta', () => {
     it('creates valid local-first metadata with UUID, matching timestamps, and null deletedAt', () => {
-        const now: number = 1765647256000;
+        const now = 1765647256000;
         const meta: BaseEntity = createEntityMeta(now);
 
         expect(meta.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);

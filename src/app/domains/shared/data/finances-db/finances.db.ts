@@ -2,7 +2,7 @@ import { Service } from '@angular/core';
 import Dexie, { Table } from 'dexie';
 import { BaseEntity } from '../base-entity.model';
 
-export const FINANCES_DB_NAME: string = 'finances-app-db';
+export const FINANCES_DB_NAME = 'finances-app-db';
 
 @Service()
 export class FinancesDatabase extends Dexie {
