@@ -24,23 +24,36 @@
 - Indentation: 4 spaces for TypeScript/SCSS (2 spaces for HTML/JSON/Markdown) via `.prettierrc` and `.editorconfig`.
 - Code spacing (enforced via ESLint `padding-line-between-statements`): blank line before `return`, blank line before/after `if`, group consecutive variable declarations (`const`/`let`/`var`) together, and add a blank line after variable declarations before other statements.
 
-## 3. Sheriff Domain Architecture (`src/app/domains/<domain>/`)
+## 3. Design Principles (SOLID, DRY, YAGNI, KISS)
+
+Treat these as practical design guidelines, not rigid dogma. **SOLID** structures larger architecture, while **YAGNI** and **KISS** act as guardrails against premature abstraction and over-engineering.
+
+- **SRP (Single Responsibility):** Give each class/module one reason to change. Avoid God Components and God Services — separate smart containers (`feature-*`), dumb UI (`ui-*`), domain stores/repositories (`data/`), mappers, and pure logic (`util-*`).
+- **OCP (Open/Closed):** Extend behavior via directives, strategy functions, and swappable DI implementations (e.g. guards, repositories, validators) instead of piling new `if`/`switch` branches into existing classes.
+- **LSP (Liskov Substitution):** Subtypes and implementations of shared contracts/repositories must honor base expectations without throwing unsupported errors or introducing hidden side effects. Prefer composition over component inheritance.
+- **ISP (Interface Segregation):** Split fat contracts into small, role-specific interfaces, repositories, and narrow component `input()`/`output()`/`model()` APIs so consumers never depend on members they do not use or stub.
+- **DIP (Dependency Inversion):** High-level modules depend on Angular DI abstractions (`abstract class` repositories, `InjectionToken`s), never directly on concrete details (`Dexie`, browser APIs, storage globals).
+- **DRY (Don't Repeat Yourself — Reusable Components & Helpers):** Keep every piece of knowledge in one place. Proactively extract repeated UI blocks into reusable `ui-*` components (domain-local, or under `domains/shared/ui-*` when shared across domains) and shared logic into pipes, directives, or `util-*` helpers instead of duplicating templates or code. Avoid forcing unrelated logic together when two snippets only _look_ similar but have different business reasons to change.
+- **YAGNI (You Aren't Gonna Need It):** Do not build speculative features, generic base classes, or extra architectural layers "for the future." Add abstractions and patterns incrementally when real complexity or repetition justifies them.
+- **KISS (Keep It Simple, Stupid):** Prefer the simplest readable solution that works — small components, clear data flow, and Signals for straightforward state instead of clever one-liners or deeply nested RxJS streams.
+
+## 4. Sheriff Domain Architecture (`src/app/domains/<domain>/`)
 
 - Layers: `feature-<name>` (smart containers), `ui-<name>` (dumb, `input()`/`output()`/`model()` only, NO DI/services), `data` (models, abstract repos, Dexie repos, Signal state), `util-<name>` (pure functions, no Angular DI).
 - **Barrel-Less (`enableBarrelLess: true`):** NO `index.ts` files. Same-domain imports use relative paths; shared imports use `@finances-app/shared/...`. Private files go in `internal/`.
 - **Boundaries:** `domain:A` cannot import `domain:B`. `feature` -> `ui, data, util`; `ui` -> `ui, util, data (types only)`; `data` -> `data, util`; `util` -> `util`.
 
-## 4. Local-First Data Pattern
+## 5. Local-First Data Pattern
 
 - Never call `Dexie` or `localStorage` from `feature-*` or `ui-*`.
 - Abstract every repository (`abstract class XRepository`) in `data/`, bound via DI to `DexieXRepository`.
 - Every entity requires: `id: string` (`crypto.randomUUID()`), `createdAt: number`, `updatedAt: number`, `deletedAt: number | null` (soft delete).
 
-## 5. Task Documentation Cleanup
+## 6. Task Documentation Cleanup
 
 - When completing a task defined in `docs/tasks/*.md`, delete that completed task markdown file as part of the same change. This applies to task files only; keep `docs/tasks/00_mvp-task-index.md` unless explicitly asked otherwise.
 
-## 6. Verification Loop (Run Before Finishing Any Task)
+## 7. Verification Loop (Run Before Finishing Any Task)
 
 1. `npm run lint`
 2. `npx prettier --write .`
