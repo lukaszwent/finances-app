@@ -1,0 +1,100 @@
+:root {
+    /* Spacing (4px grid) */
+    --app-space-0: 0px;
+    --app-space-0-5: 2px;
+    --app-space-1: 4px;
+    --app-space-2: 8px;
+    --app-space-3: 12px;
+    --app-space-4: 16px;
+    --app-space-5: 20px;
+    --app-space-6: 24px;
+    --app-space-8: 32px;
+    --app-space-10: 40px;
+    --app-space-12: 48px;
+
+    /* Border radii */
+    --app-radius-sm: 8px;
+    --app-radius-md: 12px;
+    --app-radius-lg: 16px;
+    --app-radius-full: 999px;
+    --app-radius-circle: 50%;
+
+    /* Borders & focus */
+    --app-border-width-thin: 1px;
+    --app-border-width-thick: 2px;
+    --app-border-subtle: var(--app-border-width-thin) solid var(--app-color-border);
+    --app-focus-ring-width: 2px;
+    --app-focus-ring-offset: 2px;
+
+    /* Semantic colors — surfaces */
+    --app-color-surface: var(--mat-sys-surface);
+    --app-color-surface-low: var(--mat-sys-surface-container-low);
+    --app-color-surface-container: var(--mat-sys-surface-container);
+    --app-color-surface-highest: var(--mat-sys-surface-container-highest);
+
+    /* Semantic colors — text & content */
+    --app-color-text: var(--mat-sys-on-surface);
+    --app-color-text-muted: var(--mat-sys-on-surface-variant);
+
+    /* Semantic colors — brand & accent */
+    --app-color-primary: var(--mat-sys-primary);
+    --app-color-primary-container: var(--mat-sys-primary-container);
+    --app-color-on-primary-container: var(--mat-sys-on-primary-container);
+    --app-color-secondary-container: var(--mat-sys-secondary-container);
+    --app-color-on-secondary-container: var(--mat-sys-on-secondary-container);
+
+    /* Semantic colors — borders */
+    --app-color-border: var(--mat-sys-outline-variant);
+
+    /* Semantic colors — status & finance */
+    --app-color-error: var(--mat-sys-error);
+    --app-color-error-container: var(--mat-sys-error-container);
+    --app-color-on-error-container: var(--mat-sys-on-error-container);
+    --app-color-positive: light-dark(#146c2e, #6dd58c);
+    --app-color-negative: light-dark(#b3261e, #f2b8b5);
+    --app-color-on-swatch: #ffffff;
+
+    /* Typography */
+    --app-font-headline-md: var(--mat-sys-headline-medium);
+    --app-font-title-lg: var(--mat-sys-title-large);
+    --app-font-title-md: var(--mat-sys-title-medium);
+    --app-font-title-sm: var(--mat-sys-title-small);
+    --app-font-body-lg: var(--mat-sys-body-large);
+    --app-font-body-md: var(--mat-sys-body-medium);
+    --app-font-body-sm: var(--mat-sys-body-small);
+    --app-font-label-lg: var(--mat-sys-label-large);
+    --app-font-label-sm: var(--mat-sys-label-small);
+    --app-font-size-badge: 0.6875rem;
+    --app-font-weight-regular: 400;
+    --app-font-weight-medium: 500;
+    --app-font-weight-semibold: 600;
+
+    /* Sizes & layout */
+    --app-touch-target-min: 44px;
+    --app-icon-size-xs: 12px;
+    --app-icon-size-sm: 18px;
+    --app-icon-size-md: 24px;
+    --app-icon-size-lg: 32px;
+    --app-dot-size-sm: 12px;
+    --app-dot-size-md: 16px;
+    --app-icon-wrap-size: 40px;
+    --app-toolbar-height: 56px;
+    --app-bottom-nav-height: 56px;
+    --app-bottom-nav-clearance: 76px;
+    --app-sidenav-width: 248px;
+    --app-month-label-min-width: 140px;
+    --app-card-max-width: 640px;
+    --app-content-max-width: 720px;
+    --app-shell-max-width: 1120px;
+    --app-page-gutter: var(--app-space-4);
+
+    /* Z-index */
+    --app-z-sticky: 10;
+    --app-z-nav: 20;
+
+    /* Safe areas */
+    --app-safe-area-top: env(safe-area-inset-top, 0px);
+    --app-safe-area-right: env(safe-area-inset-right, 0px);
+    --app-safe-area-bottom: env(safe-area-inset-bottom, 0px);
+    --app-safe-area-left: env(safe-area-inset-left, 0px);
+}
