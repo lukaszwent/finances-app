@@ -7,7 +7,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "lint": "ng lint",
+    "lint": "ng lint && npm run lint:styles",
+    "lint:styles": "stylelint \"src/**/*.scss\"",
     "prettier": "npx pretty-quick",
     "prepare": "husky"
   },
@@ -45,6 +46,8 @@
     "jsdom": "^30.0.0",
     "prettier": "^3.8.1",
     "prettier-plugin-organize-imports": "^4.3.0",
+    "stylelint": "^18.3.0",
+    "stylelint-config-standard-scss": "^18.0.0",
     "typescript": "~6.0.2",
     "typescript-eslint": "8.72.2",
     "vitest": "^5.0.0"

@@ -11,6 +11,7 @@
     - **Design Tokens:** Use semantic CSS custom properties (`--app-*`) from `src/styles/_tokens.scss` (4px spacing grid, radii, borders, colors, typography, sizes, z-index, safe areas) instead of hardcoded values or raw `--mat-sys-*` tokens in component styles.
     - **Global Mixins:** Reuse layout, surface, focus-ring, touch-target, badge, truncation, list-reset, and safe-area helpers via `@use 'mixins' as m;` (`src/styles/_mixins.scss`, resolved via `angular.json` `stylePreprocessorOptions.includePaths`).
     - **Nested BEM:** Use one top-level `.block { &__el {} &--mod {} }` per component SCSS file, `:host` for pure wrapperless flex/block containers (or a lightweight root wrapper when the component has BEM elements), and zero bare tag or child-component selectors.
+    - **Stylelint Guardrails:** Design tokens, no raw `px`/`rem`/`em`/colors/`--mat-sys-*`, nested BEM, and zero bare tag selectors are enforced automatically via `stylelint.config.mjs` (`npm run lint:styles`, included in `npm run lint` and `.husky/pre-commit`).
 - **Persistence:** Dexie.js (IndexedDB), `ssr: false`.
 
 ## 2. TypeScript Rules
