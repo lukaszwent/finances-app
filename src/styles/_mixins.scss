@@ -1,0 +1,138 @@
+// Global layout, surface, and accessibility SCSS mixins.
+// Consumed via `@use 'mixins' as m;` (configured in angular.json stylePreprocessorOptions).
+// Keep this file free of CSS output and Angular Material `@use` imports.
+
+@mixin flex-column($gap: null, $align: null, $justify: null) {
+    display: flex;
+    flex-direction: column;
+
+    @if $gap != null {
+        gap: $gap;
+    }
+
+    @if $align != null {
+        align-items: $align;
+    }
+
+    @if $justify != null {
+        justify-content: $justify;
+    }
+}
+
+@mixin flex-row($gap: null, $align: center, $justify: null, $wrap: null) {
+    display: flex;
+
+    @if $align != null {
+        align-items: $align;
+    }
+
+    @if $justify != null {
+        justify-content: $justify;
+    }
+
+    @if $wrap != null {
+        flex-wrap: $wrap;
+    }
+
+    @if $gap != null {
+        gap: $gap;
+    }
+}
+
+@mixin inline-flex-center($gap: null) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    @if $gap != null {
+        gap: $gap;
+    }
+}
+
+@mixin surface-card(
+    $padding: 12px,
+    $radius: 12px,
+    $bg: var(--mat-sys-surface-container-low),
+    $border-color: var(--mat-sys-outline-variant)
+) {
+    padding: $padding;
+    border-radius: $radius;
+    background-color: $bg;
+
+    @if $border-color != null {
+        border: 1px solid $border-color;
+    }
+}
+
+@mixin focus-ring($color: var(--mat-sys-primary), $width: 2px, $offset: 2px) {
+    &:focus-visible {
+        outline: $width solid $color;
+        outline-offset: $offset;
+    }
+}
+
+@mixin touch-target($min-width: true) {
+    min-height: var(--app-touch-target-min);
+
+    @if $min-width {
+        min-width: var(--app-touch-target-min);
+    }
+}
+
+@mixin square-box($size, $font-size: $size) {
+    width: $size;
+    height: $size;
+    flex-shrink: 0;
+
+    @if $font-size != null {
+        font-size: $font-size;
+    }
+}
+
+@mixin circle-dot($size) {
+    width: $size;
+    height: $size;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+@mixin pill-badge($bg, $color) {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    background-color: $bg;
+    color: $color;
+}
+
+@mixin truncate-line() {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@mixin reset-list() {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+@mixin safe-area-padding($top: 0px, $right: 0px, $bottom: 0px, $left: 0px) {
+    $sides: (
+        top: $top,
+        right: $right,
+        bottom: $bottom,
+        left: $left,
+    );
+
+    @each $side, $value in $sides {
+        @if $value != null {
+            @if $value == 0 or $value == 0px {
+                padding-#{$side}: var(--app-safe-area-#{$side});
+            } @else {
+                padding-#{$side}: calc(#{$value} + var(--app-safe-area-#{$side}));
+            }
+        }
+    }
+}
