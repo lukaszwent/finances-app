@@ -1,11 +1,9 @@
 @use '@angular/material' as mat;
+@use 'mixins' as m;
 
 :host {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 8px;
-    padding-top: 4px;
+    @include m.flex-row($gap: var(--app-space-2), $align: null, $justify: flex-end, $wrap: wrap);
+    padding-top: var(--app-space-1);
 
     @include mat.button-overrides(
         (

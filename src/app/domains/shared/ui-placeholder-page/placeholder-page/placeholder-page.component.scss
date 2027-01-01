@@ -1,13 +1,13 @@
 .placeholder-page {
-    padding: 8px 0;
+    padding: var(--app-space-2) 0;
 
     &__title {
-        font: var(--mat-sys-headline-medium);
-        margin: 0 0 8px;
+        font: var(--app-font-headline-md);
+        margin: 0 0 var(--app-space-2);
     }
 
     &__description {
-        color: var(--mat-sys-on-surface-variant);
+        color: var(--app-color-text-muted);
         margin: 0;
     }
 }

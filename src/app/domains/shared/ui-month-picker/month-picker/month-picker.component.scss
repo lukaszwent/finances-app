@@ -1,24 +1,23 @@
+@use 'mixins' as m;
+
 :host {
     display: inline-flex;
     align-items: center;
 }
 
 .month-picker {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
+    @include m.inline-flex-center($gap: var(--app-space-1));
 
     &__label {
-        font: var(--mat-sys-title-medium);
-        min-width: 140px;
+        font: var(--app-font-title-md);
+        min-width: var(--app-month-label-min-width);
         text-align: center;
         white-space: nowrap;
     }
 
     &__nav-btn,
     &__today-btn {
-        min-width: var(--app-touch-target-min);
-        min-height: var(--app-touch-target-min);
+        @include m.touch-target;
     }
 
     &__today-btn {

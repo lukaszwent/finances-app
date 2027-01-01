@@ -1,91 +1,71 @@
+@use 'mixins' as m;
+
 .dest-list {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
+    @include m.flex-column($gap: var(--app-space-5));
 
     &__section {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
+        @include m.flex-column($gap: var(--app-space-2));
     }
 
     &__section-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
+        @include m.flex-row($gap: var(--app-space-2), $justify: space-between);
     }
 
     &__add-btn {
-        min-height: var(--app-touch-target-min);
+        @include m.touch-target($min-width: false);
     }
 
     &__heading {
         margin: 0;
-        font: var(--mat-sys-title-small);
+        font: var(--app-font-title-sm);
     }
 
     &__item {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 12px;
-        border-radius: 12px;
-        border: 1px solid var(--mat-sys-outline-variant);
-        background-color: var(--mat-sys-surface-container-low);
+        @include m.flex-row($gap: var(--app-space-3));
+        @include m.surface-card;
     }
 
     &__icon {
-        color: var(--mat-sys-on-surface-variant);
+        color: var(--app-color-text-muted);
         flex-shrink: 0;
     }
 
     &__info {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
+        @include m.flex-column($gap: var(--app-space-0-5));
         min-width: 0;
         flex: 1;
     }
 
     &__name {
-        font: var(--mat-sys-body-large);
-        font-weight: 500;
+        font: var(--app-font-body-lg);
+        font-weight: var(--app-font-weight-medium);
         overflow-wrap: anywhere;
     }
 
     &__hint,
     &__meta,
     &__empty {
-        font: var(--mat-sys-body-small);
-        color: var(--mat-sys-on-surface-variant);
+        font: var(--app-font-body-sm);
+        color: var(--app-color-text-muted);
     }
 
     &__meta {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 6px;
+        @include m.flex-row($gap: var(--app-space-2), $wrap: wrap);
     }
 
     &__owner-dot {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        flex-shrink: 0;
+        @include m.circle-dot(var(--app-dot-size-sm));
     }
 
     &__badge {
-        padding: 1px 8px;
-        border-radius: 999px;
-        background-color: var(--mat-sys-secondary-container);
-        color: var(--mat-sys-on-secondary-container);
-        font-size: 11px;
-        font-weight: 500;
+        @include m.pill-badge(
+            var(--app-color-secondary-container),
+            var(--app-color-on-secondary-container)
+        );
     }
 
     &__empty {
         margin: 0;
-        padding: 8px 0;
+        padding: var(--app-space-2) 0;
     }
 }

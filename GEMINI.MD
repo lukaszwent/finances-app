@@ -8,6 +8,9 @@
 - **Components & DI:** Use `host: {}` instead of `@HostBinding`/`@HostListener`. Use `inject()` instead of constructors. Prefer `@Service` over `@Injectable({ providedIn: 'root' })` for new singletons. Lazy-load feature routes.
 - **Forms:** Prefer Signal Forms (`@angular/forms/signals`), fallback to Reactive Forms.
 - **UI & Design (MVP):** Angular Material (direct imports like `@angular/material/button`) + mobile-first SCSS (390px baseline, touch targets min 44x44px, WCAG AA contrast, safe-area padding for future Capacitor/PWA).
+    - **Design Tokens:** Use semantic CSS custom properties (`--app-*`) from `src/styles/_tokens.scss` (4px spacing grid, radii, borders, colors, typography, sizes, z-index, safe areas) instead of hardcoded values or raw `--mat-sys-*` tokens in component styles.
+    - **Global Mixins:** Reuse layout, surface, focus-ring, touch-target, badge, truncation, list-reset, and safe-area helpers via `@use 'mixins' as m;` (`src/styles/_mixins.scss`, resolved via `angular.json` `stylePreprocessorOptions.includePaths`).
+    - **Nested BEM:** Use one top-level `.block { &__el {} &--mod {} }` per component SCSS file, `:host` for pure wrapperless flex/block containers (or a lightweight root wrapper when the component has BEM elements), and zero bare tag or child-component selectors.
 - **Persistence:** Dexie.js (IndexedDB), `ssr: false`.
 
 ## 2. TypeScript Rules

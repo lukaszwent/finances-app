@@ -1,37 +1,38 @@
+@use 'mixins' as m;
+
 .onboarding {
+    @include m.safe-area-padding(
+        var(--app-space-4),
+        var(--app-space-4),
+        var(--app-space-6),
+        var(--app-space-4)
+    );
     min-height: 100dvh;
     display: flex;
     justify-content: center;
     align-items: flex-start;
-    padding: calc(16px + var(--app-safe-area-top)) calc(16px + var(--app-safe-area-right))
-        calc(24px + var(--app-safe-area-bottom)) calc(16px + var(--app-safe-area-left));
     box-sizing: border-box;
-    background-color: var(--mat-sys-surface-container-low);
+    background-color: var(--app-color-surface-low);
 
     &__card {
         width: 100%;
-        max-width: 640px;
+        max-width: var(--app-card-max-width);
     }
 
     &__header {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding-bottom: 12px;
+        @include m.flex-row($gap: var(--app-space-3));
+        padding-bottom: var(--app-space-3);
     }
 
     &__logo {
-        color: var(--mat-sys-primary);
-        font-size: 32px;
-        width: 32px;
-        height: 32px;
-        flex-shrink: 0;
+        @include m.square-box(var(--app-icon-size-lg));
+        color: var(--app-color-primary);
     }
 
     &__subtitle {
-        margin: 4px 0 0;
-        color: var(--mat-sys-on-surface-variant);
-        font: var(--mat-sys-body-medium);
+        margin: var(--app-space-1) 0 0;
+        color: var(--app-color-text-muted);
+        font: var(--app-font-body-md);
     }
 
     &__stepper {
@@ -39,78 +40,62 @@
     }
 
     &__step-body {
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-        padding-top: 8px;
+        @include m.flex-column($gap: var(--app-space-4));
+        padding-top: var(--app-space-2);
     }
 
     &__summary-section {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
+        @include m.flex-column($gap: var(--app-space-2));
     }
 
     &__section-title {
         margin: 0;
-        font: var(--mat-sys-title-small);
+        font: var(--app-font-title-sm);
     }
 
     &__help {
         margin: 0;
-        color: var(--mat-sys-on-surface-variant);
-        font: var(--mat-sys-body-small);
+        color: var(--app-color-text-muted);
+        font: var(--app-font-body-sm);
     }
 
     &__summary-list {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
+        @include m.reset-list;
+        @include m.flex-column($gap: var(--app-space-3));
     }
 
     &__summary-item {
-        display: flex;
-        align-items: center;
-        gap: 10px;
+        @include m.flex-row($gap: var(--app-space-3));
     }
 
     &__color-dot {
-        width: 16px;
-        height: 16px;
-        border-radius: 50%;
-        flex-shrink: 0;
+        @include m.circle-dot(var(--app-dot-size-md));
     }
 
     &__hint-inline {
-        color: var(--mat-sys-on-surface-variant);
-        font-weight: 400;
+        color: var(--app-color-text-muted);
+        font-weight: var(--app-font-weight-regular);
     }
 
     &__error {
         margin: 0;
-        color: var(--mat-sys-error);
-        font: var(--mat-sys-body-medium);
+        color: var(--app-color-error);
+        font: var(--app-font-body-md);
     }
 
     &__backup {
-        margin-top: 20px;
-        padding-top: 16px;
-        border-top: 1px solid var(--mat-sys-outline-variant);
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 8px;
+        @include m.flex-column($gap: var(--app-space-2), $align: flex-start);
+        margin-top: var(--app-space-5);
+        padding-top: var(--app-space-4);
+        border-top: var(--app-border-subtle);
     }
 
     &__backup-btn {
-        min-height: var(--app-touch-target-min);
+        @include m.touch-target($min-width: false);
     }
 
     &__backup-title {
         margin: 0;
-        font: var(--mat-sys-title-small);
+        font: var(--app-font-title-sm);
     }
 }
