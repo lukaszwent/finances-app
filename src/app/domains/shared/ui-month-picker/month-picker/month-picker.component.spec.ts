@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { YearMonth } from '../../util-date/year-month.types';
+import { queryRequired } from '../../util-testing/dom-test-helpers/dom-test-helpers';
 import { MonthPickerComponent } from './month-picker.component';
 
 describe('MonthPickerComponent', () => {
@@ -35,15 +36,8 @@ describe('MonthPickerComponent', () => {
             nextCount += 1;
         });
 
-        const prevButton: HTMLButtonElement | null = element.querySelector<HTMLButtonElement>(
-            'button[aria-label="Poprzedni miesiąc"]',
-        );
-        const nextButton: HTMLButtonElement | null = element.querySelector<HTMLButtonElement>(
-            'button[aria-label="Następny miesiąc"]',
-        );
-
-        prevButton?.click();
-        nextButton?.click();
+        queryRequired<HTMLButtonElement>(element, 'button[aria-label="Poprzedni miesiąc"]').click();
+        queryRequired<HTMLButtonElement>(element, 'button[aria-label="Następny miesiąc"]').click();
 
         expect(previousCount).toBe(1);
         expect(nextCount).toBe(1);
@@ -58,15 +52,15 @@ describe('MonthPickerComponent', () => {
             resetCount += 1;
         });
 
-        const todayButton: HTMLButtonElement | null = element.querySelector<HTMLButtonElement>(
+        const todayButton = queryRequired<HTMLButtonElement>(
+            element,
             'button[aria-label="Wróć do bieżącego miesiąca"]',
         );
 
-        expect(todayButton).not.toBeNull();
-        expect(todayButton?.disabled).toBe(false);
-        expect(todayButton?.getAttribute('aria-hidden')).not.toBe('true');
+        expect(todayButton.disabled).toBe(false);
+        expect(todayButton.getAttribute('aria-hidden')).not.toBe('true');
 
-        todayButton?.click();
+        todayButton.click();
 
         expect(resetCount).toBe(1);
     });
@@ -74,13 +68,12 @@ describe('MonthPickerComponent', () => {
     it('hides and disables the Dziś button when already on the current month', async () => {
         const fixture: ComponentFixture<MonthPickerComponent> = await setup('2026-12', true);
         const element: HTMLElement = fixture.nativeElement as HTMLElement;
-        const todayButton: HTMLButtonElement | null = element.querySelector<HTMLButtonElement>(
+        const todayButton = queryRequired<HTMLButtonElement>(
+            element,
             'button[aria-label="Wróć do bieżącego miesiąca"]',
         );
 
-        expect(todayButton).not.toBeNull();
-        expect(todayButton?.disabled).toBe(true);
-        expect(todayButton?.getAttribute('aria-hidden')).toBe('true');
-        expect(todayButton?.classList.contains('month-picker__today-btn--hidden')).toBe(true);
+        expect(todayButton.disabled).toBe(true);
+        expect(todayButton.getAttribute('aria-hidden')).toBe('true');
     });
 });

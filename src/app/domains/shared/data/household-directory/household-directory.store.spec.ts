@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { CURRENT_DATE_PROVIDER } from '../active-month/active-month.store';
 import { HouseholdDirectoryRepository } from '../household-directory.repository';
+import { createOnboardingPayload } from '../household-test-factories/household-test-factories';
 import { FakeHouseholdDirectoryRepository } from './household-directory-repository.fake';
 import { HouseholdDirectoryStore } from './household-directory.store';
 
@@ -51,59 +52,62 @@ describe('HouseholdDirectoryStore', () => {
         const { store } = setup(1_000);
 
         await expect(
-            store.completeOnboarding({
-                jointAccountName: 'Wspólne',
-                jointAccountHint: '',
-                members: [
-                    {
-                        name: 'Jan',
-                        colorHex: '#1565C0',
-                        personalAccountName: 'Osobiste 1',
-                        personalAccountHint: '',
-                    },
-                ],
-            }),
+            store.completeOnboarding(
+                createOnboardingPayload({
+                    jointAccountName: 'Wspólne',
+                    members: [
+                        {
+                            name: 'Jan',
+                            colorHex: '#1565C0',
+                            personalAccountName: 'Osobiste 1',
+                            personalAccountHint: '',
+                        },
+                    ],
+                }),
+            ),
         ).rejects.toThrow('Dodaj co najmniej dwóch domowników.');
 
         await expect(
-            store.completeOnboarding({
-                jointAccountName: 'Wspólne',
-                jointAccountHint: '',
+            store.completeOnboarding(
+                createOnboardingPayload({
+                    jointAccountName: 'Wspólne',
+                    members: [
+                        {
+                            name: '   ',
+                            colorHex: '#1565C0',
+                            personalAccountName: 'Osobiste 1',
+                            personalAccountHint: '',
+                        },
+                        {
+                            name: 'Ania',
+                            colorHex: '#AD1457',
+                            personalAccountName: 'Osobiste 2',
+                            personalAccountHint: '',
+                        },
+                    ],
+                }),
+            ),
+        ).rejects.toThrow();
+
+        await store.completeOnboarding(
+            createOnboardingPayload({
+                jointAccountHint: '...0001',
                 members: [
                     {
-                        name: '   ',
+                        name: '  Jan ',
                         colorHex: '#1565C0',
-                        personalAccountName: 'Osobiste 1',
+                        personalAccountName: 'mBank Jan',
                         personalAccountHint: '',
                     },
                     {
                         name: 'Ania',
                         colorHex: '#AD1457',
-                        personalAccountName: 'Osobiste 2',
+                        personalAccountName: 'PKO Ania',
                         personalAccountHint: '',
                     },
                 ],
             }),
-        ).rejects.toThrow();
-
-        await store.completeOnboarding({
-            jointAccountName: 'Konto wspólne',
-            jointAccountHint: '...0001',
-            members: [
-                {
-                    name: '  Jan ',
-                    colorHex: '#1565C0',
-                    personalAccountName: 'mBank Jan',
-                    personalAccountHint: '',
-                },
-                {
-                    name: 'Ania',
-                    colorHex: '#AD1457',
-                    personalAccountName: 'PKO Ania',
-                    personalAccountHint: '',
-                },
-            ],
-        });
+        );
 
         expect(store.isConfigured()).toBe(true);
         expect(store.members().map((m) => m.name)).toEqual(['Jan', 'Ania']);
@@ -116,30 +120,30 @@ describe('HouseholdDirectoryStore', () => {
     it('supports onboarding and updating 3 household members', async () => {
         const { store } = setup(1_500);
 
-        await store.completeOnboarding({
-            jointAccountName: 'Konto wspólne',
-            jointAccountHint: '',
-            members: [
-                {
-                    name: 'Jan',
-                    colorHex: '#1565C0',
-                    personalAccountName: 'mBank Jan',
-                    personalAccountHint: '',
-                },
-                {
-                    name: 'Ania',
-                    colorHex: '#AD1457',
-                    personalAccountName: 'PKO Ania',
-                    personalAccountHint: '',
-                },
-                {
-                    name: 'Marek',
-                    colorHex: '#2E7D32',
-                    personalAccountName: 'ING Marek',
-                    personalAccountHint: '',
-                },
-            ],
-        });
+        await store.completeOnboarding(
+            createOnboardingPayload({
+                members: [
+                    {
+                        name: 'Jan',
+                        colorHex: '#1565C0',
+                        personalAccountName: 'mBank Jan',
+                        personalAccountHint: '',
+                    },
+                    {
+                        name: 'Ania',
+                        colorHex: '#AD1457',
+                        personalAccountName: 'PKO Ania',
+                        personalAccountHint: '',
+                    },
+                    {
+                        name: 'Marek',
+                        colorHex: '#2E7D32',
+                        personalAccountName: 'ING Marek',
+                        personalAccountHint: '',
+                    },
+                ],
+            }),
+        );
 
         expect(store.isConfigured()).toBe(true);
         expect(store.members().map((m) => m.name)).toEqual(['Jan', 'Ania', 'Marek']);
@@ -156,24 +160,7 @@ describe('HouseholdDirectoryStore', () => {
     it('updates both members while preserving id, createdAt, roleOrder and bumping updatedAt', async () => {
         const { store, repo } = setup(2_000);
 
-        await store.completeOnboarding({
-            jointAccountName: 'Konto wspólne',
-            jointAccountHint: '',
-            members: [
-                {
-                    name: 'Jan',
-                    colorHex: '#1565C0',
-                    personalAccountName: 'mBank',
-                    personalAccountHint: '',
-                },
-                {
-                    name: 'Ania',
-                    colorHex: '#AD1457',
-                    personalAccountName: 'PKO',
-                    personalAccountHint: '',
-                },
-            ],
-        });
+        await store.completeOnboarding(createOnboardingPayload());
 
         const [first, second] = store.members();
 
@@ -197,24 +184,7 @@ describe('HouseholdDirectoryStore', () => {
     it('creates and updates payment destinations, requiring owner for personal accounts and setting default if missing', async () => {
         const { store } = setup(3_000);
 
-        await store.completeOnboarding({
-            jointAccountName: 'Konto wspólne',
-            jointAccountHint: '',
-            members: [
-                {
-                    name: 'Jan',
-                    colorHex: '#1565C0',
-                    personalAccountName: 'mBank',
-                    personalAccountHint: '',
-                },
-                {
-                    name: 'Ania',
-                    colorHex: '#AD1457',
-                    personalAccountName: 'PKO',
-                    personalAccountHint: '',
-                },
-            ],
-        });
+        await store.completeOnboarding(createOnboardingPayload());
 
         await expect(
             store.savePaymentDestination({
@@ -255,24 +225,7 @@ describe('HouseholdDirectoryStore', () => {
     it('blocks deleting the last joint account and reassigns defaultPersonalAccountId when another personal account exists', async () => {
         const { store } = setup(4_000);
 
-        await store.completeOnboarding({
-            jointAccountName: 'Konto wspólne',
-            jointAccountHint: '',
-            members: [
-                {
-                    name: 'Jan',
-                    colorHex: '#1565C0',
-                    personalAccountName: 'mBank',
-                    personalAccountHint: '',
-                },
-                {
-                    name: 'Ania',
-                    colorHex: '#AD1457',
-                    personalAccountName: 'PKO',
-                    personalAccountHint: '',
-                },
-            ],
-        });
+        await store.completeOnboarding(createOnboardingPayload());
 
         const jointAccount = store.jointAccounts()[0];
 
