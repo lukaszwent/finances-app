@@ -10,7 +10,7 @@
     background-color: var(--app-color-surface);
 
     &__sidenav {
-        @include m.safe-area-padding($top: 0px, $right: null, $bottom: 0px, $left: 0px);
+        @include m.safe-area-padding($top: 0, $right: null, $bottom: 0, $left: 0);
         width: var(--app-sidenav-width);
         background-color: var(--app-color-surface-low);
         border-right: var(--app-border-subtle);
@@ -64,7 +64,7 @@
 
     &__toolbar {
         @include m.safe-area-padding(
-            $top: 0px,
+            $top: 0,
             $right: var(--app-space-2),
             $bottom: null,
             $left: var(--app-space-2)
@@ -113,7 +113,7 @@
     }
 
     &__bottom-nav {
-        @include m.safe-area-padding($top: null, $right: 0px, $bottom: 0px, $left: 0px);
+        @include m.safe-area-padding($top: null, $right: 0, $bottom: 0, $left: 0);
         position: fixed;
         right: 0;
         bottom: 0;

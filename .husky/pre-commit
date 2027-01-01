@@ -1,4 +1,4 @@
-ng lint
+npm run lint
 # ng test
 
 npx pretty-quick --staged
