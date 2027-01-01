@@ -1,0 +1,16 @@
+.member-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.member-form__card {
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid var(--mat-sys-outline-variant);
+    background-color: var(--mat-sys-surface-container-low);
+}
+
+.member-form app-form-actions {
+    padding-top: 0;
+}

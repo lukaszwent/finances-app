@@ -1,14 +1,18 @@
-<app-shell
-  [isMobile]="isMobile()"
-  [appTitle]="appTitle"
-  [navItems]="navItems"
-  [activeMonth]="activeMonth()"
-  [isCurrentMonth]="isCurrentMonth()"
-  [storageState]="storageState()"
-  (previousMonth)="onPreviousMonth()"
-  (nextMonth)="onNextMonth()"
-  (resetMonth)="onResetMonth()"
-  (retryStoragePersistence)="onRetryStoragePersistence()"
->
+@if (hideShell()) {
   <router-outlet />
-</app-shell>
+} @else {
+  <app-shell
+    [isMobile]="isMobile()"
+    [appTitle]="appTitle"
+    [navItems]="navItems"
+    [activeMonth]="activeMonth()"
+    [isCurrentMonth]="isCurrentMonth()"
+    [storageState]="storageState()"
+    (previousMonth)="onPreviousMonth()"
+    (nextMonth)="onNextMonth()"
+    (resetMonth)="onResetMonth()"
+    (retryStoragePersistence)="onRetryStoragePersistence()"
+  >
+    <router-outlet />
+  </app-shell>
+}

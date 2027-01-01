@@ -1,0 +1,60 @@
+<div class="dest-list">
+  @for (section of sections(); track section.kind) {
+    <section class="dest-list__section">
+      <div class="dest-list__section-header">
+        <h2 class="dest-list__heading">{{ section.title }}</h2>
+        <button
+          mat-stroked-button
+          type="button"
+          [attr.data-testid]="'add-' + section.kind"
+          (click)="addRequested.emit(section.kind)"
+        >
+          <mat-icon aria-hidden="true">add</mat-icon>
+          Dodaj
+        </button>
+      </div>
+
+      @for (dest of section.items; track dest.id) {
+        @let owner = section.showOwnerMeta ? findOwner(dest.ownerMemberId) : undefined;
+        <article class="dest-list__item">
+          <mat-icon class="dest-list__icon" aria-hidden="true">{{ section.icon }}</mat-icon>
+          <div class="dest-list__info">
+            <span class="dest-list__name">{{ dest.name }}</span>
+            @if (section.showOwnerMeta) {
+              <span class="dest-list__meta">
+                @if (owner) {
+                  <span
+                    class="dest-list__owner-dot"
+                    [style.background-color]="owner.colorHex"
+                    aria-hidden="true"
+                  ></span>
+                  <span>{{ owner.name }}</span>
+                }
+                @if (isDefaultPersonalAccount(dest)) {
+                  <span class="dest-list__badge">Domyślne</span>
+                }
+              </span>
+            }
+            @if (dest.accountNumberOrHint) {
+              <span class="dest-list__hint">{{ dest.accountNumberOrHint }}</span>
+            }
+            @if (section.deleteBlockedHint; as hint) {
+              <span class="dest-list__meta">{{ hint }}</span>
+            }
+          </div>
+          <app-edit-delete-actions
+            [editTestId]="'edit-destination-' + dest.id"
+            [deleteTestId]="'delete-destination-' + dest.id"
+            [editAriaLabel]="'Edytuj ' + dest.name"
+            [deleteAriaLabel]="'Usuń ' + dest.name"
+            [deleteDisabled]="!section.canDelete"
+            (edit)="editRequested.emit(dest)"
+            (delete)="deleteRequested.emit(dest)"
+          />
+        </article>
+      } @empty {
+        <p class="dest-list__empty">{{ section.emptyText }}</p>
+      }
+    </section>
+  }
+</div>

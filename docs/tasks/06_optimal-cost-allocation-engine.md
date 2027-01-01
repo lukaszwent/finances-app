@@ -23,7 +23,7 @@ Using monthly incomes (ratios from Task 04) and monthly obligations (from Task 0
      1. **Person 1 Pays** (assigned bills + Joint Account deposit + total: `Total = X zł (60%)`).
      2. **Person 2 Pays** (assigned bills + Joint Account deposit + total: `Total = Y zł (40%)`).
      3. **Joint Account – Pool Balance** (`Person 1 deposit + Person 2 deposit = Groceries pool + Joint Account bills`).
-   - `src/app/domains/budget/ui-transfer-summary-card/transfer-summary-card.component.ts` – concise plain-language summary (e.g. _"Łukasz pays Mortgage & Insurance and transfers 500,00 zł to the Joint Account. Ania pays HOA & Electricity and transfers 1 700,00 zł to the Joint Account."_).
+   - `src/app/domains/budget/ui-transfer-summary-card/transfer-summary-card.component.ts` – concise plain-language summary (e.g. _"Jan pays Mortgage & Insurance and transfers 500,00 zł to the Joint Account. Ania pays HOA & Electricity and transfers 1 700,00 zł to the Joint Account."_).
    - Expand `src/app/domains/budget/feature-overview/budget-overview.page.ts` with these components.
 
 ---

@@ -1,0 +1,34 @@
+<form class="cat-form" novalidate (submit)="$event.preventDefault(); onSubmit()">
+  <app-text-field [field]="categoryForm.name" label="Nazwa kategorii" testId="category-name" />
+
+  <div class="cat-form__picker-label">Ikona</div>
+  <div class="cat-form__icons" role="group" aria-label="Wybierz ikonę kategorii">
+    @for (option of iconOptions(); track option.name) {
+      <button
+        type="button"
+        class="cat-form__icon-btn"
+        [class.cat-form__icon-btn--selected]="model().icon === option.name"
+        [attr.data-testid]="'icon-' + option.name"
+        [attr.aria-label]="option.label"
+        [attr.aria-pressed]="model().icon === option.name"
+        (click)="selectIcon(option.name)"
+      >
+        <mat-icon aria-hidden="true">{{ option.name }}</mat-icon>
+      </button>
+    }
+  </div>
+
+  <app-form-actions>
+    <button mat-button type="button" [disabled]="saving()" (click)="cancelled.emit()">
+      Anuluj
+    </button>
+    <button
+      mat-flat-button
+      type="submit"
+      data-testid="category-submit"
+      [disabled]="categoryForm().invalid() || saving()"
+    >
+      {{ saving() ? 'Zapisywanie…' : 'Zapisz' }}
+    </button>
+  </app-form-actions>
+</form>

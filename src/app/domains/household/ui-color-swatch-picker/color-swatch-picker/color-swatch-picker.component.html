@@ -1,0 +1,18 @@
+<div class="color-swatch-picker" role="radiogroup" [attr.aria-label]="groupLabel()">
+  @for (color of palette(); track color.hex) {
+    <button
+      type="button"
+      role="radio"
+      class="color-swatch-picker__swatch"
+      [class.color-swatch-picker__swatch--selected]="selectedHex() === color.hex"
+      [style.background-color]="color.hex"
+      [attr.aria-label]="color.label"
+      [attr.aria-checked]="selectedHex() === color.hex"
+      (click)="colorSelected.emit(color.hex)"
+    >
+      @if (selectedHex() === color.hex) {
+        <mat-icon aria-hidden="true">check</mat-icon>
+      }
+    </button>
+  }
+</div>

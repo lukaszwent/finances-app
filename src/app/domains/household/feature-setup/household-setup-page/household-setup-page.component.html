@@ -1,0 +1,67 @@
+<section class="household-page">
+  <header class="household-page__header">
+    <h1 class="household-page__title">Dom</h1>
+    <p class="household-page__subtitle">
+      Zarządzaj domownikami, kontami płatniczymi, odbiorcami zewnętrznymi i kategoriami wydatków.
+    </p>
+  </header>
+
+  @let currentState = state();
+
+  @switch (currentState.status) {
+    @case ('idle') {
+      <div class="household-page__status">
+        <mat-spinner diameter="32" />
+      </div>
+    }
+    @case ('loading') {
+      <div class="household-page__status">
+        <mat-spinner diameter="32" />
+      </div>
+    }
+    @case ('error') {
+      <div class="household-page__error" role="alert">
+        <p>{{ currentState.message }}</p>
+        <button mat-flat-button type="button" (click)="onRetryLoad()">Spróbuj ponownie</button>
+      </div>
+    }
+    @case ('success') {
+      <mat-tab-group class="household-page__tabs" dynamicHeight>
+        <mat-tab label="Domownicy">
+          <div class="household-page__tab-panel">
+            <app-member-form
+              [members]="members()"
+              [saving]="saving()"
+              (saveMembers)="onSaveMembers($event)"
+            />
+          </div>
+        </mat-tab>
+
+        <mat-tab label="Konta i odbiorcy">
+          <div class="household-page__tab-panel">
+            <app-destination-list
+              [members]="members()"
+              [jointAccounts]="jointAccounts()"
+              [personalAccounts]="personalAccounts()"
+              [externalPayees]="externalPayees()"
+              (addRequested)="openAddDestination($event)"
+              (editRequested)="openEditDestination($event)"
+              (deleteRequested)="openDeleteDestination($event)"
+            />
+          </div>
+        </mat-tab>
+
+        <mat-tab label="Kategorie">
+          <div class="household-page__tab-panel">
+            <app-category-manager
+              [categories]="categories()"
+              (addRequested)="openAddCategory()"
+              (editRequested)="openEditCategory($event)"
+              (deleteRequested)="openDeleteCategory($event)"
+            />
+          </div>
+        </mat-tab>
+      </mat-tab-group>
+    }
+  }
+</section>

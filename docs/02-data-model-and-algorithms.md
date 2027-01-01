@@ -47,7 +47,7 @@ erDiagram
 #### 2.1. `members` – Household Members (2 people)
 
 - `id: string` (UUID)
-- `name: string` (e.g. `"Łukasz"`, `"Ania"`)
+- `name: string` (e.g. `"Jan"`, `"Ania"`)
 - `colorHex: string` (identifying color on charts and timelines)
 - `roleOrder: 1 | 2` (display order: Person 1, Person 2)
 - `defaultPersonalAccountId: string | null`
@@ -55,7 +55,7 @@ erDiagram
 #### 2.2. `paymentDestinations` – Bank Accounts & Payment Targets ("Where to pay")
 
 - `id: string` (UUID)
-- `name: string` (e.g. `"Joint Account ING"`, `"mBank Łukasz"`, `"HOA"`, `"Energy Provider eBOK"`)
+- `name: string` (e.g. `"Joint Account ING"`, `"mBank Jan"`, `"HOA"`, `"Energy Provider eBOK"`)
 - `kind: 'PERSONAL_ACCOUNT' | 'JOINT_ACCOUNT' | 'EXTERNAL_PAYEE'`
 - `ownerMemberId: string | null` (for `PERSONAL_ACCOUNT` points to the owner; `null` for `JOINT_ACCOUNT` and `EXTERNAL_PAYEE`)
 - `accountNumberOrHint: string` (optional account number or hint, e.g. `"Ends with ...4820"` or `"Auto-debit"`)

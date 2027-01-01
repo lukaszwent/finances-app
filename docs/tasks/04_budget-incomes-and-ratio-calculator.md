@@ -21,7 +21,7 @@ Build the first pillar of the `budget` domain: recording and updating monthly in
 
 3. **UI & Smart Components (`domains/budget`):**
    - `src/app/domains/budget/ui-income-card/income-card.component.ts` – income card for one partner (income sources for the month, payday, "Received" status, add/edit/delete actions).
-   - `src/app/domains/budget/ui-ratio-summary-bar/ratio-summary-bar.component.ts` – visual percentage split bar (e.g. `Łukasz 60% | Ania 40%`) with mode toggle: `By Income` vs `Custom Ratio`.
+   - `src/app/domains/budget/ui-ratio-summary-bar/ratio-summary-bar.component.ts` – visual percentage split bar (e.g. `Jan 60% | Ania 40%`) with mode toggle: `By Income` vs `Custom Ratio`.
    - `src/app/domains/budget/feature-overview/budget-overview.page.ts` – `/budget` page integrating incomes and ratios (expanded with the allocation board in Task 06).
 
 ---

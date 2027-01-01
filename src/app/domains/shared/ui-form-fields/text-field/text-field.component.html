@@ -1,0 +1,17 @@
+<mat-form-field class="text-field" appearance="outline">
+  <mat-label>{{ label() }}</mat-label>
+  <input
+    matInput
+    type="text"
+    [formField]="field()"
+    [attr.data-testid]="testId()"
+    [attr.autocomplete]="autocomplete()"
+    (input)="edited.emit()"
+  />
+  @if (state().touched() && state().invalid()) {
+    <mat-error>{{ state().errors()[0].message }}</mat-error>
+  }
+  @if (hint(); as hintText) {
+    <mat-hint>{{ hintText }}</mat-hint>
+  }
+</mat-form-field>

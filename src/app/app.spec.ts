@@ -5,6 +5,8 @@ import {
     ActiveMonthStore,
     CURRENT_DATE_PROVIDER,
 } from '@finances-app/shared/data/active-month/active-month.store';
+import { HouseholdDirectoryRepository } from '@finances-app/shared/data/household-directory.repository';
+import { FakeHouseholdDirectoryRepository } from '@finances-app/shared/data/household-directory/household-directory-repository.fake';
 import {
     STORAGE_MANAGER,
     StoragePersistenceService,
@@ -15,7 +17,9 @@ import { App } from './app';
 import { routes } from './app.routes';
 
 describe('App', () => {
-    async function setup(options: { isMobile?: boolean; persisted?: boolean } = {}) {
+    async function setup(
+        options: { isMobile?: boolean; persisted?: boolean; configured?: boolean } = {},
+    ) {
         const breakpoint$: BehaviorSubject<BreakpointState> = new BehaviorSubject<BreakpointState>({
             matches: options.isMobile ?? false,
             breakpoints: {},
@@ -23,6 +27,28 @@ describe('App', () => {
         const persistSpy: Mock<() => Promise<boolean>> = vi.fn(
             async (): Promise<boolean> => options.persisted ?? true,
         );
+        const householdRepo = new FakeHouseholdDirectoryRepository();
+
+        if (options.configured ?? true) {
+            await householdRepo.completeOnboarding({
+                jointAccountName: 'Konto wspólne',
+                jointAccountHint: '',
+                members: [
+                    {
+                        name: 'Jan',
+                        colorHex: '#1565C0',
+                        personalAccountName: 'mBank',
+                        personalAccountHint: '',
+                    },
+                    {
+                        name: 'Ania',
+                        colorHex: '#AD1457',
+                        personalAccountName: 'PKO',
+                        personalAccountHint: '',
+                    },
+                ],
+            });
+        }
 
         TestBed.configureTestingModule({
             imports: [App],
@@ -33,6 +59,7 @@ describe('App', () => {
                     useValue: { observe: () => breakpoint$.asObservable() },
                 },
                 { provide: CURRENT_DATE_PROVIDER, useValue: () => new Date(2026, 11, 17) },
+                { provide: HouseholdDirectoryRepository, useValue: householdRepo },
                 {
                     provide: STORAGE_MANAGER,
                     useValue: {
@@ -120,5 +147,42 @@ describe('App', () => {
 
         expect(el.querySelector('mat-sidenav')).toBeNull();
         expect(el.querySelector('nav.bottom-nav')).not.toBeNull();
+    });
+
+    it('redirects unconfigured household to fullscreen /onboarding without app-shell for both /dashboard and /settings', async () => {
+        const { fixture, router } = await setup({ configured: false });
+        const el: HTMLElement = fixture.nativeElement as HTMLElement;
+
+        await router.navigateByUrl('/dashboard');
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        expect(router.url).toBe('/onboarding');
+        expect(el.querySelector('app-shell')).toBeNull();
+
+        await router.navigateByUrl('/settings');
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        expect(router.url).toBe('/onboarding');
+        expect(el.querySelector('app-shell')).toBeNull();
+    });
+
+    it('redirects configured household away from /onboarding to /budget and allows /settings with app-shell', async () => {
+        const { fixture, router } = await setup({ configured: true });
+        const el: HTMLElement = fixture.nativeElement as HTMLElement;
+
+        await router.navigateByUrl('/onboarding');
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        expect(router.url).toBe('/budget');
+
+        await router.navigateByUrl('/settings');
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        expect(router.url).toBe('/settings');
+        expect(el.querySelector('app-shell')).not.toBeNull();
     });
 });

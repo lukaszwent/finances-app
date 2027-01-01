@@ -1,0 +1,13 @@
+<h2 mat-dialog-title>
+  {{ data.destination ? 'Edytuj konto lub odbiorcę' : 'Nowe konto lub odbiorca' }}
+</h2>
+<mat-dialog-content>
+  <app-destination-form
+    [destination]="data.destination"
+    [initialKind]="data.initialKind"
+    [members]="members()"
+    [saving]="saving()"
+    (submitted)="onSubmit($event)"
+    (cancelled)="close()"
+  />
+</mat-dialog-content>

@@ -1,12 +1,12 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { ActiveMonthStore } from '@finances-app/shared/data/active-month/active-month.store';
 import { StoragePersistenceService } from '@finances-app/shared/data/storage-persistence/storage-persistence.service';
 import { NavItem } from '@finances-app/shared/ui-shell/app-shell.model';
 import { AppShellComponent } from '@finances-app/shared/ui-shell/app-shell/app-shell.component';
-import { map } from 'rxjs';
+import { filter, map } from 'rxjs';
 
 const MOBILE_MEDIA_QUERY = '(max-width: 959.98px)';
 const APP_TITLE = 'Finanse';
@@ -27,11 +27,13 @@ const NAV_ITEMS: readonly NavItem[] = [
 })
 export class App {
     private readonly breakpointObserver = inject(BreakpointObserver);
+    private readonly router = inject(Router);
     private readonly activeMonthStore = inject(ActiveMonthStore);
     private readonly storagePersistence = inject(StoragePersistenceService);
 
     protected readonly appTitle = APP_TITLE;
     protected readonly navItems = NAV_ITEMS;
+    protected readonly hideShell = this.createHideShellSignal();
     protected readonly isMobile = this.createIsMobileSignal();
     protected readonly activeMonth = this.activeMonthStore.activeMonth;
     protected readonly isCurrentMonth = this.activeMonthStore.isCurrentMonth;
@@ -51,6 +53,24 @@ export class App {
 
     protected onRetryStoragePersistence(): void {
         void this.storagePersistence.requestPersistence();
+    }
+
+    private createHideShellSignal() {
+        return toSignal(
+            this.router.events.pipe(
+                filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+                map(() => {
+                    let route = this.router.routerState.snapshot.root;
+
+                    while (route.firstChild) {
+                        route = route.firstChild;
+                    }
+
+                    return route.data['hideShell'] === true;
+                }),
+            ),
+            { initialValue: false },
+        );
     }
 
     private createIsMobileSignal() {

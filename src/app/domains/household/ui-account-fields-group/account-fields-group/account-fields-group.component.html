@@ -1,0 +1,12 @@
+<app-text-field
+  [field]="nameField()"
+  [label]="nameLabel()"
+  [testId]="nameTestId()"
+  (edited)="nameEdited.emit()"
+/>
+<app-text-field
+  [field]="hintField()"
+  label="Wskazówka / końcówka numeru (opcjonalnie)"
+  [testId]="hintTestId()"
+  [hint]="hint()"
+/>

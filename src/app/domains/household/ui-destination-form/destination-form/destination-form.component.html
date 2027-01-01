@@ -1,0 +1,40 @@
+<form class="dest-form" novalidate (submit)="$event.preventDefault(); onSubmit()">
+  <app-select-field
+    [field]="destForm.kind"
+    [options]="kindOptions"
+    label="Typ"
+    testId="dest-kind"
+  />
+
+  <app-text-field [field]="destForm.name" label="Nazwa" testId="dest-name" />
+
+  @if (model().kind === 'PERSONAL_ACCOUNT') {
+    <app-select-field
+      [field]="destForm.ownerMemberId"
+      [options]="ownerOptions()"
+      label="Właściciel"
+      testId="dest-owner"
+    />
+  }
+
+  <app-text-field
+    [field]="destForm.accountNumberOrHint"
+    label="Numer konta lub wskazówka (opcjonalnie)"
+    testId="dest-hint"
+    hint="Np. „ING …1234”, „Auto-debit” lub numer umowy"
+  />
+
+  <app-form-actions>
+    <button mat-button type="button" [disabled]="saving()" (click)="cancelled.emit()">
+      Anuluj
+    </button>
+    <button
+      mat-flat-button
+      type="submit"
+      data-testid="dest-submit"
+      [disabled]="destForm().invalid() || saving()"
+    >
+      {{ saving() ? 'Zapisywanie…' : 'Zapisz' }}
+    </button>
+  </app-form-actions>
+</form>

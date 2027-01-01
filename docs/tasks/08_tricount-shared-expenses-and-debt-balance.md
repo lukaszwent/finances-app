@@ -27,7 +27,7 @@ Users can quickly log an expense (who paid, from which source, what for, and how
 4. **UI & Smart Components (`domains/tricount`):**
    - `src/app/domains/tricount/ui-balance-banner/balance-banner.component.ts` – top summary card:
      - `0,00 zł`: _"You are all settled up!"_,
-     - non-zero debt: e.g. _"Ania owes Łukasz: 142,50 zł"_ + **"Settle up"** button.
+     - non-zero debt: e.g. _"Ania owes Jan: 142,50 zł"_ + **"Settle up"** button.
    - `src/app/domains/tricount/ui-expense-form-dialog/expense-form-dialog.component.ts` – quick add/edit expense form with live per-person preview:
      - Amount, Title, Category, Date,
      - **Paid by / source:** `Person 1 (personal)`, `Person 2 (personal)`, `Joint Account`,

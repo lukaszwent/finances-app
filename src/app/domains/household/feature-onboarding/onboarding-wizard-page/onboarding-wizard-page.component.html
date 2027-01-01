@@ -1,0 +1,168 @@
+<main class="onboarding">
+  <mat-card class="onboarding__card" appearance="outlined">
+    <mat-card-header class="onboarding__header">
+      <mat-icon class="onboarding__logo" aria-hidden="true">wallet</mat-icon>
+      <div>
+        <mat-card-title>Witaj w Finansach</mat-card-title>
+        <p class="onboarding__subtitle">Skonfiguruj domowników i podstawowe konta w 3 krokach.</p>
+      </div>
+    </mat-card-header>
+
+    <mat-card-content>
+      <mat-stepper class="onboarding__stepper" orientation="vertical" linear>
+        <mat-step [completed]="!membersForm().invalid()">
+          <ng-template matStepLabel>Domownicy</ng-template>
+
+          <div class="onboarding__step-body">
+            @for (memberField of membersForm; track memberField; let idx = $index) {
+              @let slot = memberSlots()[idx];
+
+              <app-member-fields-group
+                [title]="slot.label"
+                [nameField]="memberField.name"
+                [nameLabel]="slot.nameLabel"
+                [nameTestId]="slot.nameTestId"
+                [autocomplete]="slot.autocomplete"
+                [colorPalette]="colorPalette"
+                [selectedColorHex]="memberField.colorHex().value()"
+                [colorGroupLabel]="slot.colorGroupLabel"
+                [colorTestId]="slot.colorTestId"
+                (colorSelected)="selectMemberColor(memberField, $event)"
+              />
+            }
+
+            <app-form-actions>
+              <button
+                mat-flat-button
+                type="button"
+                matStepperNext
+                data-testid="step1-next"
+                [disabled]="membersForm().invalid()"
+              >
+                Dalej
+              </button>
+            </app-form-actions>
+          </div>
+        </mat-step>
+
+        <mat-step [completed]="!accountsForm().invalid()">
+          <ng-template matStepLabel>Konta płatnicze</ng-template>
+
+          <div class="onboarding__step-body">
+            <p class="onboarding__help">
+              Możesz później dodać więcej kont oraz odbiorców zewnętrznych (np. wspólnotę lub
+              dostawcę prądu).
+            </p>
+
+            <app-account-fields-group
+              [nameField]="accountsForm.jointAccountName"
+              [hintField]="accountsForm.jointAccountHint"
+              nameLabel="Nazwa konta wspólnego"
+              nameTestId="joint-account-name"
+              hintTestId="joint-account-hint"
+              hint="Np. „ING …1234”"
+            />
+
+            @for (
+              accountField of accountsForm.personalAccounts;
+              track accountField;
+              let idx = $index
+            ) {
+              @let slot = memberSlots()[idx];
+              @let memberName = membersModel()[idx].name.trim();
+
+              <app-account-fields-group
+                [nameField]="accountField.name"
+                [hintField]="accountField.hint"
+                [nameLabel]="'Konto osobiste — ' + (memberName || slot.label)"
+                [nameTestId]="slot.accountNameTestId"
+                [hintTestId]="slot.accountHintTestId"
+                (nameEdited)="markPersonalAccountEdited(slot.key)"
+              />
+            }
+
+            <app-form-actions>
+              <button mat-button type="button" matStepperPrevious>Wstecz</button>
+              <button
+                mat-flat-button
+                type="button"
+                matStepperNext
+                data-testid="step2-next"
+                [disabled]="accountsForm().invalid()"
+              >
+                Dalej
+              </button>
+            </app-form-actions>
+          </div>
+        </mat-step>
+
+        <mat-step>
+          <ng-template matStepLabel>Podsumowanie</ng-template>
+
+          <div class="onboarding__step-body">
+            <section class="onboarding__summary-section">
+              <h2 class="onboarding__section-title">Domownicy</h2>
+              <ul class="onboarding__summary-list">
+                @for (member of membersModel(); track member.key) {
+                  <li class="onboarding__summary-item">
+                    <span
+                      class="onboarding__color-dot"
+                      [style.background-color]="member.colorHex"
+                      aria-hidden="true"
+                    ></span>
+                    <span>{{ member.name.trim() }}</span>
+                  </li>
+                }
+              </ul>
+            </section>
+
+            <section class="onboarding__summary-section">
+              <h2 class="onboarding__section-title">Konta startowe</h2>
+              <ul class="onboarding__summary-list">
+                @for (account of summaryAccounts(); track account.key) {
+                  <li class="onboarding__summary-item">
+                    <mat-icon aria-hidden="true">{{ account.icon }}</mat-icon>
+                    <span>
+                      <strong>{{ account.name }}</strong>
+                      @if (account.hint) {
+                        <span class="onboarding__hint-inline">({{ account.hint }})</span>
+                      }
+                    </span>
+                  </li>
+                }
+              </ul>
+            </section>
+
+            @if (submitError(); as errorMessage) {
+              <p class="onboarding__error" role="alert">{{ errorMessage }}</p>
+            }
+
+            <app-form-actions>
+              <button mat-button type="button" matStepperPrevious [disabled]="saving()">
+                Wstecz
+              </button>
+              <button
+                mat-flat-button
+                type="button"
+                data-testid="onboarding-submit"
+                [disabled]="saving() || membersForm().invalid() || accountsForm().invalid()"
+                (click)="onSubmit()"
+              >
+                {{ saving() ? 'Zapisywanie…' : 'Zapisz i przejdź do budżetu' }}
+              </button>
+            </app-form-actions>
+          </div>
+        </mat-step>
+      </mat-stepper>
+
+      <div class="onboarding__backup">
+        <p class="onboarding__backup-title">Masz już kopię zapasową?</p>
+        <button mat-stroked-button type="button" disabled data-testid="onboarding-restore-backup">
+          <mat-icon aria-hidden="true">upload_file</mat-icon>
+          Przywróć z kopii zapasowej (.json)
+        </button>
+        <p class="onboarding__help">Funkcja przywracania z pliku JSON będzie dostępna wkrótce.</p>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</main>

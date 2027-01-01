@@ -1,0 +1,45 @@
+.cat-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 8px;
+}
+
+.cat-form__picker-label {
+    font: var(--mat-sys-label-large);
+    color: var(--mat-sys-on-surface-variant);
+}
+
+.cat-form__icons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--app-touch-target-min), 1fr));
+    gap: 6px;
+}
+
+.cat-form__icon-btn {
+    width: var(--app-touch-target-min);
+    height: var(--app-touch-target-min);
+    border-radius: 10px;
+    border: 1px solid var(--mat-sys-outline-variant);
+    background-color: transparent;
+    color: var(--mat-sys-on-surface);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+
+    &--selected {
+        border-color: var(--mat-sys-primary);
+        background-color: var(--mat-sys-primary-container);
+        color: var(--mat-sys-on-primary-container);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--mat-sys-primary);
+        outline-offset: 2px;
+    }
+}
+
+.cat-form app-form-actions {
+    padding-top: 8px;
+}

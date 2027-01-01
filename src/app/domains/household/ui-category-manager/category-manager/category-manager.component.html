@@ -1,0 +1,43 @@
+<div class="cat-manager">
+  <div class="cat-manager__header">
+    <h2 class="cat-manager__heading">Kategorie wydatków</h2>
+    <button
+      mat-stroked-button
+      type="button"
+      data-testid="add-category"
+      (click)="addRequested.emit()"
+    >
+      <mat-icon aria-hidden="true">add</mat-icon>
+      Nowa kategoria
+    </button>
+  </div>
+
+  <div class="cat-manager__list">
+    @for (category of categories(); track category.id) {
+      <article class="cat-manager__item">
+        <span class="cat-manager__icon-wrap">
+          <mat-icon aria-hidden="true">{{ category.icon }}</mat-icon>
+        </span>
+
+        <div class="cat-manager__info">
+          <span class="cat-manager__name">{{ category.name }}</span>
+          @if (category.isSystem) {
+            <span class="cat-manager__badge">Systemowa</span>
+          }
+        </div>
+
+        <app-edit-delete-actions
+          [editTestId]="'edit-category-' + category.id"
+          [deleteTestId]="'delete-category-' + category.id"
+          [editAriaLabel]="'Edytuj kategorię ' + category.name"
+          [deleteAriaLabel]="'Usuń kategorię ' + category.name"
+          [deleteDisabled]="category.isSystem"
+          (edit)="editRequested.emit(category)"
+          (delete)="deleteRequested.emit(category)"
+        />
+      </article>
+    } @empty {
+      <p class="cat-manager__empty">Brak kategorii.</p>
+    }
+  </div>
+</div>

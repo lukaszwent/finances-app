@@ -1,0 +1,29 @@
+<form class="member-form" novalidate (submit)="$event.preventDefault(); onSubmit()">
+  @for (memberField of membersForm; track memberField; let idx = $index) {
+    @let ordinal = idx + 1;
+
+    <app-member-fields-group
+      class="member-form__card"
+      [title]="'Osoba ' + ordinal"
+      [nameField]="memberField.name"
+      [nameLabel]="'Imię osoby ' + ordinal"
+      [nameTestId]="'edit-member' + ordinal + '-name'"
+      [colorPalette]="colorPalette()"
+      [selectedColorHex]="memberField.colorHex().value()"
+      [colorGroupLabel]="'Kolor osoby ' + ordinal"
+      [colorTestId]="'edit-member' + ordinal + '-colors'"
+      (colorSelected)="selectColor(memberField, $event)"
+    />
+  }
+
+  <app-form-actions>
+    <button
+      mat-flat-button
+      type="submit"
+      data-testid="save-members"
+      [disabled]="membersForm().invalid() || !isDirty() || saving()"
+    >
+      {{ saving() ? 'Zapisywanie…' : 'Zapisz zmiany' }}
+    </button>
+  </app-form-actions>
+</form>

@@ -1,0 +1,18 @@
+<section class="member-fields-group">
+  <h2 class="member-fields-group__title">{{ title() }}</h2>
+
+  <app-text-field
+    [field]="nameField()"
+    [label]="nameLabel()"
+    [testId]="nameTestId()"
+    [autocomplete]="autocomplete()"
+  />
+
+  <app-color-swatch-picker
+    [attr.data-testid]="colorTestId()"
+    [groupLabel]="colorGroupLabel()"
+    [palette]="colorPalette()"
+    [selectedHex]="selectedColorHex()"
+    (colorSelected)="colorSelected.emit($event)"
+  />
+</section>

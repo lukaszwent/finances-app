@@ -1,0 +1,19 @@
+<button
+  mat-icon-button
+  type="button"
+  [attr.data-testid]="editTestId()"
+  [attr.aria-label]="editAriaLabel()"
+  (click)="edit.emit()"
+>
+  <mat-icon aria-hidden="true">edit</mat-icon>
+</button>
+<button
+  mat-icon-button
+  type="button"
+  [attr.data-testid]="deleteTestId()"
+  [attr.aria-label]="deleteAriaLabel()"
+  [disabled]="deleteDisabled()"
+  (click)="delete.emit()"
+>
+  <mat-icon aria-hidden="true">delete</mat-icon>
+</button>

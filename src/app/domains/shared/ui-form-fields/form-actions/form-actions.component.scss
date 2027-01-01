@@ -1,0 +1,11 @@
+app-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-top: 4px;
+
+    button {
+        min-height: var(--app-touch-target-min);
+    }
+}
