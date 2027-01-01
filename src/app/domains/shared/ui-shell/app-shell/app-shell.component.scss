@@ -55,36 +55,6 @@
     border-top: 1px solid var(--mat-sys-outline-variant);
 }
 
-.app-shell__storage-status {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font: var(--mat-sys-body-small);
-    color: var(--mat-sys-on-surface-variant);
-}
-
-.app-shell__storage-icon {
-    font-size: 18px;
-    width: 18px;
-    height: 18px;
-    flex-shrink: 0;
-}
-
-.app-shell__storage-icon--ok {
-    color: light-dark(#146c2e, #6dd58c);
-}
-
-.app-shell__storage-icon--warn {
-    color: var(--mat-sys-error);
-}
-
-.app-shell__storage-retry {
-    width: 100%;
-    justify-content: flex-start;
-    min-height: var(--app-touch-target-min);
-    text-align: left;
-}
-
 .app-shell__body {
     display: flex;
     flex-direction: column;

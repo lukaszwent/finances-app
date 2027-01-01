@@ -25,73 +25,10 @@
         </nav>
 
         <div class="app-shell__storage-footer" aria-live="polite">
-          @let state = storageState();
-
-          @switch (state.status) {
-            @case ('idle') {
-              <span class="app-shell__storage-status">
-                <mat-icon class="app-shell__storage-icon" aria-hidden="true"
-                  >hourglass_empty</mat-icon
-                >
-                <span>Sprawdzanie zapisu…</span>
-              </span>
-            }
-            @case ('loading') {
-              <span class="app-shell__storage-status">
-                <mat-icon class="app-shell__storage-icon" aria-hidden="true">sync</mat-icon>
-                <span>Sprawdzanie zapisu…</span>
-              </span>
-            }
-            @case ('success') {
-              @if (state.persisted) {
-                <span class="app-shell__storage-status">
-                  <mat-icon
-                    class="app-shell__storage-icon app-shell__storage-icon--ok"
-                    aria-hidden="true"
-                  >
-                    verified_user
-                  </mat-icon>
-                  <span>Zapis trwały aktywny</span>
-                </span>
-              } @else if (!state.supported) {
-                <span class="app-shell__storage-status">
-                  <mat-icon class="app-shell__storage-icon" aria-hidden="true">info</mat-icon>
-                  <span>Brak wsparcia trwałego zapisu</span>
-                </span>
-              } @else {
-                <button
-                  mat-button
-                  type="button"
-                  class="app-shell__storage-retry"
-                  (click)="retryStoragePersistence.emit()"
-                >
-                  <mat-icon
-                    class="app-shell__storage-icon app-shell__storage-icon--warn"
-                    aria-hidden="true"
-                  >
-                    warning
-                  </mat-icon>
-                  <span>Zapis tymczasowy — ponów</span>
-                </button>
-              }
-            }
-            @case ('error') {
-              <button
-                mat-button
-                type="button"
-                class="app-shell__storage-retry"
-                (click)="retryStoragePersistence.emit()"
-              >
-                <mat-icon
-                  class="app-shell__storage-icon app-shell__storage-icon--warn"
-                  aria-hidden="true"
-                >
-                  error
-                </mat-icon>
-                <span>Błąd zapisu — ponów</span>
-              </button>
-            }
-          }
+          <app-storage-status
+            [storageState]="storageState()"
+            (retry)="retryStoragePersistence.emit()"
+          />
         </div>
       </div>
     </mat-sidenav>

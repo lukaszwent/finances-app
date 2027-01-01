@@ -1,0 +1,27 @@
+@let vm = viewModel();
+
+@if (vm.retryable) {
+  <button mat-button type="button" class="storage-status__retry" (click)="retry.emit()">
+    <mat-icon
+      class="storage-status__icon"
+      [class.storage-status__icon--ok]="vm.tone === 'ok'"
+      [class.storage-status__icon--warn]="vm.tone === 'warn'"
+      aria-hidden="true"
+    >
+      {{ vm.icon }}
+    </mat-icon>
+    <span>{{ vm.label }}</span>
+  </button>
+} @else {
+  <span class="storage-status__label">
+    <mat-icon
+      class="storage-status__icon"
+      [class.storage-status__icon--ok]="vm.tone === 'ok'"
+      [class.storage-status__icon--warn]="vm.tone === 'warn'"
+      aria-hidden="true"
+    >
+      {{ vm.icon }}
+    </mat-icon>
+    <span>{{ vm.label }}</span>
+  </span>
+}

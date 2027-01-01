@@ -34,17 +34,3 @@ body {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
 }
-
-.page-placeholder {
-    padding: 8px 0;
-
-    h1 {
-        font: var(--mat-sys-headline-medium);
-        margin: 0 0 8px;
-    }
-
-    p {
-        color: var(--mat-sys-on-surface-variant);
-        margin: 0;
-    }
-}

@@ -1,12 +1,14 @@
 import { Component } from '@angular/core';
+import { PlaceholderPageComponent } from '@finances-app/shared/ui-placeholder-page/placeholder-page/placeholder-page.component';
 
 @Component({
     selector: 'app-settings-page',
+    imports: [PlaceholderPageComponent],
     template: `
-        <section class="page-placeholder">
-            <h1>Ustawienia</h1>
-            <p>Kopia zapasowa JSON, motyw i status zapisu pojawią się w kolejnym etapie.</p>
-        </section>
+        <app-placeholder-page
+            heading="Ustawienia"
+            description="Kopia zapasowa JSON, motyw i status zapisu pojawią się w kolejnym etapie."
+        />
     `,
 })
 export class SettingsPageComponent {}
