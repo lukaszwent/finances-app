@@ -31,10 +31,6 @@ body {
     font: var(--mat-sys-body-medium);
     margin: 0;
     min-height: 100%;
-    padding-top: var(--app-safe-area-top);
-    padding-right: var(--app-safe-area-right);
-    padding-bottom: var(--app-safe-area-bottom);
-    padding-left: var(--app-safe-area-left);
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
 }

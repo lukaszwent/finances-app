@@ -11,14 +11,10 @@ export class StoragePersistenceService {
     private readonly storageManager = inject(STORAGE_MANAGER);
     private readonly _state = signal<StoragePersistenceState>({ status: 'idle' });
 
-    readonly state = this._state.asReadonly();
-    readonly isPersisted = computed(() => {
-        const current = this._state();
+    public readonly state = this._state.asReadonly();
+    public readonly isPersisted = computed(() => this.isStoragePersisted());
 
-        return current.status === 'success' && current.persisted;
-    });
-
-    async requestPersistence(): Promise<boolean> {
+    public async requestPersistence(): Promise<boolean> {
         if (!this.storageManager || typeof this.storageManager.persist !== 'function') {
             this._state.set({ status: 'success', persisted: false, supported: false });
 
@@ -45,5 +41,11 @@ export class StoragePersistenceService {
 
             return false;
         }
+    }
+
+    private isStoragePersisted(): boolean {
+        const current = this._state();
+
+        return current.status === 'success' && current.persisted;
     }
 }

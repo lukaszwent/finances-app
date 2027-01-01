@@ -5,6 +5,7 @@ import {
     provideAppInitializer,
     provideBrowserGlobalErrorListeners,
 } from '@angular/core';
+import { MatIconRegistry } from '@angular/material/icon';
 import { provideRouter } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 import { FinancesDatabase } from '@finances-app/shared/data/finances-db/finances.db';
@@ -20,9 +21,11 @@ export const appConfig: ApplicationConfig = {
             registrationStrategy: 'registerWhenStable:30000',
         }),
         provideAppInitializer(() => {
-            const storagePersistence = inject(StoragePersistenceService);
-            const database = inject(FinancesDatabase);
+            const iconRegistry: MatIconRegistry = inject(MatIconRegistry);
+            const storagePersistence: StoragePersistenceService = inject(StoragePersistenceService);
+            const database: FinancesDatabase = inject(FinancesDatabase);
 
+            iconRegistry.setDefaultFontSetClass('material-symbols-outlined');
             void storagePersistence.requestPersistence();
             void database.open().catch(() => undefined);
         }),

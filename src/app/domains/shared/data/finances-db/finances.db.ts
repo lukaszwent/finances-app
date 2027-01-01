@@ -6,15 +6,15 @@ export const FINANCES_DB_NAME = 'finances-app-db';
 
 @Service()
 export class FinancesDatabase extends Dexie {
-    members!: Table<BaseEntity, string>;
-    paymentDestinations!: Table<BaseEntity, string>;
-    categories!: Table<BaseEntity, string>;
-    monthlyIncomes!: Table<BaseEntity, string>;
-    monthlySettings!: Table<BaseEntity, string>;
-    obligationTemplates!: Table<BaseEntity, string>;
-    monthlyObligations!: Table<BaseEntity, string>;
-    sharedExpenses!: Table<BaseEntity, string>;
-    settlements!: Table<BaseEntity, string>;
+    public members!: Table<BaseEntity, string>;
+    public paymentDestinations!: Table<BaseEntity, string>;
+    public categories!: Table<BaseEntity, string>;
+    public monthlyIncomes!: Table<BaseEntity, string>;
+    public monthlySettings!: Table<BaseEntity, string>;
+    public obligationTemplates!: Table<BaseEntity, string>;
+    public monthlyObligations!: Table<BaseEntity, string>;
+    public sharedExpenses!: Table<BaseEntity, string>;
+    public settlements!: Table<BaseEntity, string>;
 
     constructor() {
         super(FINANCES_DB_NAME);

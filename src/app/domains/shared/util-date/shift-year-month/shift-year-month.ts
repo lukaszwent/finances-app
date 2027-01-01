@@ -9,9 +9,10 @@ export function shiftYearMonth(ym: YearMonth, deltaMonths: number): YearMonth {
     }
 
     const { year, monthIndex } = parseYearMonth(ym);
-    const totalMonths = year * MONTHS_PER_YEAR + monthIndex + deltaMonths;
-    const nextYear = Math.floor(totalMonths / MONTHS_PER_YEAR);
-    const nextMonthIndex = ((totalMonths % MONTHS_PER_YEAR) + MONTHS_PER_YEAR) % MONTHS_PER_YEAR;
+    const totalMonths: number = year * MONTHS_PER_YEAR + monthIndex + deltaMonths;
+    const nextYear: number = Math.floor(totalMonths / MONTHS_PER_YEAR);
+    const nextMonthIndex: number =
+        ((totalMonths % MONTHS_PER_YEAR) + MONTHS_PER_YEAR) % MONTHS_PER_YEAR;
 
     return toYearMonth(nextYear, nextMonthIndex);
 }

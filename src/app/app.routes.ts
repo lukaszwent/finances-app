@@ -1,3 +1,61 @@
 import { Routes } from '@angular/router';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+    {
+        path: 'dashboard',
+        title: 'Pulpit — Finanse',
+        loadComponent: () =>
+            import('./domains/analytics/feature-dashboard/dashboard-page/dashboard-page.component').then(
+                (m) => m.DashboardPageComponent,
+            ),
+    },
+    {
+        path: 'budget',
+        title: 'Budżet — Finanse',
+        loadComponent: () =>
+            import('./domains/budget/feature-overview/budget-overview-page/budget-overview-page.component').then(
+                (m) => m.BudgetOverviewPageComponent,
+            ),
+    },
+    {
+        path: 'schedule',
+        title: 'Harmonogram — Finanse',
+        loadComponent: () =>
+            import('./domains/budget/feature-schedule/payment-schedule-page/payment-schedule-page.component').then(
+                (m) => m.PaymentSchedulePageComponent,
+            ),
+    },
+    {
+        path: 'tricount',
+        title: 'Rozliczenia — Finanse',
+        loadComponent: () =>
+            import('./domains/tricount/feature-expenses/shared-expenses-page/shared-expenses-page.component').then(
+                (m) => m.SharedExpensesPageComponent,
+            ),
+    },
+    {
+        path: 'household',
+        title: 'Dom — Finanse',
+        loadComponent: () =>
+            import('./domains/household/feature-setup/household-setup-page/household-setup-page.component').then(
+                (m) => m.HouseholdSetupPageComponent,
+            ),
+    },
+    {
+        path: 'settings',
+        title: 'Ustawienia — Finanse',
+        loadComponent: () =>
+            import('./domains/settings/feature-settings/settings-page/settings-page.component').then(
+                (m) => m.SettingsPageComponent,
+            ),
+    },
+    {
+        path: '',
+        pathMatch: 'full',
+        redirectTo: 'dashboard',
+    },
+    {
+        path: '**',
+        redirectTo: 'dashboard',
+    },
+];

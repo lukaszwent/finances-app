@@ -6,9 +6,12 @@ const DAY_PAD_LENGTH = 2;
 
 export function clampDayToMonth(ym: YearMonth, dayOfMonth: number): string {
     const { year, monthIndex } = parseYearMonth(ym);
-    const daysInMonth = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
-    const clampedDay = Math.min(Math.max(Math.trunc(dayOfMonth), MIN_DAY_OF_MONTH), daysInMonth);
-    const dayStr = String(clampedDay).padStart(DAY_PAD_LENGTH, '0');
+    const daysInMonth: number = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+    const clampedDay: number = Math.min(
+        Math.max(Math.trunc(dayOfMonth), MIN_DAY_OF_MONTH),
+        daysInMonth,
+    );
+    const dayStr: string = String(clampedDay).padStart(DAY_PAD_LENGTH, '0');
 
     return `${ym}-${dayStr}`;
 }
