@@ -1,0 +1,102 @@
+<section class="ratio-summary" aria-label="Proporcja podziału kosztów">
+  <div class="ratio-summary__header">
+    <h2 class="ratio-summary__title">Proporcja podziału kosztów</h2>
+    <mat-button-toggle-group
+      class="ratio-summary__mode-toggle"
+      aria-label="Tryb obliczania proporcji"
+      hideSingleSelectionIndicator
+      [value]="mode()"
+      [disabled]="disabled()"
+      (change)="onModeChange($event.value)"
+    >
+      <mat-button-toggle value="BY_INCOME" data-testid="ratio-mode-by-income">
+        Według dochodu
+      </mat-button-toggle>
+      <mat-button-toggle value="CUSTOM" data-testid="ratio-mode-custom"> Własny </mat-button-toggle>
+    </mat-button-toggle-group>
+  </div>
+
+  <div class="ratio-summary__labels">
+    <span class="ratio-summary__member" data-testid="ratio-member1-label">
+      <span
+        class="ratio-summary__dot"
+        [style.background-color]="member1().colorHex"
+        aria-hidden="true"
+      ></span>
+      <span class="ratio-summary__name">{{ member1().name }}</span>
+      <strong class="ratio-summary__percent" data-testid="ratio-member1-percent">
+        {{ member1PercentLabel() }}
+      </strong>
+    </span>
+
+    <span
+      class="ratio-summary__member ratio-summary__member--end"
+      data-testid="ratio-member2-label"
+    >
+      <strong class="ratio-summary__percent" data-testid="ratio-member2-percent">
+        {{ member2PercentLabel() }}
+      </strong>
+      <span class="ratio-summary__name">{{ member2().name }}</span>
+      <span
+        class="ratio-summary__dot"
+        [style.background-color]="member2().colorHex"
+        aria-hidden="true"
+      ></span>
+    </span>
+  </div>
+
+  <div class="ratio-summary__bar" role="img" [attr.aria-label]="barAriaLabel()">
+    <div
+      class="ratio-summary__segment"
+      [style.flex-grow]="ratio().shareBps[0]"
+      [style.background-color]="member1().colorHex"
+    ></div>
+    <div
+      class="ratio-summary__segment"
+      [style.flex-grow]="ratio().shareBps[1]"
+      [style.background-color]="member2().colorHex"
+    ></div>
+  </div>
+
+  @if (ratio().isFallbackEqual) {
+    <p class="ratio-summary__notice" role="status" data-testid="ratio-fallback-notice">
+      <mat-icon class="ratio-summary__notice-icon" aria-hidden="true">info</mat-icon>
+      <span>Brak dochodów w tym miesiącu — domyślny podział 50% / 50%</span>
+    </p>
+  }
+
+  @if (mode() === 'CUSTOM') {
+    <div class="ratio-summary__custom">
+      <label class="ratio-summary__custom-label" for="custom-ratio-slider">
+        Udział {{ member1().name }} (%)
+      </label>
+      <div class="ratio-summary__custom-controls">
+        <input
+          id="custom-ratio-slider"
+          class="ratio-summary__slider"
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          data-testid="ratio-custom-slider"
+          [value]="member1SharePercent()"
+          [disabled]="disabled()"
+          [attr.aria-label]="'Udział ' + member1().name + ' w procentach'"
+          (input)="onCustomPercentInput($event)"
+        />
+        <input
+          class="ratio-summary__number-input"
+          type="number"
+          min="0"
+          max="100"
+          step="1"
+          data-testid="ratio-custom-input"
+          [value]="member1SharePercent()"
+          [disabled]="disabled()"
+          [attr.aria-label]="'Własny udział ' + member1().name + ' w procentach'"
+          (change)="onCustomPercentInput($event)"
+        />
+      </div>
+    </div>
+  }
+</section>

@@ -1,0 +1,87 @@
+<section
+  class="income-card"
+  [attr.aria-label]="'Dochody: ' + member().name"
+  [attr.data-testid]="'income-card-' + testIdPrefix()"
+>
+  <header class="income-card__header">
+    <div class="income-card__identity">
+      <span
+        class="income-card__dot"
+        [style.background-color]="member().colorHex"
+        aria-hidden="true"
+      ></span>
+      <h3 class="income-card__name">{{ member().name }}</h3>
+      <span class="income-card__share">{{ sharePercentLabel() }}</span>
+    </div>
+    <div class="income-card__total" [attr.data-testid]="'income-total-' + testIdPrefix()">
+      <app-money-display [amountCents]="totalCents()" tone="positive" />
+    </div>
+  </header>
+
+  @if (incomes().length === 0) {
+    <p class="income-card__empty">Brak dodanych dochodów w tym miesiącu.</p>
+  } @else {
+    <ul class="income-card__list">
+      @for (income of incomes(); track income.id) {
+        <li class="income-card__item" [attr.data-testid]="'income-item-' + income.id">
+          <div class="income-card__item-main">
+            <div class="income-card__item-info">
+              <span class="income-card__item-title">{{ income.title }}</span>
+              <span class="income-card__item-meta">
+                {{ income.expectedDayOfMonth }}. dzień miesiąca
+                @if (income.isRecurringDefault) {
+                  <span class="income-card__badge">Stały</span>
+                }
+              </span>
+            </div>
+            <div class="income-card__item-amount">
+              <app-money-display [amountCents]="income.amountCents" />
+            </div>
+          </div>
+
+          <div class="income-card__item-actions">
+            <button
+              mat-stroked-button
+              type="button"
+              class="income-card__status-btn"
+              [class.income-card__status-btn--received]="income.receivedAt !== null"
+              [disabled]="disabled()"
+              [attr.aria-pressed]="income.receivedAt !== null"
+              [attr.data-testid]="'toggle-received-' + income.id"
+              (click)="toggleReceived.emit(income)"
+            >
+              <mat-icon aria-hidden="true">
+                {{ income.receivedAt !== null ? 'check_circle' : 'schedule' }}
+              </mat-icon>
+              <span>{{ income.receivedAt !== null ? 'Otrzymano' : 'Oczekuje' }}</span>
+            </button>
+
+            <app-edit-delete-actions
+              [editTestId]="'edit-income-' + income.id"
+              [deleteTestId]="'delete-income-' + income.id"
+              [editAriaLabel]="'Edytuj dochód ' + income.title"
+              [deleteAriaLabel]="'Usuń dochód ' + income.title"
+              [deleteDisabled]="disabled()"
+              (edit)="editIncome.emit(income)"
+              (delete)="deleteIncome.emit(income)"
+            />
+          </div>
+        </li>
+      }
+    </ul>
+  }
+
+  <footer class="income-card__footer">
+    <button
+      mat-stroked-button
+      type="button"
+      class="income-card__add-btn"
+      [disabled]="disabled()"
+      [attr.data-testid]="'add-income-' + testIdPrefix()"
+      (click)="addIncome.emit()"
+    >
+      <mat-icon aria-hidden="true">add</mat-icon>
+      <span>Dodaj dochód</span>
+    </button>
+  </footer>
+</section>
