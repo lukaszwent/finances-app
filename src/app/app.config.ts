@@ -15,6 +15,8 @@ import { StoragePersistenceService } from '@finances-app/shared/data/storage-per
 import { routes } from './app.routes';
 import { BudgetIncomeRepository } from './domains/budget/data/budget-income.repository';
 import { DexieBudgetIncomeRepository } from './domains/budget/data/dexie-budget-income/dexie-budget-income.repository';
+import { DexieObligationsRepository } from './domains/budget/data/dexie-obligations/dexie-obligations.repository';
+import { ObligationsRepository } from './domains/budget/data/obligations.repository';
 
 export const appConfig: ApplicationConfig = {
     providers: [
@@ -26,6 +28,7 @@ export const appConfig: ApplicationConfig = {
         }),
         { provide: HouseholdDirectoryRepository, useExisting: DexieHouseholdDirectoryRepository },
         { provide: BudgetIncomeRepository, useExisting: DexieBudgetIncomeRepository },
+        { provide: ObligationsRepository, useExisting: DexieObligationsRepository },
         provideAppInitializer(() => {
             const iconRegistry: MatIconRegistry = inject(MatIconRegistry);
             const storagePersistence: StoragePersistenceService = inject(StoragePersistenceService);

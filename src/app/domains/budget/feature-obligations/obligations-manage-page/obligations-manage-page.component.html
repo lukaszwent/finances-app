@@ -1,0 +1,88 @@
+<section class="obligations-page">
+  <header class="obligations-page__header">
+    <div class="obligations-page__nav-row">
+      <a
+        mat-button
+        class="obligations-page__back-link"
+        routerLink="/budget"
+        data-testid="back-to-budget"
+      >
+        ← Budżet
+      </a>
+
+      <button
+        mat-flat-button
+        type="button"
+        class="obligations-page__add-btn"
+        data-testid="add-obligation"
+        (click)="openAddTemplate()"
+      >
+        Dodaj zobowiązanie
+      </button>
+    </div>
+
+    <h1 class="obligations-page__title">Zobowiązania</h1>
+    <p class="obligations-page__subtitle">
+      Zarządzaj szablonami rachunków stałych, zmiennych i pul wspólnych oraz planem na miesiąc.
+    </p>
+
+    <app-month-picker
+      [yearMonth]="activeMonth()"
+      [isCurrentMonth]="isCurrentMonth()"
+      (previous)="onPreviousMonth()"
+      (next)="onNextMonth()"
+      (resetToday)="onResetMonth()"
+    />
+  </header>
+
+  @let currentState = pageState();
+
+  @switch (currentState.status) {
+    @case ('idle') {
+      <div class="obligations-page__status">
+        <mat-spinner diameter="32" />
+      </div>
+    }
+    @case ('loading') {
+      <div class="obligations-page__status">
+        <mat-spinner diameter="32" />
+      </div>
+    }
+    @case ('error') {
+      <div class="obligations-page__error" role="alert">
+        <p>{{ currentState.message }}</p>
+        <button mat-flat-button type="button" (click)="onRetryLoad()">Spróbuj ponownie</button>
+      </div>
+    }
+    @case ('success') {
+      <mat-tab-group class="obligations-page__tabs" dynamicHeight>
+        <mat-tab label="Plan na miesiąc">
+          <div class="obligations-page__tab-panel">
+            <app-monthly-obligation-list
+              [obligations]="monthlyObligations()"
+              [categories]="categories()"
+              [destinations]="destinations()"
+              [members]="members()"
+              [yearMonth]="activeMonth()"
+              (changeAmountRequested)="openChangeAmount($event)"
+              (activateSkippedRequested)="onActivateSkipped($event)"
+            />
+          </div>
+        </mat-tab>
+
+        <mat-tab label="Szablony">
+          <div class="obligations-page__tab-panel">
+            <app-obligation-template-list
+              [templates]="templates()"
+              [categories]="categories()"
+              [destinations]="destinations()"
+              [members]="members()"
+              (editRequested)="openEditTemplate($event)"
+              (deleteRequested)="openDeleteTemplate($event)"
+            />
+          </div>
+        </mat-tab>
+      </mat-tab-group>
+    }
+  }
+</section>

@@ -1,0 +1,19 @@
+<h2 mat-dialog-title>Potwierdź usunięcie</h2>
+<mat-dialog-content>
+  <p>
+    Czy na pewno chcesz usunąć szablon
+    <strong>{{ data.template.name }}</strong>? Istniejące pozycje historyczne pozostaną zachowane.
+  </p>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" [disabled]="saving()" (click)="close()">Anuluj</button>
+  <button
+    mat-flat-button
+    type="button"
+    data-testid="confirm-delete-template"
+    [disabled]="saving()"
+    (click)="onConfirmDelete()"
+  >
+    Usuń
+  </button>
+</mat-dialog-actions>

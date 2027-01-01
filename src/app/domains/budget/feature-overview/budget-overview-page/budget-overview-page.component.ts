@@ -1,9 +1,10 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { MatButton } from '@angular/material/button';
+import { MatAnchor, MatButton } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { RouterLink } from '@angular/router';
 import { Member } from '@finances-app/shared/data/member.model';
 import { runMutationWithSnackbar } from '@finances-app/shared/util-feedback/run-mutation-with-snackbar/run-mutation-with-snackbar';
 import { BudgetIncomeStore } from '../../data/budget-income/budget-income.store';
@@ -19,10 +20,12 @@ import { IncomeDialogComponent } from '../income-dialog/income-dialog.component'
     selector: 'app-budget-overview-page',
     imports: [
         IncomeCardComponent,
+        MatAnchor,
         MatButton,
         MatIcon,
         MatProgressSpinner,
         RatioSummaryBarComponent,
+        RouterLink,
     ],
     templateUrl: './budget-overview-page.component.html',
     styleUrl: './budget-overview-page.component.scss',

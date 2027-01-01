@@ -1,0 +1,17 @@
+@use 'mixins' as m;
+
+.obligation-form {
+    @include m.flex-column($gap: var(--app-space-3));
+
+    &__row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--app-space-3);
+    }
+
+    &__note {
+        margin: 0;
+        font: var(--app-font-body-sm);
+        color: var(--app-color-text-muted);
+    }
+}

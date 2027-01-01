@@ -1,0 +1,13 @@
+<h2 mat-dialog-title>{{ data.template ? 'Edytuj zobowiązanie' : 'Nowe zobowiązanie' }}</h2>
+<mat-dialog-content>
+  <app-obligation-form
+    [template]="data.template"
+    [categories]="categories()"
+    [destinations]="destinations()"
+    [members]="members()"
+    [defaultMonth]="defaultMonth()"
+    [saving]="saving()"
+    (submitted)="onSubmit($event)"
+    (cancelled)="close()"
+  />
+</mat-dialog-content>

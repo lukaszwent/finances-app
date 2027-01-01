@@ -1,0 +1,74 @@
+@use 'mixins' as m;
+
+.monthly-list {
+    @include m.flex-column($gap: var(--app-space-3));
+
+    &__items {
+        @include m.reset-list;
+        @include m.flex-column($gap: var(--app-space-2));
+    }
+
+    &__item {
+        @include m.flex-column($gap: var(--app-space-2));
+        @include m.surface-card;
+
+        &--skipped {
+            opacity: 0.78;
+        }
+    }
+
+    &__header {
+        @include m.flex-row($gap: var(--app-space-2), $justify: space-between, $wrap: wrap);
+    }
+
+    &__name {
+        font: var(--app-font-body-lg);
+        font-weight: var(--app-font-weight-medium);
+        overflow-wrap: anywhere;
+    }
+
+    &__amount {
+        font: var(--app-font-title-sm);
+        flex-shrink: 0;
+    }
+
+    &__badges {
+        @include m.flex-row($gap: var(--app-space-2), $wrap: wrap);
+    }
+
+    &__status {
+        @include m.pill-badge(
+            var(--app-color-primary-container),
+            var(--app-color-on-primary-container)
+        );
+
+        &--estimated {
+            background-color: var(--app-color-secondary-container);
+            color: var(--app-color-on-secondary-container);
+        }
+
+        &--skipped {
+            background-color: var(--app-color-surface-highest);
+            color: var(--app-color-text-muted);
+        }
+    }
+
+    &__meta,
+    &__empty {
+        font: var(--app-font-body-sm);
+        color: var(--app-color-text-muted);
+    }
+
+    &__actions {
+        @include m.flex-row($gap: var(--app-space-2), $justify: flex-end, $wrap: wrap);
+    }
+
+    &__action-btn {
+        @include m.touch-target($min-width: false);
+    }
+
+    &__empty {
+        margin: 0;
+        padding: var(--app-space-4) 0;
+    }
+}

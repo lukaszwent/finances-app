@@ -1,9 +1,21 @@
 <section class="budget-page" aria-labelledby="budget-page-title">
   <header class="budget-page__header">
-    <h1 id="budget-page-title" class="budget-page__title">Budżet</h1>
-    <p class="budget-page__subtitle">
-      Miesięczne dochody domowników i proporcja podziału kosztów wspólnych.
-    </p>
+    <div class="budget-page__header-text">
+      <h1 id="budget-page-title" class="budget-page__title">Budżet</h1>
+      <p class="budget-page__subtitle">
+        Miesięczne dochody domowników i proporcja podziału kosztów wspólnych.
+      </p>
+    </div>
+
+    <a
+      mat-stroked-button
+      routerLink="/budget/obligations"
+      data-testid="manage-obligations-link"
+      class="budget-page__obligations-link"
+    >
+      <mat-icon aria-hidden="true">receipt_long</mat-icon>
+      <span>Szablony i rachunki</span>
+    </a>
   </header>
 
   @switch (state().status) {
