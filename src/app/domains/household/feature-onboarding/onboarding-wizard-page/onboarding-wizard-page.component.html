@@ -157,7 +157,13 @@
 
       <div class="onboarding__backup">
         <p class="onboarding__backup-title">Masz już kopię zapasową?</p>
-        <button mat-stroked-button type="button" disabled data-testid="onboarding-restore-backup">
+        <button
+          mat-stroked-button
+          type="button"
+          class="onboarding__backup-btn"
+          disabled
+          data-testid="onboarding-restore-backup"
+        >
           <mat-icon aria-hidden="true">upload_file</mat-icon>
           Przywróć z kopii zapasowej (.json)
         </button>

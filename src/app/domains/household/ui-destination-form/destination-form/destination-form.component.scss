@@ -3,8 +3,8 @@
     flex-direction: column;
     gap: 12px;
     padding-top: 8px;
-}
 
-.dest-form app-form-actions {
-    padding-top: 8px;
+    &__actions {
+        padding-top: 8px;
+    }
 }

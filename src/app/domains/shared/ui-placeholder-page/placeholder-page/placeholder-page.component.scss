@@ -1,12 +1,12 @@
 .placeholder-page {
     padding: 8px 0;
 
-    h1 {
+    &__title {
         font: var(--mat-sys-headline-medium);
         margin: 0 0 8px;
     }
 
-    p {
+    &__description {
         color: var(--mat-sys-on-surface-variant);
         margin: 0;
     }

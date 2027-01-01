@@ -78,7 +78,7 @@ describe('AppShellComponent', () => {
         expect(sidebar).not.toBeNull();
         expect(sidebar?.textContent).toContain('Finanse');
         expect(sidebarLinks.length).toBe(6);
-        expect(el.querySelector('nav.bottom-nav')).toBeNull();
+        expect(el.querySelector('nav.app-shell__bottom-nav')).toBeNull();
         expect(el.querySelector('a[aria-label="Ustawienia"]')).toBeNull();
         expect(el.querySelector('.projected-page')?.textContent).toContain('Treść strony');
     });
@@ -86,7 +86,7 @@ describe('AppShellComponent', () => {
     it('renders mobile bottom navigation with 5 primary links and a top settings link when mobile', async () => {
         const fixture: ComponentFixture<TestHostComponent> = await setup({ isMobile: true });
         const el: HTMLElement = fixture.nativeElement as HTMLElement;
-        const bottomNav: Element | null = el.querySelector('nav.bottom-nav');
+        const bottomNav: Element | null = el.querySelector('nav.app-shell__bottom-nav');
         const bottomLinks: NodeListOf<HTMLAnchorElement> | never[] =
             bottomNav?.querySelectorAll('a') ?? [];
         const settingsLink: Element | null = el.querySelector('a[aria-label="Ustawienia"]');

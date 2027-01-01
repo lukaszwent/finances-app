@@ -2,27 +2,27 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-}
 
-.color-swatch-picker__swatch {
-    width: var(--app-touch-target-min);
-    height: var(--app-touch-target-min);
-    border-radius: 50%;
-    border: 2px solid transparent;
-    color: #fff;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    padding: 0;
+    &__swatch {
+        width: var(--app-touch-target-min);
+        height: var(--app-touch-target-min);
+        border-radius: 50%;
+        border: 2px solid transparent;
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
 
-    &--selected {
-        border-color: var(--mat-sys-on-surface);
-        box-shadow: 0 0 0 2px var(--mat-sys-surface) inset;
-    }
+        &--selected {
+            border-color: var(--mat-sys-on-surface);
+            box-shadow: 0 0 0 2px var(--mat-sys-surface) inset;
+        }
 
-    &:focus-visible {
-        outline: 2px solid var(--mat-sys-primary);
-        outline-offset: 2px;
+        &:focus-visible {
+            outline: 2px solid var(--mat-sys-primary);
+            outline-offset: 2px;
+        }
     }
 }

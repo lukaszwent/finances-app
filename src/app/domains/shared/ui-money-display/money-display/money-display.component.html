@@ -1,1 +1,8 @@
-<span class="money-display" [attr.data-tone]="resolvedTone()">{{ formatted() }}</span>
+<span
+  class="money-display"
+  [class.money-display--positive]="resolvedTone() === 'positive'"
+  [class.money-display--negative]="resolvedTone() === 'negative'"
+  [attr.data-tone]="resolvedTone()"
+>
+  {{ formatted() }}
+</span>

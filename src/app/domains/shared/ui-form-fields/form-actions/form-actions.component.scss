@@ -1,11 +1,18 @@
-app-form-actions {
+@use '@angular/material' as mat;
+
+:host {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: 8px;
     padding-top: 4px;
 
-    button {
-        min-height: var(--app-touch-target-min);
-    }
+    @include mat.button-overrides(
+        (
+            filled-container-height: var(--app-touch-target-min),
+            text-container-height: var(--app-touch-target-min),
+            outlined-container-height: var(--app-touch-target-min),
+            protected-container-height: var(--app-touch-target-min),
+        )
+    );
 }

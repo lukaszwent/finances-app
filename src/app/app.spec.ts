@@ -146,7 +146,7 @@ describe('App', () => {
         await fixture.whenStable();
 
         expect(el.querySelector('mat-sidenav')).toBeNull();
-        expect(el.querySelector('nav.bottom-nav')).not.toBeNull();
+        expect(el.querySelector('nav.app-shell__bottom-nav')).not.toBeNull();
     });
 
     it('redirects unconfigured household to fullscreen /onboarding without app-shell for both /dashboard and /settings', async () => {
