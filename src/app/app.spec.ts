@@ -7,16 +7,22 @@ import {
 } from '@finances-app/shared/data/active-month/active-month.store';
 import { HouseholdDirectoryRepository } from '@finances-app/shared/data/household-directory.repository';
 import { FakeHouseholdDirectoryRepository } from '@finances-app/shared/data/household-directory/household-directory-repository.fake';
+import { createOnboardingPayload } from '@finances-app/shared/data/household-test-factories/household-test-factories';
 import {
     STORAGE_MANAGER,
     StoragePersistenceService,
 } from '@finances-app/shared/data/storage-persistence/storage-persistence.service';
+import { queryRequired } from '@finances-app/shared/util-testing/dom-test-helpers/dom-test-helpers';
 import { BehaviorSubject } from 'rxjs';
-import { describe, expect, it, Mock, vi } from 'vitest';
+import { afterEach, describe, expect, it, Mock, vi } from 'vitest';
 import { App } from './app';
 import { routes } from './app.routes';
 
 describe('App', () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
     async function setup(
         options: { isMobile?: boolean; persisted?: boolean; configured?: boolean } = {},
     ) {
@@ -30,24 +36,7 @@ describe('App', () => {
         const householdRepo = new FakeHouseholdDirectoryRepository();
 
         if (options.configured ?? true) {
-            await householdRepo.completeOnboarding({
-                jointAccountName: 'Konto wspólne',
-                jointAccountHint: '',
-                members: [
-                    {
-                        name: 'Jan',
-                        colorHex: '#1565C0',
-                        personalAccountName: 'mBank',
-                        personalAccountHint: '',
-                    },
-                    {
-                        name: 'Ania',
-                        colorHex: '#AD1457',
-                        personalAccountName: 'PKO',
-                        personalAccountHint: '',
-                    },
-                ],
-            });
+            await householdRepo.completeOnboarding(createOnboardingPayload());
         }
 
         TestBed.configureTestingModule({
@@ -112,17 +101,18 @@ describe('App', () => {
         const { fixture, monthStore } = await setup();
         const el: HTMLElement = fixture.nativeElement as HTMLElement;
 
-        el.querySelector<HTMLButtonElement>('button[aria-label="Następny miesiąc"]')?.click();
+        queryRequired<HTMLButtonElement>(el, 'button[aria-label="Następny miesiąc"]').click();
         fixture.detectChanges();
         expect(monthStore.activeMonth()).toBe('2027-01');
 
-        el.querySelector<HTMLButtonElement>(
+        queryRequired<HTMLButtonElement>(
+            el,
             'button[aria-label="Wróć do bieżącego miesiąca"]',
-        )?.click();
+        ).click();
         fixture.detectChanges();
         expect(monthStore.activeMonth()).toBe('2026-12');
 
-        el.querySelector<HTMLButtonElement>('button[aria-label="Poprzedni miesiąc"]')?.click();
+        queryRequired<HTMLButtonElement>(el, 'button[aria-label="Poprzedni miesiąc"]').click();
         fixture.detectChanges();
         expect(monthStore.activeMonth()).toBe('2026-11');
     });
@@ -137,7 +127,7 @@ describe('App', () => {
         expect(el.querySelector('mat-sidenav')).not.toBeNull();
         expect(persistSpy).toHaveBeenCalledTimes(1);
 
-        el.querySelector<HTMLButtonElement>('.app-shell__storage-footer button')?.click();
+        queryRequired<HTMLButtonElement>(el, 'app-storage-status button').click();
         await fixture.whenStable();
         expect(persistSpy).toHaveBeenCalledTimes(2);
 
@@ -146,7 +136,7 @@ describe('App', () => {
         await fixture.whenStable();
 
         expect(el.querySelector('mat-sidenav')).toBeNull();
-        expect(el.querySelector('nav.bottom-nav')).not.toBeNull();
+        expect(el.querySelector('nav[aria-label="Dolna nawigacja"]')).not.toBeNull();
     });
 
     it('redirects unconfigured household to fullscreen /onboarding without app-shell for both /dashboard and /settings', async () => {

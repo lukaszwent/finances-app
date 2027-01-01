@@ -1,16 +1,13 @@
+@use 'mixins' as m;
+
 .member-form {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
+    @include m.flex-column($gap: var(--app-space-4));
 
-.member-form__card {
-    padding: 16px;
-    border-radius: 12px;
-    border: 1px solid var(--mat-sys-outline-variant);
-    background-color: var(--mat-sys-surface-container-low);
-}
+    &__card {
+        @include m.surface-card($padding: var(--app-space-4));
+    }
 
-.member-form app-form-actions {
-    padding-top: 0;
+    &__actions {
+        padding-top: 0;
+    }
 }

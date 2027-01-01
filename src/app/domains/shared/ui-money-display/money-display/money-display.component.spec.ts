@@ -1,12 +1,28 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
+import {
+    normalizeWhitespace,
+    queryRequired,
+} from '../../util-testing/dom-test-helpers/dom-test-helpers';
 import { MoneyDisplayTone } from '../money-display.types';
 import { MoneyDisplayComponent } from './money-display.component';
 
-describe('MoneyDisplayComponent', () => {
-    const normalizeText = (element: HTMLElement): string =>
-        (element.textContent ?? '').replace(/[\u00A0\u202F]/g, ' ').trim();
+interface FormatCase {
+    label: string;
+    amountCents: number;
+    estimated?: boolean;
+    showSign?: boolean;
+    expected: string;
+}
 
+interface ToneCase {
+    label: string;
+    amountCents: number;
+    tone?: MoneyDisplayTone;
+    expected: string;
+}
+
+describe('MoneyDisplayComponent', () => {
     async function setup(options: {
         amountCents: number;
         tone?: MoneyDisplayTone;
@@ -35,69 +51,86 @@ describe('MoneyDisplayComponent', () => {
         return fixture;
     }
 
-    it('formats cent amounts as PLN and normalizes negative zero', async () => {
-        const positive: ComponentFixture<MoneyDisplayComponent> = await setup({
-            amountCents: 12345,
-        });
-        const negative: ComponentFixture<MoneyDisplayComponent> = await setup({
-            amountCents: -4250,
-        });
-        const negativeZero: ComponentFixture<MoneyDisplayComponent> = await setup({
+    it.each<FormatCase>([
+        { label: 'positive amount', amountCents: 12345, expected: '123,45 zł' },
+        { label: 'negative amount', amountCents: -4250, expected: '-42,50 zł' },
+        { label: 'negative zero normalized to zero', amountCents: -0, expected: '0,00 zł' },
+        {
+            label: 'estimated positive amount',
+            amountCents: 10000,
+            estimated: true,
+            expected: '~100,00 zł',
+        },
+        {
+            label: 'estimated negative amount',
+            amountCents: -10000,
+            estimated: true,
+            expected: '~-100,00 zł',
+        },
+        {
+            label: 'signed positive amount',
+            amountCents: 10000,
+            showSign: true,
+            expected: '+100,00 zł',
+        },
+        { label: 'signed zero amount', amountCents: 0, showSign: true, expected: '0,00 zł' },
+        {
+            label: 'signed negative amount',
+            amountCents: -10000,
+            showSign: true,
+            expected: '-100,00 zł',
+        },
+        {
+            label: 'estimated signed positive amount',
+            amountCents: 10000,
+            estimated: true,
+            showSign: true,
+            expected: '~+100,00 zł',
+        },
+    ])('formats $label as "$expected"', async ({ amountCents, estimated, showSign, expected }) => {
+        const fixture = await setup({ amountCents, estimated, showSign });
+        const el = fixture.nativeElement as HTMLElement;
+
+        expect(normalizeWhitespace(el.textContent ?? '')).toBe(expected);
+    });
+
+    it.each<ToneCase>([
+        { label: 'default tone for positive amount', amountCents: 100, expected: 'neutral' },
+        {
+            label: 'explicit positive tone on negative amount',
+            amountCents: -100,
+            tone: 'positive',
+            expected: 'positive',
+        },
+        {
+            label: 'explicit negative tone on positive amount',
+            amountCents: 100,
+            tone: 'negative',
+            expected: 'negative',
+        },
+        {
+            label: 'auto tone for positive amount',
+            amountCents: 100,
+            tone: 'auto',
+            expected: 'positive',
+        },
+        {
+            label: 'auto tone for negative amount',
+            amountCents: -100,
+            tone: 'auto',
+            expected: 'negative',
+        },
+        { label: 'auto tone for zero', amountCents: 0, tone: 'auto', expected: 'neutral' },
+        {
+            label: 'auto tone for negative zero',
             amountCents: -0,
-        });
+            tone: 'auto',
+            expected: 'neutral',
+        },
+    ])('resolves $label as "$expected"', async ({ amountCents, tone, expected }) => {
+        const fixture = await setup({ amountCents, tone });
+        const toned = queryRequired<HTMLElement>(fixture.nativeElement, '[data-tone]');
 
-        expect(normalizeText(positive.nativeElement as HTMLElement)).toBe('123,45 zł');
-        expect(normalizeText(negative.nativeElement as HTMLElement)).toBe('-42,50 zł');
-        expect(normalizeText(negativeZero.nativeElement as HTMLElement)).toBe('0,00 zł');
-    });
-
-    it('adds ~ prefix when estimated and + prefix when showSign is true for positive amounts', async () => {
-        const estimatedPos: ComponentFixture<MoneyDisplayComponent> = await setup({
-            amountCents: 10000,
-            estimated: true,
-        });
-        const estimatedNeg: ComponentFixture<MoneyDisplayComponent> = await setup({
-            amountCents: -10000,
-            estimated: true,
-        });
-        const signedPos: ComponentFixture<MoneyDisplayComponent> = await setup({
-            amountCents: 10000,
-            showSign: true,
-        });
-        const signedZero: ComponentFixture<MoneyDisplayComponent> = await setup({
-            amountCents: 0,
-            showSign: true,
-        });
-        const signedNeg: ComponentFixture<MoneyDisplayComponent> = await setup({
-            amountCents: -10000,
-            showSign: true,
-        });
-        const estimatedSignedPos: ComponentFixture<MoneyDisplayComponent> = await setup({
-            amountCents: 10000,
-            estimated: true,
-            showSign: true,
-        });
-
-        expect(normalizeText(estimatedPos.nativeElement as HTMLElement)).toBe('~100,00 zł');
-        expect(normalizeText(estimatedNeg.nativeElement as HTMLElement)).toBe('~-100,00 zł');
-        expect(normalizeText(signedPos.nativeElement as HTMLElement)).toBe('+100,00 zł');
-        expect(normalizeText(signedZero.nativeElement as HTMLElement)).toBe('0,00 zł');
-        expect(normalizeText(signedNeg.nativeElement as HTMLElement)).toBe('-100,00 zł');
-        expect(normalizeText(estimatedSignedPos.nativeElement as HTMLElement)).toBe('~+100,00 zł');
-    });
-
-    it('resolves explicit tone and auto tone (with zero and -0 staying neutral)', async () => {
-        const getTone = (fixture: { nativeElement: unknown }): string | null =>
-            (fixture.nativeElement as HTMLElement)
-                .querySelector('[data-tone]')
-                ?.getAttribute('data-tone') ?? null;
-
-        expect(getTone(await setup({ amountCents: 100 }))).toBe('neutral');
-        expect(getTone(await setup({ amountCents: -100, tone: 'positive' }))).toBe('positive');
-        expect(getTone(await setup({ amountCents: 100, tone: 'negative' }))).toBe('negative');
-        expect(getTone(await setup({ amountCents: 100, tone: 'auto' }))).toBe('positive');
-        expect(getTone(await setup({ amountCents: -100, tone: 'auto' }))).toBe('negative');
-        expect(getTone(await setup({ amountCents: 0, tone: 'auto' }))).toBe('neutral');
-        expect(getTone(await setup({ amountCents: -0, tone: 'auto' }))).toBe('neutral');
+        expect(toned.getAttribute('data-tone')).toBe(expected);
     });
 });

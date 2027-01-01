@@ -1,28 +1,20 @@
+@use 'mixins' as m;
+
 .color-swatch-picker {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
+    @include m.flex-row($gap: var(--app-space-2), $align: null, $wrap: wrap);
 
-.color-swatch-picker__swatch {
-    width: var(--app-touch-target-min);
-    height: var(--app-touch-target-min);
-    border-radius: 50%;
-    border: 2px solid transparent;
-    color: #fff;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    padding: 0;
+    &__swatch {
+        @include m.circle-dot(var(--app-touch-target-min));
+        @include m.inline-flex-center;
+        @include m.focus-ring;
+        border: var(--app-border-width-thick) solid transparent;
+        color: var(--app-color-on-swatch);
+        cursor: pointer;
+        padding: 0;
 
-    &--selected {
-        border-color: var(--mat-sys-on-surface);
-        box-shadow: 0 0 0 2px var(--mat-sys-surface) inset;
-    }
-
-    &:focus-visible {
-        outline: 2px solid var(--mat-sys-primary);
-        outline-offset: 2px;
+        &--selected {
+            border-color: var(--app-color-text);
+            box-shadow: 0 0 0 var(--app-border-width-thick) var(--app-color-surface) inset;
+        }
     }
 }

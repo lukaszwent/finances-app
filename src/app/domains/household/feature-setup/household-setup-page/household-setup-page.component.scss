@@ -1,43 +1,41 @@
+@use 'mixins' as m;
+
 .household-page {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
+    @include m.flex-column($gap: var(--app-space-4));
 
-.household-page__header {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
+    &__header {
+        @include m.flex-column($gap: var(--app-space-1));
+    }
 
-.household-page__title {
-    margin: 0;
-    font: var(--mat-sys-headline-medium);
-}
+    &__title {
+        margin: 0;
+        font: var(--app-font-headline-md);
+    }
 
-.household-page__subtitle {
-    margin: 0;
-    color: var(--mat-sys-on-surface-variant);
-    font: var(--mat-sys-body-medium);
-}
+    &__subtitle {
+        margin: 0;
+        color: var(--app-color-text-muted);
+        font: var(--app-font-body-md);
+    }
 
-.household-page__tab-panel {
-    padding: 16px 0 8px;
-}
+    &__tab-panel {
+        padding: var(--app-space-4) 0 var(--app-space-2);
+    }
 
-.household-page__status {
-    display: flex;
-    justify-content: center;
-    padding: 32px 0;
-}
+    &__status {
+        display: flex;
+        justify-content: center;
+        padding: var(--app-space-8) 0;
+    }
 
-.household-page__error {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 16px;
-    border-radius: 12px;
-    background-color: var(--mat-sys-error-container);
-    color: var(--mat-sys-on-error-container);
+    &__error {
+        @include m.flex-column($gap: var(--app-space-3), $align: flex-start);
+        @include m.surface-card(
+            $padding: var(--app-space-4),
+            $radius: var(--app-radius-md),
+            $bg: var(--app-color-error-container),
+            $border-color: null
+        );
+        color: var(--app-color-on-error-container);
+    }
 }

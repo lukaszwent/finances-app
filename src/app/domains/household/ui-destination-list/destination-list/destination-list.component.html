@@ -6,6 +6,7 @@
         <button
           mat-stroked-button
           type="button"
+          class="dest-list__add-btn"
           [attr.data-testid]="'add-' + section.kind"
           (click)="addRequested.emit(section.kind)"
         >

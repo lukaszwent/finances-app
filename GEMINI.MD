@@ -8,6 +8,9 @@
 - **Components & DI:** Use `host: {}` instead of `@HostBinding`/`@HostListener`. Use `inject()` instead of constructors. Prefer `@Service` over `@Injectable({ providedIn: 'root' })` for new singletons. Lazy-load feature routes.
 - **Forms:** Prefer Signal Forms (`@angular/forms/signals`), fallback to Reactive Forms.
 - **UI & Design (MVP):** Angular Material (direct imports like `@angular/material/button`) + mobile-first SCSS (390px baseline, touch targets min 44x44px, WCAG AA contrast, safe-area padding for future Capacitor/PWA).
+    - **Design Tokens:** Use semantic CSS custom properties (`--app-*`) from `src/styles/_tokens.scss` (4px spacing grid, radii, borders, colors, typography, sizes, z-index, safe areas) instead of hardcoded values or raw `--mat-sys-*` tokens in component styles.
+    - **Global Mixins:** Reuse layout, surface, focus-ring, touch-target, badge, truncation, list-reset, and safe-area helpers via `@use 'mixins' as m;` (`src/styles/_mixins.scss`, resolved via `angular.json` `stylePreprocessorOptions.includePaths`).
+    - **Nested BEM:** Use one top-level `.block { &__el {} &--mod {} }` per component SCSS file, `:host` for pure wrapperless flex/block containers (or a lightweight root wrapper when the component has BEM elements), and zero bare tag or child-component selectors.
 - **Persistence:** Dexie.js (IndexedDB), `ssr: false`.
 
 ## 2. TypeScript Rules
@@ -24,6 +27,7 @@
 - Group every tested unit (helper function or cohesive helper group, service, repository, component, database) together with its `.spec.ts` test inside a dedicated kebab-case folder named after the file without dot suffixes (e.g. `util-money/pln-to-cents/pln-to-cents.ts` + `pln-to-cents.spec.ts`, `data/finances-db/finances.db.ts` + `finances.db.spec.ts`, `active-month/active-month.store.ts` + `active-month.store.spec.ts`, `onboarding-wizard-page/onboarding-wizard-page.component.ts` + `onboarding-wizard-page.component.spec.ts`).
 - Indentation: 4 spaces for TypeScript/SCSS (2 spaces for HTML/JSON/Markdown) via `.prettierrc` and `.editorconfig`.
 - Code spacing (enforced via ESLint `padding-line-between-statements`): blank line before `return`, blank line before/after `if`, group consecutive variable declarations (`const`/`let`/`var`) together, and add a blank line after variable declarations before other statements.
+- **Unit testing:** follow `.agents/skills/angular-unit-testing/SKILL.md` whenever writing, reviewing, or refactoring `*.spec.ts` files, helpers, fakes, or Page Objects (`TestBed` + Vitest zoneless, AAA, one reason to fail, zero `TestBed.resetTestingModule()` inside `it()`, semantic selectors over BEM classes, shared `dom-test-helpers` & `household-test-factories`). Non-`.spec.ts` files are compiled by `tsconfig.app.json` (`"types": []`), so helpers/factories/fakes/Page Objects must NEVER import from `vitest` or use Vitest globals.
 
 ## 3. Design Principles (SOLID, DRY, YAGNI, KISS)
 

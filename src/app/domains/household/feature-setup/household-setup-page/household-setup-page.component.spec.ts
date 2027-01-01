@@ -2,38 +2,21 @@ import { OverlayContainer } from '@angular/cdk/overlay';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DEFAULT_OPTIONS, MatDialog } from '@angular/material/dialog';
 import { MAT_TABS_CONFIG } from '@angular/material/tabs';
+import { HouseholdDirectorySnapshot } from '@finances-app/shared/data/household-directory.model';
 import { HouseholdDirectoryRepository } from '@finances-app/shared/data/household-directory.repository';
 import { FakeHouseholdDirectoryRepository } from '@finances-app/shared/data/household-directory/household-directory-repository.fake';
 import { HouseholdDirectoryStore } from '@finances-app/shared/data/household-directory/household-directory.store';
+import { createOnboardingPayload } from '@finances-app/shared/data/household-test-factories/household-test-factories';
+import { flushComponentUi } from '@finances-app/shared/util-testing/dom-test-helpers/dom-test-helpers';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HouseholdSetupPageComponent } from './household-setup-page.component';
+import { HouseholdSetupPageObject } from './household-setup-page.po';
 
-function setInputValue(input: HTMLInputElement, value: string): void {
-    input.value = value;
-    input.dispatchEvent(new Event('input'));
-    input.dispatchEvent(new Event('blur'));
-}
-
-async function flushUi(fixture: ComponentFixture<HouseholdSetupPageComponent>): Promise<void> {
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
-}
-
-async function openTab(
-    fixture: ComponentFixture<HouseholdSetupPageComponent>,
-    label: string,
-): Promise<void> {
-    const el = fixture.nativeElement as HTMLElement;
-    const tabs = Array.from(el.querySelectorAll<HTMLElement>('[role="tab"]'));
-    const target = tabs.find((tab) => tab.textContent?.includes(label));
-
-    expect(target).toBeDefined();
-    target?.click();
-    fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
+interface SetupOptions {
+    preload?: boolean;
+    seedOnboarding?: boolean;
+    failLoadWith?: Error;
+    deferLoad?: boolean;
 }
 
 describe('HouseholdSetupPageComponent', () => {
@@ -45,29 +28,30 @@ describe('HouseholdSetupPageComponent', () => {
         overlayContainer?.getContainerElement().replaceChildren();
         overlayContainer = null;
         dialog = null;
+        vi.restoreAllMocks();
     });
 
-    async function setup() {
+    async function setup(options: SetupOptions = {}) {
         const repo = new FakeHouseholdDirectoryRepository();
+        const shouldSeed = options.seedOnboarding ?? true;
+        const shouldPreload = options.preload ?? true;
+        let resolveDeferredLoad: ((snapshot: HouseholdDirectorySnapshot) => void) | null = null;
 
-        await repo.completeOnboarding({
-            jointAccountName: 'Konto wspólne',
-            jointAccountHint: '',
-            members: [
-                {
-                    name: 'Jan',
-                    colorHex: '#1565C0',
-                    personalAccountName: 'mBank Jan',
-                    personalAccountHint: '',
-                },
-                {
-                    name: 'Ania',
-                    colorHex: '#AD1457',
-                    personalAccountName: 'PKO Ania',
-                    personalAccountHint: '',
-                },
-            ],
-        });
+        if (shouldSeed) {
+            await repo.completeOnboarding(createOnboardingPayload());
+        }
+
+        if (options.failLoadWith) {
+            repo.failNextLoadWith = options.failLoadWith;
+        }
+
+        if (options.deferLoad) {
+            vi.spyOn(repo, 'getActiveSnapshot').mockReturnValueOnce(
+                new Promise<HouseholdDirectorySnapshot>((resolve) => {
+                    resolveDeferredLoad = resolve;
+                }),
+            );
+        }
 
         TestBed.configureTestingModule({
             imports: [HouseholdSetupPageComponent],
@@ -86,208 +70,190 @@ describe('HouseholdSetupPageComponent', () => {
 
         const store = TestBed.inject(HouseholdDirectoryStore);
 
-        await store.ensureLoaded();
+        if (shouldPreload) {
+            await store.ensureLoaded();
+        }
 
         const fixture: ComponentFixture<HouseholdSetupPageComponent> = TestBed.createComponent(
             HouseholdSetupPageComponent,
         );
+        const page = new HouseholdSetupPageObject(fixture, fixture.nativeElement as HTMLElement);
 
-        fixture.detectChanges();
-        await fixture.whenStable();
+        if (!shouldPreload && !options.deferLoad) {
+            await flushComponentUi(fixture);
+        } else {
+            fixture.detectChanges();
+            await fixture.whenStable();
+        }
 
-        return { fixture, store, repo };
+        return {
+            fixture,
+            page,
+            store,
+            repo,
+            resolveDeferredLoad: (snapshot: HouseholdDirectorySnapshot) => {
+                resolveDeferredLoad?.(snapshot);
+            },
+        };
     }
 
+    it('renders a loading spinner while the household directory is loading', async () => {
+        const { fixture, page, resolveDeferredLoad } = await setup({
+            preload: false,
+            deferLoad: true,
+        });
+
+        expect(page.loadingSpinner).not.toBeNull();
+        expect(page.errorAlert).toBeNull();
+
+        resolveDeferredLoad({ members: [], paymentDestinations: [], categories: [] });
+        await flushComponentUi(fixture);
+    });
+
+    it('renders an error alert and retries loading when the retry button is clicked', async () => {
+        const { page, store } = await setup({
+            preload: false,
+            failLoadWith: new Error('Brak dostępu do IndexedDB'),
+        });
+
+        expect(page.errorAlert?.textContent).toContain('Brak dostępu do IndexedDB');
+
+        await page.clickRetryLoad();
+
+        expect(store.state()).toEqual({ status: 'success' });
+        expect(page.errorAlert).toBeNull();
+        expect(page.tabLabels).toEqual(['Domownicy', 'Konta i odbiorcy', 'Kategorie']);
+    });
+
     it('renders 3 tabs and saves edited member names through HouseholdDirectoryStore', async () => {
-        const { fixture, store } = await setup();
-        const el = fixture.nativeElement as HTMLElement;
-        const tabLabels = Array.from(el.querySelectorAll('[role="tab"]')).map((t) =>
-            t.textContent?.trim(),
-        );
+        const { page, store } = await setup();
 
-        expect(tabLabels).toEqual(['Domownicy', 'Konta i odbiorcy', 'Kategorie']);
+        expect(page.tabLabels).toEqual(['Domownicy', 'Konta i odbiorcy', 'Kategorie']);
 
-        const name1 = el.querySelector<HTMLInputElement>('input[data-testid="edit-member1-name"]');
-
-        expect(name1).not.toBeNull();
-        setInputValue(name1!, 'Jan K.');
-        fixture.detectChanges();
-        await fixture.whenStable();
-
-        el.querySelector<HTMLButtonElement>('button[data-testid="save-members"]')?.click();
-        await fixture.whenStable();
+        await page.updateMemberName(1, 'Jan K.');
+        await page.saveMembers();
 
         expect(store.members()[0].name).toBe('Jan K.');
     });
 
-    it('adds, edits, and soft-deletes an external payee via dialogs', async () => {
-        const { fixture, store, repo } = await setup();
-        const el = fixture.nativeElement as HTMLElement;
+    it('adds an external payee via dialog', async () => {
+        const { page, store } = await setup();
 
-        await openTab(fixture, 'Konta i odbiorcy');
+        await page.openTab('Konta i odbiorcy');
+        await page.openAddDestination('EXTERNAL_PAYEE');
+        await page.fillDestinationDialog('Wspólnota mieszkaniowa', '12 3456 7890');
 
-        const addPayeeBtn = el.querySelector<HTMLButtonElement>(
-            'button[data-testid="add-EXTERNAL_PAYEE"]',
-        );
+        expect(page.dialogDestinationSubmitButton.disabled).toBe(false);
 
-        expect(addPayeeBtn).not.toBeNull();
-        addPayeeBtn?.click();
-        fixture.detectChanges();
-        await fixture.whenStable();
-
-        const nameInput = document.querySelector<HTMLInputElement>(
-            'input[data-testid="dest-name"]',
-        );
-        const hintInput = document.querySelector<HTMLInputElement>(
-            'input[data-testid="dest-hint"]',
-        );
-
-        expect(nameInput).not.toBeNull();
-        setInputValue(nameInput!, 'Wspólnota mieszkaniowa');
-        setInputValue(hintInput!, '12 3456 7890');
-        fixture.detectChanges();
-        await fixture.whenStable();
-
-        const destSubmit = document.querySelector<HTMLButtonElement>(
-            'button[data-testid="dest-submit"]',
-        );
-
-        expect(destSubmit).not.toBeNull();
-        expect(destSubmit?.disabled).toBe(false);
-        destSubmit?.click();
-        await flushUi(fixture);
+        await page.submitDestinationDialog();
 
         expect(store.externalPayees()).toHaveLength(1);
         expect(store.externalPayees()[0].name).toBe('Wspólnota mieszkaniowa');
         expect(store.externalPayees()[0].accountNumberOrHint).toBe('12 3456 7890');
+    });
 
-        const payeeId = store.externalPayees()[0].id;
+    it('edits an existing external payee via dialog', async () => {
+        const { page, store } = await setup();
+        const payee = await store.savePaymentDestination({
+            name: 'Wspólnota mieszkaniowa',
+            kind: 'EXTERNAL_PAYEE',
+            ownerMemberId: null,
+            accountNumberOrHint: '12 3456 7890',
+        });
 
-        el.querySelector<HTMLButtonElement>(
-            `button[data-testid="edit-destination-${payeeId}"]`,
-        )?.click();
-        await flushUi(fixture);
-
-        const editNameInput = document.querySelector<HTMLInputElement>(
-            'input[data-testid="dest-name"]',
-        );
-
-        setInputValue(editNameInput!, 'Wspólnota Słoneczna');
-        await flushUi(fixture);
-
-        document.querySelector<HTMLButtonElement>('button[data-testid="dest-submit"]')?.click();
-        await flushUi(fixture);
+        await page.openTab('Konta i odbiorcy');
+        await page.openEditDestination(payee.id);
+        await page.fillDestinationDialog('Wspólnota Słoneczna');
+        await page.submitDestinationDialog();
 
         expect(store.externalPayees()[0].name).toBe('Wspólnota Słoneczna');
+    });
 
-        el.querySelector<HTMLButtonElement>(
-            `button[data-testid="delete-destination-${payeeId}"]`,
-        )?.click();
-        await flushUi(fixture);
+    it('soft-deletes an external payee via confirmation dialog', async () => {
+        const { page, store, repo } = await setup();
+        const payee = await store.savePaymentDestination({
+            name: 'Wspólnota mieszkaniowa',
+            kind: 'EXTERNAL_PAYEE',
+            ownerMemberId: null,
+            accountNumberOrHint: '',
+        });
 
-        document.querySelector<HTMLButtonElement>('button[data-testid="confirm-delete"]')?.click();
-        await flushUi(fixture);
+        await page.openTab('Konta i odbiorcy');
+        await page.openDeleteDestination(payee.id);
+        await page.confirmDelete();
 
         expect(store.externalPayees()).toHaveLength(0);
-        expect(repo.paymentDestinations.find((d) => d.id === payeeId)?.deletedAt).not.toBeNull();
+        expect(
+            repo.paymentDestinations.find((item) => item.id === payee.id)?.deletedAt,
+        ).not.toBeNull();
     });
 
     it('keeps the destination dialog open when saving fails', async () => {
-        const { fixture, store } = await setup();
-        const el = fixture.nativeElement as HTMLElement;
+        const { page, store } = await setup();
 
         vi.spyOn(store, 'savePaymentDestination').mockRejectedValueOnce(
             new Error('Nie udało się zapisać konta.'),
         );
 
-        await openTab(fixture, 'Konta i odbiorcy');
-
-        el.querySelector<HTMLButtonElement>('button[data-testid="add-EXTERNAL_PAYEE"]')?.click();
-        await flushUi(fixture);
-
-        const nameInput = document.querySelector<HTMLInputElement>(
-            'input[data-testid="dest-name"]',
-        );
-
-        setInputValue(nameInput!, 'Wspólnota mieszkaniowa');
-        await flushUi(fixture);
-
-        document.querySelector<HTMLButtonElement>('button[data-testid="dest-submit"]')?.click();
-        await flushUi(fixture);
+        await page.openTab('Konta i odbiorcy');
+        await page.openAddDestination('EXTERNAL_PAYEE');
+        await page.fillDestinationDialog('Wspólnota mieszkaniowa');
+        await page.submitDestinationDialog();
 
         expect(store.savePaymentDestination).toHaveBeenCalledOnce();
         expect(store.externalPayees()).toHaveLength(0);
-        expect(document.querySelector('input[data-testid="dest-name"]')).not.toBeNull();
+        expect(page.dialogDestinationNameInput).not.toBeNull();
     });
 
-    it('adds a custom category with chosen icon, edits a system category, and soft-deletes the custom category', async () => {
-        const { fixture, store, repo } = await setup();
-        const el = fixture.nativeElement as HTMLElement;
+    it('adds a custom category with chosen icon via dialog', async () => {
+        const { page, store } = await setup();
 
-        await openTab(fixture, 'Kategorie');
+        await page.openTab('Kategorie');
+        await page.openAddCategory();
+        await page.fillCategoryDialog('Zwierzęta', 'icon-pets');
 
-        const addCategoryBtn = el.querySelector<HTMLButtonElement>(
-            'button[data-testid="add-category"]',
-        );
+        expect(page.dialogCategorySubmitButton.disabled).toBe(false);
 
-        expect(addCategoryBtn).not.toBeNull();
-        addCategoryBtn?.click();
-        await flushUi(fixture);
+        await page.submitCategoryDialog();
 
-        const catName = document.querySelector<HTMLInputElement>(
-            'input[data-testid="category-name"]',
-        );
-
-        expect(catName).not.toBeNull();
-        setInputValue(catName!, 'Zwierzęta');
-        document.querySelector<HTMLButtonElement>('button[data-testid="icon-pets"]')?.click();
-        await flushUi(fixture);
-
-        const catSubmit = document.querySelector<HTMLButtonElement>(
-            'button[data-testid="category-submit"]',
-        );
-
-        expect(catSubmit).not.toBeNull();
-        expect(catSubmit?.disabled).toBe(false);
-        catSubmit?.click();
-        await flushUi(fixture);
-
-        const created = store.categories().find((c) => c.name === 'Zwierzęta');
+        const created = store.categories().find((category) => category.name === 'Zwierzęta');
 
         expect(created).toBeDefined();
         expect(created?.icon).toBe('pets');
         expect(created?.isSystem).toBe(false);
+    });
 
-        const sysCat = store.categories().find((c) => c.isSystem)!;
+    it('edits a system category via dialog', async () => {
+        const { page, store } = await setup();
+        const systemCategory = store.categories().find((category) => category.isSystem);
 
-        el.querySelector<HTMLButtonElement>(
-            `button[data-testid="edit-category-${sysCat.id}"]`,
-        )?.click();
-        await flushUi(fixture);
+        if (!systemCategory) {
+            throw new Error('Expected at least one seeded system category.');
+        }
 
-        const sysNameInput = document.querySelector<HTMLInputElement>(
-            'input[data-testid="category-name"]',
-        );
+        await page.openTab('Kategorie');
+        await page.openEditCategory(systemCategory.id);
+        await page.fillCategoryDialog('Kredyt mieszkaniowy');
+        await page.submitCategoryDialog();
 
-        setInputValue(sysNameInput!, 'Kredyt mieszkaniowy');
-        await flushUi(fixture);
-
-        document.querySelector<HTMLButtonElement>('button[data-testid="category-submit"]')?.click();
-        await flushUi(fixture);
-
-        expect(store.categories().find((c) => c.id === sysCat.id)?.name).toBe(
+        expect(store.categories().find((category) => category.id === systemCategory.id)?.name).toBe(
             'Kredyt mieszkaniowy',
         );
+    });
 
-        el.querySelector<HTMLButtonElement>(
-            `button[data-testid="delete-category-${created!.id}"]`,
-        )?.click();
-        await flushUi(fixture);
+    it('soft-deletes a custom category via confirmation dialog', async () => {
+        const { page, store, repo } = await setup();
+        const customCategory = await store.saveCategory({ name: 'Zwierzęta', icon: 'pets' });
 
-        document.querySelector<HTMLButtonElement>('button[data-testid="confirm-delete"]')?.click();
-        await flushUi(fixture);
+        await page.openTab('Kategorie');
+        await page.openDeleteCategory(customCategory.id);
+        await page.confirmDelete();
 
-        expect(store.categories().find((c) => c.id === created!.id)).toBeUndefined();
-        expect(repo.categories.find((c) => c.id === created!.id)?.deletedAt).not.toBeNull();
+        expect(
+            store.categories().find((category) => category.id === customCategory.id),
+        ).toBeUndefined();
+        expect(
+            repo.categories.find((category) => category.id === customCategory.id)?.deletedAt,
+        ).not.toBeNull();
     });
 });

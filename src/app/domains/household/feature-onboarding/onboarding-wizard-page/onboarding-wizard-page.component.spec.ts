@@ -4,16 +4,135 @@ import { HouseholdDirectoryRepository } from '@finances-app/shared/data/househol
 import { FakeHouseholdDirectoryRepository } from '@finances-app/shared/data/household-directory/household-directory-repository.fake';
 import { HouseholdDirectoryStore } from '@finances-app/shared/data/household-directory/household-directory.store';
 import { MEMBER_COLOR_PALETTE } from '@finances-app/shared/data/member.model';
-import { describe, expect, it } from 'vitest';
+import {
+    flushComponentUi,
+    queryRequired,
+    setInputValue,
+} from '@finances-app/shared/util-testing/dom-test-helpers/dom-test-helpers';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OnboardingWizardPageComponent } from './onboarding-wizard-page.component';
 
-function setInputValue(input: HTMLInputElement, value: string): void {
-    input.value = value;
-    input.dispatchEvent(new Event('input'));
-    input.dispatchEvent(new Event('blur'));
+class OnboardingWizardPageObject {
+    private readonly fixture: ComponentFixture<OnboardingWizardPageComponent>;
+    private readonly root: HTMLElement;
+
+    constructor(fixture: ComponentFixture<OnboardingWizardPageComponent>) {
+        this.fixture = fixture;
+        this.root = fixture.nativeElement as HTMLElement;
+    }
+
+    public get text(): string {
+        return this.root.textContent ?? '';
+    }
+
+    public get stepHeaders(): HTMLElement[] {
+        return Array.from(this.root.querySelectorAll<HTMLElement>('mat-step-header'));
+    }
+
+    public get step1NextButton(): HTMLButtonElement {
+        return queryRequired<HTMLButtonElement>(this.root, 'button[data-testid="step1-next"]');
+    }
+
+    public get restoreBackupButton(): HTMLButtonElement {
+        return queryRequired<HTMLButtonElement>(
+            this.root,
+            'button[data-testid="onboarding-restore-backup"]',
+        );
+    }
+
+    public get jointAccountNameInput(): HTMLInputElement {
+        return queryRequired<HTMLInputElement>(
+            this.root,
+            'input[data-testid="joint-account-name"]',
+        );
+    }
+
+    public get errorAlert(): HTMLElement | null {
+        return this.root.querySelector<HTMLElement>('[role="alert"]');
+    }
+
+    public memberNameInput(index: number): HTMLInputElement {
+        return queryRequired<HTMLInputElement>(
+            this.root,
+            `input[data-testid="member${index}-name"]`,
+        );
+    }
+
+    public memberAccountNameInput(index: number): HTMLInputElement {
+        return queryRequired<HTMLInputElement>(
+            this.root,
+            `input[data-testid="member${index}-account-name"]`,
+        );
+    }
+
+    public jointAccountHintInput(): HTMLInputElement {
+        return queryRequired<HTMLInputElement>(
+            this.root,
+            'input[data-testid="joint-account-hint"]',
+        );
+    }
+
+    public async fillMemberName(index: number, value: string): Promise<void> {
+        setInputValue(this.memberNameInput(index), value);
+        this.fixture.detectChanges();
+        await this.fixture.whenStable();
+    }
+
+    public async selectMemberColor(index: number, paletteIndex: number): Promise<void> {
+        const buttons = Array.from(
+            this.root.querySelectorAll<HTMLButtonElement>(
+                `[data-testid="member${index}-colors"] button`,
+            ),
+        );
+        const target = buttons[paletteIndex];
+
+        if (!target) {
+            throw new Error(`Expected color button at index ${paletteIndex} for member ${index}.`);
+        }
+
+        target.click();
+        this.fixture.detectChanges();
+        await this.fixture.whenStable();
+    }
+
+    public async fillPersonalAccountName(index: number, value: string): Promise<void> {
+        setInputValue(this.memberAccountNameInput(index), value);
+        this.fixture.detectChanges();
+        await this.fixture.whenStable();
+    }
+
+    public async fillJointAccountHint(value: string): Promise<void> {
+        setInputValue(this.jointAccountHintInput(), value);
+        this.fixture.detectChanges();
+        await this.fixture.whenStable();
+    }
+
+    public async goToAccountsStep(): Promise<void> {
+        this.step1NextButton.click();
+        this.fixture.detectChanges();
+        await this.fixture.whenStable();
+    }
+
+    public async goToSummaryStep(): Promise<void> {
+        queryRequired<HTMLButtonElement>(this.root, 'button[data-testid="step2-next"]').click();
+        this.fixture.detectChanges();
+        await this.fixture.whenStable();
+    }
+
+    public async submit(): Promise<void> {
+        queryRequired<HTMLButtonElement>(
+            this.root,
+            'button[data-testid="onboarding-submit"]',
+        ).click();
+        await flushComponentUi(this.fixture);
+    }
 }
 
 describe('OnboardingWizardPageComponent', () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
     async function setup() {
         const repo = new FakeHouseholdDirectoryRepository();
 
@@ -30,120 +149,89 @@ describe('OnboardingWizardPageComponent', () => {
         );
         const store = TestBed.inject(HouseholdDirectoryStore);
         const router = TestBed.inject(Router);
+        const page = new OnboardingWizardPageObject(fixture);
 
         await store.ensureLoaded();
         fixture.detectChanges();
         await fixture.whenStable();
 
-        return { fixture, store, repo, router };
+        return { fixture, page, store, router };
     }
 
     it('renders 3 steps and prevents advancing while partner names are blank', async () => {
-        const { fixture } = await setup();
-        const el = fixture.nativeElement as HTMLElement;
-        const stepHeaders = Array.from(el.querySelectorAll('mat-step-header'));
+        const { page } = await setup();
 
-        expect(stepHeaders).toHaveLength(3);
-        expect(el.textContent).toContain('Domownicy');
-        expect(el.textContent).toContain('Konta płatnicze');
-        expect(el.textContent).toContain('Podsumowanie');
-
-        const nextBtn = el.querySelector<HTMLButtonElement>('button[data-testid="step1-next"]');
-        const restoreBtn = el.querySelector<HTMLButtonElement>(
-            'button[data-testid="onboarding-restore-backup"]',
-        );
-
-        expect(nextBtn?.disabled).toBe(true);
-        expect(restoreBtn).not.toBeNull();
-        expect(restoreBtn?.disabled).toBe(true);
+        expect(page.stepHeaders).toHaveLength(3);
+        expect(page.text).toContain('Domownicy');
+        expect(page.text).toContain('Konta płatnicze');
+        expect(page.text).toContain('Podsumowanie');
+        expect(page.step1NextButton.disabled).toBe(true);
+        expect(page.restoreBackupButton.disabled).toBe(true);
     });
 
-    it('auto-populates personal account names from partner names until manually edited, then saves and navigates to /budget', async () => {
-        const { fixture, store, router } = await setup();
-        const el = fixture.nativeElement as HTMLElement;
+    it('auto-populates personal account names from partner names without overwriting manually edited ones', async () => {
+        const { page } = await setup();
 
-        const name1 = el.querySelector<HTMLInputElement>('input[data-testid="member1-name"]');
-        const name2 = el.querySelector<HTMLInputElement>('input[data-testid="member2-name"]');
+        await page.fillMemberName(1, 'Jan');
+        await page.fillMemberName(2, 'Ania');
+        await page.goToAccountsStep();
 
-        expect(name1).not.toBeNull();
-        expect(name2).not.toBeNull();
+        expect(page.jointAccountNameInput.value).toBe('Konto wspólne');
+        expect(page.memberAccountNameInput(1).value).toBe('Konto osobiste – Jan');
+        expect(page.memberAccountNameInput(2).value).toBe('Konto osobiste – Ania');
 
-        setInputValue(name1!, 'Jan');
-        setInputValue(name2!, 'Ania');
-        fixture.detectChanges();
-        await fixture.whenStable();
+        await page.fillPersonalAccountName(1, 'mBank Jan');
+        await page.fillMemberName(1, 'Jan K.');
+        await page.fillMemberName(2, 'Anna');
 
-        const member2ColorBtns = Array.from(
-            el.querySelectorAll<HTMLButtonElement>('[data-testid="member2-colors"] button'),
-        );
+        expect(page.memberAccountNameInput(1).value).toBe('mBank Jan');
+        expect(page.memberAccountNameInput(2).value).toBe('Konto osobiste – Anna');
+    });
 
-        member2ColorBtns[2]?.click();
-        fixture.detectChanges();
+    it('saves household configuration and navigates to /budget on submit', async () => {
+        const { page, store, router } = await setup();
 
-        const step1Next = el.querySelector<HTMLButtonElement>('button[data-testid="step1-next"]');
+        await page.fillMemberName(1, 'Jan K.');
+        await page.fillMemberName(2, 'Anna');
+        await page.selectMemberColor(2, 2);
+        await page.goToAccountsStep();
+        await page.fillPersonalAccountName(1, 'mBank Jan');
+        await page.fillJointAccountHint('...4820');
+        await page.goToSummaryStep();
 
-        expect(step1Next?.disabled).toBe(false);
-        step1Next?.click();
-        fixture.detectChanges();
-        await fixture.whenStable();
+        expect(page.text).toContain('Jan K.');
+        expect(page.text).toContain('mBank Jan');
+        expect(page.text).toContain('...4820');
 
-        const jointName = el.querySelector<HTMLInputElement>(
-            'input[data-testid="joint-account-name"]',
-        );
-        const member1Account = el.querySelector<HTMLInputElement>(
-            'input[data-testid="member1-account-name"]',
-        );
-        const member2Account = el.querySelector<HTMLInputElement>(
-            'input[data-testid="member2-account-name"]',
-        );
-        const jointHint = el.querySelector<HTMLInputElement>(
-            'input[data-testid="joint-account-hint"]',
-        );
-
-        expect(jointName?.value).toBe('Konto wspólne');
-        expect(member1Account?.value).toBe('Konto osobiste – Jan');
-        expect(member2Account?.value).toBe('Konto osobiste – Ania');
-
-        setInputValue(member1Account!, 'mBank Jan');
-        setInputValue(jointHint!, '...4820');
-        fixture.detectChanges();
-
-        // Changing partner 1 name should NOT overwrite manually edited account 1 name,
-        // while still updating untouched account 2 name if partner 2 name changes.
-        setInputValue(name1!, 'Jan K.');
-        setInputValue(name2!, 'Anna');
-        fixture.detectChanges();
-        await fixture.whenStable();
-
-        expect(member1Account?.value).toBe('mBank Jan');
-        expect(member2Account?.value).toBe('Konto osobiste – Anna');
-
-        const step2Next = el.querySelector<HTMLButtonElement>('button[data-testid="step2-next"]');
-
-        step2Next?.click();
-        fixture.detectChanges();
-        await fixture.whenStable();
-
-        expect(el.textContent).toContain('Jan K.');
-        expect(el.textContent).toContain('mBank Jan');
-        expect(el.textContent).toContain('...4820');
-
-        const finishBtn = el.querySelector<HTMLButtonElement>(
-            'button[data-testid="onboarding-submit"]',
-        );
-
-        finishBtn?.click();
-        await fixture.whenStable();
+        await page.submit();
 
         expect(store.isConfigured()).toBe(true);
         expect(store.members()[0].name).toBe('Jan K.');
         expect(store.members()[1].name).toBe('Anna');
         expect(store.members()[1].colorHex).toBe(MEMBER_COLOR_PALETTE[2].hex);
-        expect(store.personalAccounts().map((a) => a.name)).toEqual([
+        expect(store.personalAccounts().map((account) => account.name)).toEqual([
             'mBank Jan',
             'Konto osobiste – Anna',
         ]);
         expect(store.jointAccounts()[0].accountNumberOrHint).toBe('...4820');
         expect(router.url).toBe('/budget');
+    });
+
+    it('shows an error alert and stays on the wizard when saving fails', async () => {
+        const { page, store, router } = await setup();
+
+        vi.spyOn(store, 'completeOnboarding').mockRejectedValueOnce(
+            new Error('Nie udało się zapisać konfiguracji.'),
+        );
+
+        await page.fillMemberName(1, 'Jan');
+        await page.fillMemberName(2, 'Ania');
+        await page.goToAccountsStep();
+        await page.goToSummaryStep();
+        await page.submit();
+
+        expect(page.errorAlert?.textContent).toContain('Nie udało się zapisać konfiguracji.');
+        expect(store.isConfigured()).toBe(false);
+        expect(router.url).not.toBe('/budget');
     });
 });

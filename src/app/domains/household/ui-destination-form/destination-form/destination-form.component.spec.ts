@@ -1,19 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { createMember } from '@finances-app/shared/data/household-test-factories/household-test-factories';
 import { Member } from '@finances-app/shared/data/member.model';
 import { SavePaymentDestinationInput } from '@finances-app/shared/data/payment-destination.model';
+import {
+    queryRequired,
+    setInputValue,
+} from '@finances-app/shared/util-testing/dom-test-helpers/dom-test-helpers';
 import { describe, expect, it } from 'vitest';
 import { DestinationFormComponent } from './destination-form.component';
 
-const MEMBERS_FIXTURE: readonly Member[] = ['Jan', 'Ania'].map((name, index) => ({
-    id: `m${index + 1}`,
-    createdAt: 1,
-    updatedAt: 1,
-    deletedAt: null,
-    name,
-    colorHex: '#1565C0',
-    roleOrder: index === 0 ? 1 : 2,
-    defaultPersonalAccountId: null,
-}));
+const MEMBERS_FIXTURE: readonly Member[] = [
+    createMember({ id: 'm1', name: 'Jan', roleOrder: 1, defaultPersonalAccountId: null }),
+    createMember({ id: 'm2', name: 'Ania', roleOrder: 2, defaultPersonalAccountId: null }),
+];
 
 describe('DestinationFormComponent', () => {
     async function choose(
@@ -23,17 +22,21 @@ describe('DestinationFormComponent', () => {
     ) {
         const el = fixture.nativeElement as HTMLElement;
 
-        el.querySelector<HTMLElement>(
+        queryRequired<HTMLElement>(
+            el,
             `mat-select[data-testid="${testId}"] .mat-mdc-select-trigger`,
-        )!.click();
+        ).click();
         await fixture.whenStable();
 
         const option = Array.from(document.querySelectorAll<HTMLElement>('mat-option')).find(
             (candidate) => candidate.textContent?.trim() === label,
         );
 
-        expect(option).toBeDefined();
-        option!.click();
+        if (!option) {
+            throw new Error(`Expected mat-option with label "${label}" to exist.`);
+        }
+
+        option.click();
         await fixture.whenStable();
     }
 
@@ -49,17 +52,18 @@ describe('DestinationFormComponent', () => {
 
         const el = fixture.nativeElement as HTMLElement;
 
-        expect(el.querySelector('mat-select')?.textContent?.trim()).toBe('Odbiorca zewnętrzny');
+        expect(queryRequired<HTMLElement>(el, 'mat-select').textContent?.trim()).toBe(
+            'Odbiorca zewnętrzny',
+        );
 
         await choose(fixture, 'dest-kind', 'Konto osobiste');
         await choose(fixture, 'dest-owner', 'Ania');
 
-        const name = el.querySelector<HTMLInputElement>('input[data-testid="dest-name"]')!;
+        const name = queryRequired<HTMLInputElement>(el, 'input[data-testid="dest-name"]');
 
-        name.value = 'Revolut';
-        name.dispatchEvent(new Event('input'));
+        setInputValue(name, 'Revolut');
         await fixture.whenStable();
-        el.querySelector<HTMLButtonElement>('button[data-testid="dest-submit"]')!.click();
+        queryRequired<HTMLButtonElement>(el, 'button[data-testid="dest-submit"]').click();
 
         expect(submitted).toMatchObject({ kind: 'PERSONAL_ACCOUNT', ownerMemberId: 'm2' });
     });

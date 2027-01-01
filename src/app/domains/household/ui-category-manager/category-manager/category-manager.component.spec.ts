@@ -1,78 +1,109 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Category } from '@finances-app/shared/data/category.model';
+import { createCategory } from '@finances-app/shared/data/household-test-factories/household-test-factories';
+import { queryRequired } from '@finances-app/shared/util-testing/dom-test-helpers/dom-test-helpers';
 import { describe, expect, it } from 'vitest';
 import { CategoryManagerComponent } from './category-manager.component';
 
-const CATEGORIES_FIXTURE: readonly Category[] = [
-    {
-        id: 'c-sys',
-        createdAt: 1,
-        updatedAt: 1,
-        deletedAt: null,
-        name: 'Kredyt hipoteczny',
-        icon: 'home',
-        isSystem: true,
-    },
-    {
-        id: 'c-custom',
-        createdAt: 2,
-        updatedAt: 2,
-        deletedAt: null,
-        name: 'Zwierzęta',
-        icon: 'pets',
-        isSystem: false,
-    },
-];
+const SYSTEM_CATEGORY = createCategory({
+    id: 'c-sys',
+    name: 'Kredyt hipoteczny',
+    icon: 'home',
+    isSystem: true,
+});
+const CUSTOM_CATEGORY = createCategory({
+    id: 'c-custom',
+    createdAt: 2_000,
+    updatedAt: 2_000,
+    name: 'Zwierzęta',
+    icon: 'pets',
+    isSystem: false,
+});
+const CATEGORIES_FIXTURE: readonly Category[] = [SYSTEM_CATEGORY, CUSTOM_CATEGORY];
 
 describe('CategoryManagerComponent', () => {
-    async function setup() {
+    async function setup(categories: readonly Category[] = CATEGORIES_FIXTURE) {
         const fixture: ComponentFixture<CategoryManagerComponent> =
             TestBed.createComponent(CategoryManagerComponent);
 
-        fixture.componentRef.setInput('categories', CATEGORIES_FIXTURE);
+        fixture.componentRef.setInput('categories', categories);
         fixture.detectChanges();
         await fixture.whenStable();
 
         return fixture;
     }
 
-    it('shows system and custom categories, disables delete on system categories, and allows editing all categories', async () => {
+    it('renders empty-state message when no categories exist', async () => {
+        const fixture = await setup([]);
+        const el = fixture.nativeElement as HTMLElement;
+
+        expect(el.textContent).toContain('Brak kategorii.');
+    });
+
+    it('marks system categories with a badge and disables delete only on system categories', async () => {
         const fixture = await setup();
         const el = fixture.nativeElement as HTMLElement;
-        let addCount = 0;
-        let edited: Category | null = null;
-        let deleted: Category | null = null;
-
-        fixture.componentInstance.addRequested.subscribe(() => {
-            addCount += 1;
-        });
-        fixture.componentInstance.editRequested.subscribe((category) => {
-            edited = category;
-        });
-        fixture.componentInstance.deleteRequested.subscribe((category) => {
-            deleted = category;
-        });
+        const deleteSystem = queryRequired<HTMLButtonElement>(
+            el,
+            'button[data-testid="delete-category-c-sys"]',
+        );
+        const deleteCustom = queryRequired<HTMLButtonElement>(
+            el,
+            'button[data-testid="delete-category-c-custom"]',
+        );
 
         expect(el.textContent).toContain('Kredyt hipoteczny');
         expect(el.textContent).toContain('Systemowa');
         expect(el.textContent).toContain('Zwierzęta');
+        expect(deleteSystem.disabled).toBe(true);
+        expect(deleteCustom.disabled).toBe(false);
+    });
 
-        const deleteSys = el.querySelector<HTMLButtonElement>(
-            'button[data-testid="delete-category-c-sys"]',
-        );
-        const deleteCustom = el.querySelector<HTMLButtonElement>(
-            'button[data-testid="delete-category-c-custom"]',
-        );
+    it('emits addRequested when the new category button is clicked', async () => {
+        const fixture = await setup();
+        let addCount = 0;
 
-        expect(deleteSys?.disabled).toBe(true);
-        expect(deleteCustom?.disabled).toBe(false);
+        fixture.componentInstance.addRequested.subscribe(() => {
+            addCount += 1;
+        });
 
-        el.querySelector<HTMLButtonElement>('button[data-testid="add-category"]')?.click();
-        el.querySelector<HTMLButtonElement>('button[data-testid="edit-category-c-sys"]')?.click();
-        deleteCustom?.click();
+        queryRequired<HTMLButtonElement>(
+            fixture.nativeElement as HTMLElement,
+            'button[data-testid="add-category"]',
+        ).click();
 
         expect(addCount).toBe(1);
-        expect(edited).toEqual(CATEGORIES_FIXTURE[0]);
-        expect(deleted).toEqual(CATEGORIES_FIXTURE[1]);
+    });
+
+    it('emits editRequested for a system category when its edit button is clicked', async () => {
+        const fixture = await setup();
+        let edited: Category | null = null;
+
+        fixture.componentInstance.editRequested.subscribe((category) => {
+            edited = category;
+        });
+
+        queryRequired<HTMLButtonElement>(
+            fixture.nativeElement as HTMLElement,
+            'button[data-testid="edit-category-c-sys"]',
+        ).click();
+
+        expect(edited).toEqual(SYSTEM_CATEGORY);
+    });
+
+    it('emits deleteRequested for a custom category when its delete button is clicked', async () => {
+        const fixture = await setup();
+        let deleted: Category | null = null;
+
+        fixture.componentInstance.deleteRequested.subscribe((category) => {
+            deleted = category;
+        });
+
+        queryRequired<HTMLButtonElement>(
+            fixture.nativeElement as HTMLElement,
+            'button[data-testid="delete-category-c-custom"]',
+        ).click();
+
+        expect(deleted).toEqual(CUSTOM_CATEGORY);
     });
 });

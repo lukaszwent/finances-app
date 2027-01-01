@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { StoragePersistenceState } from '../../data/storage-persistence.model';
 import { YearMonth } from '../../util-date/year-month.types';
+import { queryRequired } from '../../util-testing/dom-test-helpers/dom-test-helpers';
 import { NavItem } from '../app-shell.model';
 import { AppShellComponent } from './app-shell.component';
 
@@ -31,7 +32,7 @@ const NAV_ITEMS: readonly NavItem[] = [
             (resetMonth)="resetCount = resetCount + 1"
             (retryStoragePersistence)="retryCount = retryCount + 1"
         >
-            <p class="projected-page">Treść strony</p>
+            <p data-testid="projected-page">Treść strony</p>
         </app-shell>
     `,
 })
@@ -51,6 +52,75 @@ class TestHostComponent {
     public retryCount = 0;
 }
 
+class AppShellPageObject {
+    private readonly root: HTMLElement;
+
+    constructor(fixture: ComponentFixture<TestHostComponent>) {
+        this.root = fixture.nativeElement as HTMLElement;
+    }
+
+    public get sidebar(): HTMLElement | null {
+        return this.root.querySelector<HTMLElement>('mat-sidenav');
+    }
+
+    public get mainNavLinks(): HTMLAnchorElement[] {
+        const nav = this.root.querySelector<HTMLElement>('nav[aria-label="Nawigacja główna"]');
+
+        return nav ? Array.from(nav.querySelectorAll<HTMLAnchorElement>('a')) : [];
+    }
+
+    public get bottomNav(): HTMLElement | null {
+        return this.root.querySelector<HTMLElement>('nav[aria-label="Dolna nawigacja"]');
+    }
+
+    public get bottomNavLinks(): HTMLAnchorElement[] {
+        return this.bottomNav
+            ? Array.from(this.bottomNav.querySelectorAll<HTMLAnchorElement>('a'))
+            : [];
+    }
+
+    public get settingsLink(): HTMLAnchorElement | null {
+        return this.root.querySelector<HTMLAnchorElement>('a[aria-label="Ustawienia"]');
+    }
+
+    public get toolbar(): HTMLElement {
+        return queryRequired<HTMLElement>(this.root, 'mat-toolbar');
+    }
+
+    public get projectedPage(): HTMLElement {
+        return queryRequired<HTMLElement>(this.root, '[data-testid="projected-page"]');
+    }
+
+    public get storageStatusFooter(): HTMLElement | null {
+        return this.root.querySelector<HTMLElement>('mat-sidenav [aria-live="polite"]');
+    }
+
+    public get storageRetryButton(): HTMLButtonElement | null {
+        return this.storageStatusFooter?.querySelector<HTMLButtonElement>('button') ?? null;
+    }
+
+    public clickPreviousMonth(): void {
+        queryRequired<HTMLButtonElement>(
+            this.toolbar,
+            'button[aria-label="Poprzedni miesiąc"]',
+        ).click();
+    }
+
+    public clickNextMonth(): void {
+        queryRequired<HTMLButtonElement>(
+            this.toolbar,
+            'button[aria-label="Następny miesiąc"]',
+        ).click();
+    }
+
+    public clickResetMonth(): void {
+        queryRequired<HTMLButtonElement>(
+            this.toolbar,
+            'button[aria-label="Wróć do bieżącego miesiąca"]',
+        ).click();
+    }
+}
+
 describe('AppShellComponent', () => {
     async function setup(overrides: Partial<TestHostComponent> = {}) {
         TestBed.configureTestingModule({
@@ -65,118 +135,94 @@ describe('AppShellComponent', () => {
         fixture.detectChanges();
         await fixture.whenStable();
 
-        return fixture;
+        return { fixture, page: new AppShellPageObject(fixture) };
     }
 
     it('renders desktop sidebar with title, all 6 links, and projected content when not mobile', async () => {
-        const fixture: ComponentFixture<TestHostComponent> = await setup({ isMobile: false });
-        const el: HTMLElement = fixture.nativeElement as HTMLElement;
-        const sidebar: Element | null = el.querySelector('mat-sidenav');
-        const sidebarLinks: NodeListOf<HTMLAnchorElement> | never[] =
-            sidebar?.querySelectorAll('a') ?? [];
+        const { page } = await setup({ isMobile: false });
 
-        expect(sidebar).not.toBeNull();
-        expect(sidebar?.textContent).toContain('Finanse');
-        expect(sidebarLinks.length).toBe(6);
-        expect(el.querySelector('nav.bottom-nav')).toBeNull();
-        expect(el.querySelector('a[aria-label="Ustawienia"]')).toBeNull();
-        expect(el.querySelector('.projected-page')?.textContent).toContain('Treść strony');
+        expect(page.sidebar).not.toBeNull();
+        expect(page.sidebar?.textContent).toContain('Finanse');
+        expect(page.mainNavLinks).toHaveLength(6);
+        expect(page.bottomNav).toBeNull();
+        expect(page.settingsLink).toBeNull();
+        expect(page.projectedPage.textContent).toContain('Treść strony');
     });
 
     it('renders mobile bottom navigation with 5 primary links and a top settings link when mobile', async () => {
-        const fixture: ComponentFixture<TestHostComponent> = await setup({ isMobile: true });
-        const el: HTMLElement = fixture.nativeElement as HTMLElement;
-        const bottomNav: Element | null = el.querySelector('nav.bottom-nav');
-        const bottomLinks: NodeListOf<HTMLAnchorElement> | never[] =
-            bottomNav?.querySelectorAll('a') ?? [];
-        const settingsLink: Element | null = el.querySelector('a[aria-label="Ustawienia"]');
+        const { page } = await setup({ isMobile: true });
 
-        expect(el.querySelector('mat-sidenav')).toBeNull();
-        expect(bottomNav).not.toBeNull();
-        expect(bottomLinks.length).toBe(5);
-        expect(bottomNav?.textContent).toContain('Rozliczenia');
-        expect(bottomNav?.textContent).not.toContain('Ustawienia');
-        expect(settingsLink?.getAttribute('href')).toBe('/settings');
+        expect(page.sidebar).toBeNull();
+        expect(page.bottomNav).not.toBeNull();
+        expect(page.bottomNavLinks).toHaveLength(5);
+        expect(page.bottomNav?.textContent).toContain('Rozliczenia');
+        expect(page.bottomNav?.textContent).not.toContain('Ustawienia');
+        expect(page.settingsLink?.getAttribute('href')).toBe('/settings');
     });
 
     it('renders month picker in toolbar and forwards previous, next, and reset events', async () => {
-        const fixture: ComponentFixture<TestHostComponent> = await setup({
+        const { fixture, page } = await setup({
             activeMonth: '2026-10',
             isCurrentMonth: false,
         });
-        const element: HTMLElement = fixture.nativeElement as HTMLElement;
-        const toolbar: Element | null = element.querySelector('mat-toolbar');
 
-        expect(toolbar?.textContent).toContain('Październik 2026');
+        expect(page.toolbar.textContent).toContain('Październik 2026');
 
-        toolbar
-            ?.querySelector<HTMLButtonElement>('button[aria-label="Poprzedni miesiąc"]')
-            ?.click();
-        toolbar?.querySelector<HTMLButtonElement>('button[aria-label="Następny miesiąc"]')?.click();
-        toolbar
-            ?.querySelector<HTMLButtonElement>('button[aria-label="Wróć do bieżącego miesiąca"]')
-            ?.click();
+        page.clickPreviousMonth();
+        page.clickNextMonth();
+        page.clickResetMonth();
 
         expect(fixture.componentInstance.previousCount).toBe(1);
         expect(fixture.componentInstance.nextCount).toBe(1);
         expect(fixture.componentInstance.resetCount).toBe(1);
     });
 
-    it('renders storage persistence status in desktop sidebar footer and emits retry when applicable', async () => {
-        const persisted: ComponentFixture<TestHostComponent> = await setup({
+    it('shows passive persisted status in desktop sidebar footer when storage is persisted', async () => {
+        const { page } = await setup({
             storageState: { status: 'success', persisted: true, supported: true },
         });
-        const persistedFooter: Element | null = (
-            persisted.nativeElement as HTMLElement
-        ).querySelector('.app-shell__storage-footer');
 
-        expect(persistedFooter?.textContent).toContain('Zapis trwały aktywny');
-        expect(persistedFooter?.querySelector('button')).toBeNull();
-        TestBed.resetTestingModule();
+        expect(page.storageStatusFooter?.textContent).toContain('Zapis trwały aktywny');
+        expect(page.storageRetryButton).toBeNull();
+    });
 
-        const temporary: ComponentFixture<TestHostComponent> = await setup({
+    it('emits retry when storage persistence is temporary and user clicks retry in sidebar footer', async () => {
+        const { fixture, page } = await setup({
             storageState: { status: 'success', persisted: false, supported: true },
         });
-        const tempButton: HTMLButtonElement | null = (
-            temporary.nativeElement as HTMLElement
-        ).querySelector<HTMLButtonElement>('.app-shell__storage-footer button');
 
-        expect(tempButton).not.toBeNull();
-        expect(tempButton?.textContent).toContain('ponów');
-        tempButton?.click();
-        expect(temporary.componentInstance.retryCount).toBe(1);
-        TestBed.resetTestingModule();
+        expect(page.storageRetryButton?.textContent).toContain('ponów');
+        page.storageRetryButton?.click();
 
-        const errored: ComponentFixture<TestHostComponent> = await setup({
+        expect(fixture.componentInstance.retryCount).toBe(1);
+    });
+
+    it('emits retry when storage persistence fails and user clicks retry in sidebar footer', async () => {
+        const { fixture, page } = await setup({
             storageState: { status: 'error', message: 'Denied' },
         });
-        const errButton: HTMLButtonElement | null = (
-            errored.nativeElement as HTMLElement
-        ).querySelector<HTMLButtonElement>('.app-shell__storage-footer button');
 
-        expect(errButton).not.toBeNull();
-        errButton?.click();
-        expect(errored.componentInstance.retryCount).toBe(1);
-        TestBed.resetTestingModule();
+        expect(page.storageRetryButton).not.toBeNull();
+        page.storageRetryButton?.click();
 
-        const unsupported: ComponentFixture<TestHostComponent> = await setup({
+        expect(fixture.componentInstance.retryCount).toBe(1);
+    });
+
+    it('shows passive unsupported status in desktop sidebar footer when storage API is unsupported', async () => {
+        const { page } = await setup({
             storageState: { status: 'success', persisted: false, supported: false },
         });
-        const unsupportedFooter: Element | null = (
-            unsupported.nativeElement as HTMLElement
-        ).querySelector('.app-shell__storage-footer');
 
-        expect(unsupportedFooter?.textContent).toContain('Brak wsparcia');
-        expect(unsupportedFooter?.querySelector('button')).toBeNull();
-        TestBed.resetTestingModule();
+        expect(page.storageStatusFooter?.textContent).toContain('Brak wsparcia');
+        expect(page.storageRetryButton).toBeNull();
+    });
 
-        const mobile: ComponentFixture<TestHostComponent> = await setup({
+    it('hides the storage persistence footer on mobile layout', async () => {
+        const { page } = await setup({
             isMobile: true,
             storageState: { status: 'success', persisted: false, supported: true },
         });
 
-        expect(
-            (mobile.nativeElement as HTMLElement).querySelector('.app-shell__storage-footer'),
-        ).toBeNull();
+        expect(page.storageStatusFooter).toBeNull();
     });
 });
