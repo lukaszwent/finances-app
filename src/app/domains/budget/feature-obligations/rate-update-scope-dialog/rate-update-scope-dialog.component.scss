@@ -1,0 +1,15 @@
+@use 'mixins' as m;
+
+.rate-dialog {
+    @include m.flex-column($gap: var(--app-space-3));
+
+    &__scope {
+        @include m.flex-column($gap: var(--app-space-2));
+    }
+
+    &__note {
+        margin: 0;
+        font: var(--app-font-body-sm);
+        color: var(--app-color-text-muted);
+    }
+}

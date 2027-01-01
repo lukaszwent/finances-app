@@ -1,0 +1,91 @@
+<form class="obligation-form" novalidate (submit)="$event.preventDefault(); onSubmit()">
+  <app-text-field [field]="obligationForm.name" label="Nazwa zobowiązania" testId="obl-name" />
+
+  <app-select-field
+    [field]="obligationForm.kind"
+    [options]="kindOptions"
+    label="Rodzaj"
+    testId="obl-kind"
+  />
+
+  <app-select-field
+    [field]="obligationForm.categoryId"
+    [options]="categoryOptions()"
+    label="Kategoria"
+    testId="obl-category"
+  />
+
+  <div class="obligation-form__row">
+    <app-text-field
+      [field]="obligationForm.amountPln"
+      label="Kwota bazowa (PLN)"
+      testId="obl-amount"
+      hint="Np. 350,00"
+    />
+
+    <app-text-field
+      [field]="obligationForm.dueDayOfMonth"
+      label="Dzień płatności (1–31)"
+      testId="obl-due-day"
+    />
+  </div>
+
+  <app-select-field
+    [field]="obligationForm.paymentDestinationId"
+    [options]="destinationOptions()"
+    label="Gdzie płacić"
+    testId="obl-destination"
+  />
+
+  @if (isVariableBill()) {
+    <app-select-field
+      [field]="obligationForm.billingCycle"
+      [options]="billingCycleOptions"
+      label="Cykl rozliczeniowy"
+      testId="obl-cycle"
+    />
+
+    <app-select-field
+      [field]="obligationForm.variableStrategy"
+      [options]="variableStrategyOptions"
+      label="Strategia planowania"
+      testId="obl-strategy"
+    />
+  }
+
+  @if (showPayerMode()) {
+    <app-select-field
+      [field]="obligationForm.payerAssignmentMode"
+      [options]="payerModeOptions"
+      label="Kto płaci"
+      testId="obl-payer-mode"
+    />
+  } @else {
+    <p class="obligation-form__note" data-testid="obl-joint-note">
+      Ta pozycja jest automatycznie rozliczana z konta wspólnego.
+    </p>
+  }
+
+  @if (showPinnedMember()) {
+    <app-select-field
+      [field]="obligationForm.pinnedMemberId"
+      [options]="memberOptions()"
+      label="Przypisany domownik"
+      testId="obl-pinned-member"
+    />
+  }
+
+  <app-form-actions>
+    <button mat-button type="button" [disabled]="saving()" (click)="cancelled.emit()">
+      Anuluj
+    </button>
+    <button
+      mat-flat-button
+      type="submit"
+      data-testid="obl-submit"
+      [disabled]="obligationForm().invalid() || saving()"
+    >
+      {{ template() ? 'Zapisz zmiany' : 'Dodaj' }}
+    </button>
+  </app-form-actions>
+</form>

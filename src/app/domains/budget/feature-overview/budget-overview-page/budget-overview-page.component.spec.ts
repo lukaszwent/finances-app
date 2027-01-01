@@ -1,6 +1,7 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DEFAULT_OPTIONS, MatDialog } from '@angular/material/dialog';
+import { provideRouter } from '@angular/router';
 import {
     ActiveMonthStore,
     CURRENT_DATE_PROVIDER,
@@ -65,6 +66,7 @@ describe('BudgetOverviewPageComponent', () => {
         TestBed.configureTestingModule({
             imports: [BudgetOverviewPageComponent],
             providers: [
+                provideRouter([]),
                 { provide: HouseholdDirectoryRepository, useValue: householdRepo },
                 { provide: BudgetIncomeRepository, useValue: incomeRepo },
                 { provide: CURRENT_DATE_PROVIDER, useValue: () => new Date('2026-11-15T12:00:00') },

@@ -1,0 +1,50 @@
+@use 'mixins' as m;
+
+.obligations-page {
+    @include m.flex-column($gap: var(--app-space-4));
+
+    &__header {
+        @include m.flex-column($gap: var(--app-space-2));
+    }
+
+    &__nav-row {
+        @include m.flex-row($gap: var(--app-space-2), $justify: space-between, $wrap: wrap);
+    }
+
+    &__back-link,
+    &__add-btn {
+        @include m.touch-target($min-width: false);
+    }
+
+    &__title {
+        margin: 0;
+        font: var(--app-font-headline-md);
+    }
+
+    &__subtitle {
+        margin: 0;
+        color: var(--app-color-text-muted);
+        font: var(--app-font-body-md);
+    }
+
+    &__tab-panel {
+        padding: var(--app-space-4) 0 var(--app-space-2);
+    }
+
+    &__status {
+        display: flex;
+        justify-content: center;
+        padding: var(--app-space-8) 0;
+    }
+
+    &__error {
+        @include m.flex-column($gap: var(--app-space-3), $align: flex-start);
+        @include m.surface-card(
+            $padding: var(--app-space-4),
+            $radius: var(--app-radius-md),
+            $bg: var(--app-color-error-container),
+            $border-color: null
+        );
+        color: var(--app-color-on-error-container);
+    }
+}

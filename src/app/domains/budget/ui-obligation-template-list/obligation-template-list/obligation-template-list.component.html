@@ -1,0 +1,51 @@
+<div class="template-list">
+  @if (rows().length === 0) {
+    <p class="template-list__empty" data-testid="templates-empty">
+      Brak szablonów zobowiązań. Dodaj pierwszy rachunek stały, zmienny lub pulę wspólną.
+    </p>
+  } @else {
+    <ul class="template-list__items">
+      @for (row of rows(); track row.template.id) {
+        <li class="template-list__item" [attr.data-testid]="'template-row-' + row.template.id">
+          <div class="template-list__info">
+            <div class="template-list__title-row">
+              <span class="template-list__name">{{ row.template.name }}</span>
+              <app-money-display
+                class="template-list__amount"
+                [amountCents]="row.template.defaultAmountCents"
+              />
+            </div>
+
+            <div class="template-list__badges">
+              <span class="template-list__badge">{{ row.kindLabel }}</span>
+              @if (row.cycleLabel) {
+                <span class="template-list__badge template-list__badge--secondary">
+                  {{ row.cycleLabel }}
+                </span>
+              }
+              @if (row.strategyLabel) {
+                <span class="template-list__badge template-list__badge--secondary">
+                  {{ row.strategyLabel }}
+                </span>
+              }
+            </div>
+
+            <span class="template-list__meta">
+              {{ row.categoryName }} · {{ row.destinationName }} · Dzień
+              {{ row.template.dueDayOfMonth }} · {{ row.payerLabel }}
+            </span>
+          </div>
+
+          <app-edit-delete-actions
+            [editTestId]="'edit-template-' + row.template.id"
+            [deleteTestId]="'delete-template-' + row.template.id"
+            [editAriaLabel]="'Edytuj ' + row.template.name"
+            [deleteAriaLabel]="'Usuń ' + row.template.name"
+            (edit)="editRequested.emit(row.template)"
+            (delete)="deleteRequested.emit(row.template)"
+          />
+        </li>
+      }
+    </ul>
+  }
+</div>
