@@ -1,0 +1,244 @@
+<div class="allocation-board">
+  @if (plan().usedGreedyFallback) {
+    <p class="allocation-board__notice" role="status">
+      Użyto przybliżonego podziału (ponad 18 automatycznych rachunków).
+    </p>
+  }
+
+  <div class="allocation-board__grid">
+    @for (column of memberColumns(); track column.memberId) {
+      <section
+        class="allocation-board__column"
+        [attr.data-testid]="column.testId"
+        [attr.aria-label]="column.memberName + ' płaci'"
+      >
+        <header class="allocation-board__header">
+          <span
+            class="allocation-board__dot"
+            [style.background-color]="column.memberColor"
+            aria-hidden="true"
+          ></span>
+          <h3 class="allocation-board__title">{{ column.memberName }} płaci</h3>
+        </header>
+
+        <ul class="allocation-board__list">
+          @for (bill of column.bills; track bill.obligationId) {
+            <li
+              class="allocation-board__item"
+              [class.allocation-board__item--skipped]="bill.isSkipped"
+            >
+              <div class="allocation-board__item-info">
+                <span class="allocation-board__item-title">
+                  @if (bill.isPinned) {
+                    <mat-icon
+                      class="allocation-board__pin-icon"
+                      aria-label="Przypisane ręcznie"
+                      role="img"
+                    >
+                      push_pin
+                    </mat-icon>
+                  }
+                  <span class="allocation-board__item-name">{{ bill.name }}</span>
+                </span>
+                @if (bill.isEstimated || bill.isSkipped) {
+                  <span class="allocation-board__badges">
+                    @if (bill.isEstimated) {
+                      <span class="allocation-board__badge">Szacunek</span>
+                    }
+                    @if (bill.isSkipped) {
+                      <span class="allocation-board__badge">Pominięty</span>
+                    }
+                  </span>
+                }
+              </div>
+
+              <app-money-display
+                class="allocation-board__item-amount"
+                [amountCents]="bill.effectiveAmountCents"
+                [estimated]="bill.isEstimated"
+              />
+
+              <button
+                mat-icon-button
+                type="button"
+                class="allocation-board__action-btn"
+                [matMenuTriggerFor]="billMenu"
+                [attr.data-testid]="'bill-actions-' + bill.obligationId"
+                [attr.aria-label]="'Zmień przypisanie: ' + bill.name"
+              >
+                <mat-icon aria-hidden="true">more_vert</mat-icon>
+              </button>
+
+              <mat-menu #billMenu="matMenu">
+                <button
+                  mat-menu-item
+                  type="button"
+                  [attr.data-testid]="'reassign-partner-' + bill.obligationId"
+                  (click)="onPinToMember(bill.obligationId, column.partnerId)"
+                >
+                  <mat-icon aria-hidden="true">person</mat-icon>
+                  <span>Przenieś do: {{ column.partnerName }}</span>
+                </button>
+                <button
+                  mat-menu-item
+                  type="button"
+                  [attr.data-testid]="'reassign-joint-' + bill.obligationId"
+                  (click)="moveToJoint.emit(bill.obligationId)"
+                >
+                  <mat-icon aria-hidden="true">account_balance</mat-icon>
+                  <span>Przenieś na konto wspólne</span>
+                </button>
+                @if (bill.payerMode !== 'AUTO') {
+                  <button
+                    mat-menu-item
+                    type="button"
+                    [attr.data-testid]="'reassign-auto-' + bill.obligationId"
+                    (click)="resetToAuto.emit(bill.obligationId)"
+                  >
+                    <mat-icon aria-hidden="true">auto_awesome</mat-icon>
+                    <span>Ustaw automatycznie</span>
+                  </button>
+                }
+              </mat-menu>
+            </li>
+          } @empty {
+            <li class="allocation-board__empty">Brak bezpośrednich rachunków</li>
+          }
+        </ul>
+
+        <div class="allocation-board__summary">
+          <div class="allocation-board__summary-row">
+            <span class="allocation-board__summary-label">Wpłata na konto wspólne</span>
+            <app-money-display [amountCents]="column.jointDepositCents" />
+          </div>
+
+          @if (column.transferNotice; as notice) {
+            <div
+              class="allocation-board__transfer"
+              [class.allocation-board__transfer--outgoing]="notice.kind === 'outgoing'"
+              [class.allocation-board__transfer--incoming]="notice.kind === 'incoming'"
+              [attr.data-testid]="
+                notice.kind === 'outgoing' ? 'balancing-transfer' : 'balancing-transfer-incoming'
+              "
+            >
+              @if (notice.kind === 'outgoing') {
+                <span>Przelew wyrównawczy do: {{ notice.counterpartName }}</span>
+                <app-money-display [amountCents]="notice.amountCents" tone="negative" />
+              } @else {
+                <span>Otrzymasz od: {{ notice.counterpartName }}</span>
+                <app-money-display [amountCents]="notice.amountCents" tone="positive" />
+              }
+            </div>
+          }
+
+          <div class="allocation-board__total-row">
+            <span>Razem ({{ column.sharePercentLabel }})</span>
+            <app-money-display [amountCents]="column.targetCents" />
+          </div>
+        </div>
+      </section>
+    }
+
+    <section
+      class="allocation-board__column"
+      data-testid="column-joint"
+      aria-label="Konto wspólne — pula"
+    >
+      <header class="allocation-board__header">
+        <mat-icon class="allocation-board__header-icon" aria-hidden="true">
+          account_balance
+        </mat-icon>
+        <h3 class="allocation-board__title">Konto wspólne — pula</h3>
+      </header>
+
+      <div class="allocation-board__balance">
+        <div class="allocation-board__summary-row">
+          <span class="allocation-board__summary-label">Wpłata {{ member1Name() }}</span>
+          <app-money-display [amountCents]="plan().member1JointDepositCents" />
+        </div>
+        <div class="allocation-board__summary-row">
+          <span class="allocation-board__summary-label">Wpłata {{ member2Name() }}</span>
+          <app-money-display [amountCents]="plan().member2JointDepositCents" />
+        </div>
+        <div class="allocation-board__total-row">
+          <span>Suma puli</span>
+          <app-money-display [amountCents]="plan().jointPoolTotalCents" />
+        </div>
+      </div>
+
+      <ul class="allocation-board__list">
+        @for (bill of plan().jointBills; track bill.obligationId) {
+          <li
+            class="allocation-board__item"
+            [class.allocation-board__item--skipped]="bill.isSkipped"
+          >
+            <div class="allocation-board__item-info">
+              <span class="allocation-board__item-name">{{ bill.name }}</span>
+              @if (bill.isEstimated || bill.isSkipped) {
+                <span class="allocation-board__badges">
+                  @if (bill.isEstimated) {
+                    <span class="allocation-board__badge">Szacunek</span>
+                  }
+                  @if (bill.isSkipped) {
+                    <span class="allocation-board__badge">Pominięty</span>
+                  }
+                </span>
+              }
+            </div>
+
+            <app-money-display
+              class="allocation-board__item-amount"
+              [amountCents]="bill.effectiveAmountCents"
+              [estimated]="bill.isEstimated"
+            />
+
+            <button
+              mat-icon-button
+              type="button"
+              class="allocation-board__action-btn"
+              [matMenuTriggerFor]="jointBillMenu"
+              [attr.data-testid]="'bill-actions-' + bill.obligationId"
+              [attr.aria-label]="'Zmień przypisanie: ' + bill.name"
+            >
+              <mat-icon aria-hidden="true">more_vert</mat-icon>
+            </button>
+
+            <mat-menu #jointBillMenu="matMenu">
+              <button
+                mat-menu-item
+                type="button"
+                [attr.data-testid]="'reassign-member1-' + bill.obligationId"
+                (click)="onPinToMember(bill.obligationId, member1Id())"
+              >
+                <mat-icon aria-hidden="true">person</mat-icon>
+                <span>Przenieś do: {{ member1Name() }}</span>
+              </button>
+              <button
+                mat-menu-item
+                type="button"
+                [attr.data-testid]="'reassign-member2-' + bill.obligationId"
+                (click)="onPinToMember(bill.obligationId, member2Id())"
+              >
+                <mat-icon aria-hidden="true">person</mat-icon>
+                <span>Przenieś do: {{ member2Name() }}</span>
+              </button>
+              @if (bill.payerMode !== 'AUTO') {
+                <button
+                  mat-menu-item
+                  type="button"
+                  [attr.data-testid]="'reassign-auto-' + bill.obligationId"
+                  (click)="resetToAuto.emit(bill.obligationId)"
+                >
+                  <mat-icon aria-hidden="true">auto_awesome</mat-icon>
+                  <span>Ustaw automatycznie</span>
+                </button>
+              }
+            </mat-menu>
+          </li>
+        } @empty {
+          <li class="allocation-board__empty">Brak rachunków i puli na koncie wspólnym</li>
+        }
+      </ul>
+    </section>
+  </div>
+</div>

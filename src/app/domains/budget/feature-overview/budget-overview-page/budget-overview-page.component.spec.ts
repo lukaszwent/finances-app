@@ -20,6 +20,9 @@ import { BudgetIncomeRepository } from '../../data/budget-income.repository';
 import { FakeBudgetIncomeRepository } from '../../data/budget-income/budget-income-repository.fake';
 import { BudgetIncomeStore } from '../../data/budget-income/budget-income.store';
 import { MonthlyIncome } from '../../data/monthly-income.model';
+import { MonthlyObligation } from '../../data/monthly-obligation.model';
+import { ObligationsRepository } from '../../data/obligations.repository';
+import { FakeObligationsRepository } from '../../data/obligations/obligations-repository.fake';
 import { BudgetOverviewPageComponent } from './budget-overview-page.component';
 import { BudgetOverviewPageObject } from './budget-overview-page.po';
 
@@ -27,6 +30,7 @@ interface SetupOptions {
     failLoadWith?: Error;
     deferLoad?: boolean;
     seedIncomes?: MonthlyIncome[];
+    seedObligations?: (member1Id: string, member2Id: string) => MonthlyObligation[];
 }
 
 describe('BudgetOverviewPageComponent', () => {
@@ -44,12 +48,19 @@ describe('BudgetOverviewPageComponent', () => {
     async function setup(options: SetupOptions = {}) {
         const householdRepo = new FakeHouseholdDirectoryRepository();
         const incomeRepo = new FakeBudgetIncomeRepository();
+        const obligationsRepo = new FakeObligationsRepository();
         let resolveDeferred: Nullable<(rows: MonthlyIncome[]) => void> = null;
 
         await householdRepo.completeOnboarding(createOnboardingPayload());
 
         if (options.seedIncomes) {
             await incomeRepo.saveIncomes(options.seedIncomes);
+        }
+
+        if (options.seedObligations) {
+            obligationsRepo.monthlyObligations = options
+                .seedObligations(householdRepo.members[0].id, householdRepo.members[1].id)
+                .map((item) => ({ ...item }));
         }
 
         if (options.failLoadWith) {
@@ -70,6 +81,7 @@ describe('BudgetOverviewPageComponent', () => {
                 provideRouter([]),
                 { provide: HouseholdDirectoryRepository, useValue: householdRepo },
                 { provide: BudgetIncomeRepository, useValue: incomeRepo },
+                { provide: ObligationsRepository, useValue: obligationsRepo },
                 { provide: CURRENT_DATE_PROVIDER, useValue: () => new Date('2026-11-15T12:00:00') },
                 {
                     provide: MAT_DIALOG_DEFAULT_OPTIONS,
@@ -103,6 +115,7 @@ describe('BudgetOverviewPageComponent', () => {
             fixture,
             page,
             incomeStore,
+            obligationsRepo,
             activeMonthStore,
             incomeRepo,
             member1: householdStore.members()[0],
@@ -219,5 +232,82 @@ describe('BudgetOverviewPageComponent', () => {
 
         await page.clickDeleteIncome(incomeId);
         expect(incomeStore.incomes()).toHaveLength(0);
+    });
+
+    it('renders allocation board and updates assignment live when reassigning a bill', async () => {
+        const { fixture, obligationsRepo, member2 } = await setup({
+            seedObligations: (member1Id) => [
+                {
+                    id: 'bill-hoa',
+                    createdAt: 1_000,
+                    updatedAt: 1_000,
+                    deletedAt: null,
+                    yearMonth: '2026-11',
+                    templateId: 'tpl-hoa',
+                    name: 'Czynsz',
+                    categoryId: 'cat-1',
+                    kind: 'FIXED_BILL',
+                    dueDate: '2026-11-10',
+                    paymentDestinationId: 'dest-1',
+                    plannedAmountCents: 100_000,
+                    actualAmountCents: null,
+                    amountStatus: 'CONFIRMED',
+                    payerMode: 'PINNED_MEMBER',
+                    assignedMemberId: member1Id,
+                    paymentStatus: 'PENDING',
+                    paidAt: null,
+                    paymentNote: '',
+                    deltaAdjustmentExpenseId: null,
+                },
+                {
+                    id: 'bill-food',
+                    createdAt: 1_000,
+                    updatedAt: 1_000,
+                    deletedAt: null,
+                    yearMonth: '2026-11',
+                    templateId: 'tpl-food',
+                    name: 'Jedzenie',
+                    categoryId: 'cat-2',
+                    kind: 'JOINT_POOL',
+                    dueDate: '2026-11-01',
+                    paymentDestinationId: 'dest-joint',
+                    plannedAmountCents: 200_000,
+                    actualAmountCents: null,
+                    amountStatus: 'CONFIRMED',
+                    payerMode: 'JOINT_ACCOUNT',
+                    assignedMemberId: null,
+                    paymentStatus: 'PENDING',
+                    paidAt: null,
+                    paymentNote: '',
+                    deltaAdjustmentExpenseId: null,
+                },
+            ],
+        });
+        const root = fixture.nativeElement as HTMLElement;
+
+        expect(
+            queryRequired<HTMLElement>(root, '[data-testid="column-member-1"]').textContent,
+        ).toContain('Czynsz');
+        expect(
+            queryRequired<HTMLElement>(root, '[data-testid="column-joint"]').textContent,
+        ).toContain('Jedzenie');
+
+        queryRequired<HTMLButtonElement>(
+            root,
+            'button[data-testid="bill-actions-bill-hoa"]',
+        ).click();
+        await flushComponentUi(fixture);
+
+        queryRequired<HTMLButtonElement>(
+            document,
+            'button[data-testid="reassign-partner-bill-hoa"]',
+        ).click();
+        await flushComponentUi(fixture);
+
+        expect(obligationsRepo.monthlyObligations[0].payerMode).toBe('PINNED_MEMBER');
+        expect(obligationsRepo.monthlyObligations[0].assignedMemberId).toBe(member2.id);
+        expect(
+            queryRequired<HTMLElement>(root, '[data-testid="column-member-2"]').textContent,
+        ).toContain('Czynsz');
     });
 });
