@@ -1,0 +1,80 @@
+<section class="budget-page" aria-labelledby="budget-page-title">
+  <header class="budget-page__header">
+    <h1 id="budget-page-title" class="budget-page__title">Budżet</h1>
+    <p class="budget-page__subtitle">
+      Miesięczne dochody obu osób i proporcja podziału kosztów wspólnych.
+    </p>
+  </header>
+
+  @switch (state().status) {
+    @case ('error') {
+      <div class="budget-page__error" role="alert">
+        <p class="budget-page__error-text">Nie udało się wczytać dochodów dla tego miesiąca.</p>
+        <button mat-stroked-button type="button" (click)="onRetryLoad()">Spróbuj ponownie</button>
+      </div>
+    }
+    @case ('success') {
+      @if (canCopyFromPreviousMonth()) {
+        <div class="budget-page__copy-banner">
+          <button
+            mat-stroked-button
+            type="button"
+            data-testid="copy-recurring-btn"
+            [disabled]="busy()"
+            (click)="onCopyFromPreviousMonth()"
+          >
+            <mat-icon aria-hidden="true">content_copy</mat-icon>
+            <span>Skopiuj stałe dochody z poprzedniego miesiąca</span>
+          </button>
+        </div>
+      }
+
+      @if (member1(); as firstMember) {
+        @if (member2(); as secondMember) {
+          <app-ratio-summary-bar
+            [member1]="firstMember"
+            [member2]="secondMember"
+            [ratio]="ratio()"
+            [mode]="ratioMode()"
+            [disabled]="busy()"
+            (modeChange)="onRatioModeChange($event)"
+            (customShareChange)="onCustomShareChange($event)"
+          />
+
+          <div class="budget-page__grid">
+            <app-income-card
+              [member]="firstMember"
+              [incomes]="member1Incomes()"
+              [totalCents]="member1TotalCents()"
+              [shareBps]="ratio().shareBps[0]"
+              testIdPrefix="member1"
+              [disabled]="busy()"
+              (addIncome)="openAddIncome(firstMember)"
+              (editIncome)="openEditIncome(firstMember, $event)"
+              (deleteIncome)="onDeleteIncome($event)"
+              (toggleReceived)="onToggleReceived($event)"
+            />
+
+            <app-income-card
+              [member]="secondMember"
+              [incomes]="member2Incomes()"
+              [totalCents]="member2TotalCents()"
+              [shareBps]="ratio().shareBps[1]"
+              testIdPrefix="member2"
+              [disabled]="busy()"
+              (addIncome)="openAddIncome(secondMember)"
+              (editIncome)="openEditIncome(secondMember, $event)"
+              (deleteIncome)="onDeleteIncome($event)"
+              (toggleReceived)="onToggleReceived($event)"
+            />
+          </div>
+        }
+      }
+    }
+    @default {
+      <div class="budget-page__status">
+        <mat-spinner diameter="36" aria-label="Wczytywanie budżetu" />
+      </div>
+    }
+  }
+</section>

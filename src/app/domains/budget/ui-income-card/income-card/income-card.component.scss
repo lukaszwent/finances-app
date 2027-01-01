@@ -1,0 +1,124 @@
+@use 'mixins' as m;
+
+.income-card {
+    @include m.flex-column($gap: var(--app-space-3));
+    @include m.surface-card($padding: var(--app-space-4), $radius: var(--app-radius-lg));
+
+    &__header {
+        @include m.flex-row(
+            $gap: var(--app-space-3),
+            $align: center,
+            $justify: space-between,
+            $wrap: wrap
+        );
+    }
+
+    &__identity {
+        @include m.flex-row($gap: var(--app-space-2), $align: center);
+        min-width: 0;
+    }
+
+    &__dot {
+        @include m.circle-dot(var(--app-dot-size-sm));
+    }
+
+    &__name {
+        @include m.truncate-line;
+        margin: 0;
+        font: var(--app-font-title-md);
+    }
+
+    &__share {
+        @include m.pill-badge(
+            var(--app-color-secondary-container),
+            var(--app-color-on-secondary-container)
+        );
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__total {
+        font: var(--app-font-title-md);
+        font-weight: var(--app-font-weight-semibold);
+    }
+
+    &__empty {
+        margin: 0;
+        padding: var(--app-space-4) 0;
+        color: var(--app-color-text-muted);
+        font: var(--app-font-body-md);
+    }
+
+    &__list {
+        @include m.reset-list;
+        @include m.flex-column($gap: var(--app-space-2));
+    }
+
+    &__item {
+        @include m.flex-column($gap: var(--app-space-2));
+        padding: var(--app-space-3);
+        border: var(--app-border-subtle);
+        border-radius: var(--app-radius-md);
+        background-color: var(--app-color-surface);
+    }
+
+    &__item-main {
+        @include m.flex-row($gap: var(--app-space-3), $align: flex-start, $justify: space-between);
+    }
+
+    &__item-info {
+        @include m.flex-column($gap: var(--app-space-0-5));
+        min-width: 0;
+    }
+
+    &__item-title {
+        @include m.truncate-line;
+        font: var(--app-font-body-lg);
+        font-weight: var(--app-font-weight-medium);
+    }
+
+    &__item-meta {
+        @include m.flex-row($gap: var(--app-space-2), $align: center, $wrap: wrap);
+        color: var(--app-color-text-muted);
+        font: var(--app-font-body-sm);
+    }
+
+    &__badge {
+        @include m.pill-badge(
+            var(--app-color-primary-container),
+            var(--app-color-on-primary-container)
+        );
+    }
+
+    &__item-amount {
+        flex-shrink: 0;
+        font: var(--app-font-body-lg);
+        font-weight: var(--app-font-weight-semibold);
+    }
+
+    &__item-actions {
+        @include m.flex-row(
+            $gap: var(--app-space-2),
+            $align: center,
+            $justify: space-between,
+            $wrap: wrap
+        );
+    }
+
+    &__status-btn {
+        @include m.touch-target($min-width: false);
+
+        &--received {
+            color: var(--app-color-positive);
+            border-color: var(--app-color-positive);
+        }
+    }
+
+    &__footer {
+        display: flex;
+    }
+
+    &__add-btn {
+        @include m.touch-target($min-width: false);
+        width: 100%;
+    }
+}

@@ -1,0 +1,41 @@
+<form class="income-form" novalidate (submit)="$event.preventDefault(); onSubmit()">
+  <app-text-field [field]="incomeForm.title" label="Nazwa źródła dochodu" testId="income-title" />
+
+  <app-text-field
+    [field]="incomeForm.amountPln"
+    label="Kwota (zł)"
+    testId="income-amount"
+    hint="Np. 9000 lub 9000,50"
+  />
+
+  <app-text-field
+    [field]="incomeForm.expectedDayOfMonth"
+    label="Oczekiwany dzień wypłaty (1–31)"
+    testId="income-day"
+    hint="Np. 10 lub 25"
+  />
+
+  <mat-checkbox
+    class="income-form__recurring"
+    data-testid="income-recurring"
+    [checked]="model().isRecurringDefault"
+    [disabled]="saving()"
+    (change)="onRecurringChange($event.checked)"
+  >
+    Powtarzaj co miesiąc
+  </mat-checkbox>
+
+  <app-form-actions class="income-form__actions">
+    <button mat-button type="button" [disabled]="saving()" (click)="cancelled.emit()">
+      Anuluj
+    </button>
+    <button
+      mat-flat-button
+      type="submit"
+      data-testid="income-submit"
+      [disabled]="incomeForm().invalid() || saving()"
+    >
+      {{ saving() ? 'Zapisywanie…' : 'Zapisz' }}
+    </button>
+  </app-form-actions>
+</form>
