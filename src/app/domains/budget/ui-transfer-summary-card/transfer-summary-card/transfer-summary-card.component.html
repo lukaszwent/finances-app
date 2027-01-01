@@ -1,0 +1,57 @@
+<section class="transfer-summary" aria-label="Podsumowanie przelewów">
+  <header class="transfer-summary__header">
+    <mat-icon class="transfer-summary__icon" aria-hidden="true">summarize</mat-icon>
+    <h2 class="transfer-summary__title">Plan płatności</h2>
+  </header>
+
+  @let state = summaryState();
+  @switch (state.kind) {
+    @case ('empty') {
+      <p class="transfer-summary__empty">Brak zobowiązań do podziału w tym miesiącu.</p>
+    }
+    @case ('skipped') {
+      <p class="transfer-summary__empty">
+        Wszystkie zobowiązania w tym miesiącu są pominięte (0,00 zł).
+      </p>
+    }
+    @case ('plan') {
+      <ul class="transfer-summary__list">
+        @for (line of [state.member1, state.member2]; track line.name) {
+          <li class="transfer-summary__line">
+            <strong>{{ line.name }}</strong>
+            @if (line.billNamesLabel && line.depositCents > 0) {
+              płaci: {{ line.billNamesLabel }} i przelewa
+              <app-money-display [amountCents]="line.depositCents" />
+              na konto wspólne.
+            } @else if (line.billNamesLabel) {
+              płaci: {{ line.billNamesLabel }}.
+            } @else if (line.depositCents > 0) {
+              przelewa
+              <app-money-display [amountCents]="line.depositCents" />
+              na konto wspólne.
+            } @else {
+              nie ma żadnych wpłat w tym miesiącu.
+            }
+          </li>
+        }
+      </ul>
+
+      @if (state.transfer; as transfer) {
+        <p
+          class="transfer-summary__transfer"
+          role="status"
+          data-testid="summary-balancing-transfer"
+        >
+          <mat-icon class="transfer-summary__transfer-icon" aria-hidden="true">
+            swap_horiz
+          </mat-icon>
+          <span>
+            Przelew wyrównawczy: <strong>{{ transfer.fromName }}</strong> przelewa
+            <app-money-display [amountCents]="transfer.amountCents" tone="negative" />
+            do <strong>{{ transfer.toName }}</strong>.
+          </span>
+        </p>
+      }
+    }
+  }
+</section>

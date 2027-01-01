@@ -7,10 +7,14 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { RouterLink } from '@angular/router';
 import { HouseholdDirectoryStore } from '@finances-app/shared/data/household-directory/household-directory.store';
 import { Member } from '@finances-app/shared/data/member.model';
+import { BudgetAllocationFacade } from '../../data/budget-allocation/budget-allocation.facade';
 import { BudgetIncomeStore } from '../../data/budget-income/budget-income.store';
 import { MonthlyIncome } from '../../data/monthly-income.model';
+import { PinToMemberEvent } from '../../ui-allocation-board/allocation-board.types';
+import { AllocationBoardComponent } from '../../ui-allocation-board/allocation-board/allocation-board.component';
 import { IncomeCardComponent } from '../../ui-income-card/income-card/income-card.component';
 import { RatioSummaryBarComponent } from '../../ui-ratio-summary-bar/ratio-summary-bar/ratio-summary-bar.component';
+import { TransferSummaryCardComponent } from '../../ui-transfer-summary-card/transfer-summary-card/transfer-summary-card.component';
 import { RatioMode } from '../../util-ratio/ratio.types';
 import { IncomeDialogData } from '../budget-overview.types';
 import { IncomeDialogComponent } from '../income-dialog/income-dialog.component';
@@ -21,6 +25,7 @@ const SNACKBAR_ERROR_MS = 5_000;
 @Component({
     selector: 'app-budget-overview-page',
     imports: [
+        AllocationBoardComponent,
         IncomeCardComponent,
         MatAnchor,
         MatButton,
@@ -28,17 +33,21 @@ const SNACKBAR_ERROR_MS = 5_000;
         MatProgressSpinner,
         RatioSummaryBarComponent,
         RouterLink,
+        TransferSummaryCardComponent,
     ],
     templateUrl: './budget-overview-page.component.html',
     styleUrl: './budget-overview-page.component.scss',
 })
 export class BudgetOverviewPageComponent {
     private readonly incomeStore = inject(BudgetIncomeStore);
+    private readonly allocationFacade = inject(BudgetAllocationFacade);
     private readonly householdStore = inject(HouseholdDirectoryStore);
     private readonly dialog = inject(MatDialog);
     private readonly snackBar = inject(MatSnackBar);
 
     protected readonly state = this.incomeStore.state;
+    protected readonly obligationsState = this.allocationFacade.obligationsState;
+    protected readonly allocationPlan = this.allocationFacade.allocationPlan;
     protected readonly members = this.householdStore.members;
     protected readonly member1 = computed(() => this.members()[0] ?? null);
     protected readonly member2 = computed(() => this.members()[1] ?? null);
@@ -54,12 +63,36 @@ export class BudgetOverviewPageComponent {
     protected readonly busy = signal(false);
 
     constructor() {
-        void this.householdStore.ensureLoaded();
-        void this.incomeStore.ensureLoaded();
+        void this.allocationFacade.ensureLoaded();
     }
 
     protected onRetryLoad(): void {
         void this.incomeStore.reload();
+    }
+
+    protected onRetryObligations(): void {
+        void this.allocationFacade.reloadObligations();
+    }
+
+    protected async onPinToMember(event: PinToMemberEvent): Promise<void> {
+        await this.executeWithFeedback(
+            () => this.allocationFacade.pinObligationToMember(event.obligationId, event.memberId),
+            'Przypisano rachunek do wybranej osoby.',
+        );
+    }
+
+    protected async onMoveToJoint(obligationId: string): Promise<void> {
+        await this.executeWithFeedback(
+            () => this.allocationFacade.setObligationJointAccount(obligationId),
+            'Przeniesiono rachunek na konto wspólne.',
+        );
+    }
+
+    protected async onResetToAuto(obligationId: string): Promise<void> {
+        await this.executeWithFeedback(
+            () => this.allocationFacade.setObligationAuto(obligationId),
+            'Przywrócono automatyczny podział rachunku.',
+        );
     }
 
     protected openAddIncome(member: Member): void {
