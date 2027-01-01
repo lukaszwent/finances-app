@@ -80,6 +80,54 @@
               (toggleReceived)="onToggleReceived($event)"
             />
           </div>
+
+          <section class="budget-page__allocation" aria-labelledby="budget-allocation-title">
+            <h2 id="budget-allocation-title" class="budget-page__section-title">
+              Podział kosztów wspólnych
+            </h2>
+
+            @switch (obligationsState().status) {
+              @case ('error') {
+                <div class="budget-page__error" role="alert">
+                  <p class="budget-page__error-text">
+                    Nie udało się wczytać zobowiązań dla tego miesiąca.
+                  </p>
+                  <button mat-stroked-button type="button" (click)="onRetryObligations()">
+                    Spróbuj ponownie
+                  </button>
+                </div>
+              }
+              @case ('success') {
+                @if (allocationPlan(); as plan) {
+                  <app-transfer-summary-card
+                    [plan]="plan"
+                    [member1Name]="firstMember.name"
+                    [member2Name]="secondMember.name"
+                  />
+
+                  <app-allocation-board
+                    [plan]="plan"
+                    [member1Id]="firstMember.id"
+                    [member1Name]="firstMember.name"
+                    [member1Color]="firstMember.colorHex"
+                    [member1ShareBps]="ratio().shareBps[0]"
+                    [member2Id]="secondMember.id"
+                    [member2Name]="secondMember.name"
+                    [member2Color]="secondMember.colorHex"
+                    [member2ShareBps]="ratio().shareBps[1]"
+                    (pinToMember)="onPinToMember($event)"
+                    (moveToJoint)="onMoveToJoint($event)"
+                    (resetToAuto)="onResetToAuto($event)"
+                  />
+                }
+              }
+              @default {
+                <div class="budget-page__status">
+                  <mat-spinner diameter="32" aria-label="Wczytywanie podziału kosztów" />
+                </div>
+              }
+            }
+          </section>
         }
       }
     }

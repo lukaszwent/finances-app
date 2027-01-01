@@ -57,4 +57,14 @@
         margin: 0;
         font: var(--app-font-body-md);
     }
+
+    &__allocation {
+        @include m.flex-column($gap: var(--app-space-4));
+        padding-top: var(--app-space-2);
+    }
+
+    &__section-title {
+        margin: 0;
+        font: var(--app-font-title-lg);
+    }
 }

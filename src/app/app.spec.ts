@@ -19,6 +19,8 @@ import { App } from './app';
 import { routes } from './app.routes';
 import { BudgetIncomeRepository } from './domains/budget/data/budget-income.repository';
 import { FakeBudgetIncomeRepository } from './domains/budget/data/budget-income/budget-income-repository.fake';
+import { ObligationsRepository } from './domains/budget/data/obligations.repository';
+import { FakeObligationsRepository } from './domains/budget/data/obligations/obligations-repository.fake';
 
 describe('App', () => {
     afterEach(() => {
@@ -52,6 +54,7 @@ describe('App', () => {
                 { provide: CURRENT_DATE_PROVIDER, useValue: () => new Date(2026, 11, 17) },
                 { provide: HouseholdDirectoryRepository, useValue: householdRepo },
                 { provide: BudgetIncomeRepository, useValue: new FakeBudgetIncomeRepository() },
+                { provide: ObligationsRepository, useValue: new FakeObligationsRepository() },
                 {
                     provide: STORAGE_MANAGER,
                     useValue: {
