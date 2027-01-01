@@ -1,0 +1,67 @@
+<div class="monthly-list">
+  @if (rows().length === 0) {
+    <p class="monthly-list__empty" data-testid="monthly-empty">
+      Brak pozycji w planie na {{ yearMonth() }}. Dodaj szablon w zakładce „Szablony”.
+    </p>
+  } @else {
+    <ul class="monthly-list__items">
+      @for (row of rows(); track row.obligation.id) {
+        <li
+          class="monthly-list__item"
+          [class.monthly-list__item--skipped]="row.obligation.amountStatus === 'SKIPPED_CYCLE'"
+          [attr.data-testid]="'monthly-row-' + row.obligation.id"
+        >
+          <div class="monthly-list__header">
+            <span class="monthly-list__name">{{ row.obligation.name }}</span>
+            <app-money-display
+              class="monthly-list__amount"
+              [amountCents]="row.obligation.plannedAmountCents"
+              [estimated]="row.obligation.amountStatus === 'ESTIMATED'"
+            />
+          </div>
+
+          <div class="monthly-list__badges">
+            <span
+              class="monthly-list__status"
+              [class.monthly-list__status--estimated]="row.obligation.amountStatus === 'ESTIMATED'"
+              [class.monthly-list__status--skipped]="
+                row.obligation.amountStatus === 'SKIPPED_CYCLE'
+              "
+            >
+              {{ row.statusLabel }}
+            </span>
+            <span class="monthly-list__meta">Termin: {{ row.obligation.dueDate }}</span>
+          </div>
+
+          <span class="monthly-list__meta">
+            {{ row.categoryName }} · {{ row.destinationName }} · {{ row.payerLabel }}
+          </span>
+
+          <div class="monthly-list__actions">
+            @if (row.obligation.amountStatus === 'SKIPPED_CYCLE') {
+              <button
+                mat-flat-button
+                type="button"
+                class="monthly-list__action-btn"
+                [attr.data-testid]="'activate-obligation-' + row.obligation.id"
+                (click)="activateSkippedRequested.emit(row.obligation)"
+              >
+                Aktywuj cykl
+              </button>
+            } @else {
+              <button
+                mat-button
+                type="button"
+                class="monthly-list__action-btn"
+                [attr.data-testid]="'change-amount-' + row.obligation.id"
+                (click)="changeAmountRequested.emit(row.obligation)"
+              >
+                Zmień kwotę
+              </button>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</div>

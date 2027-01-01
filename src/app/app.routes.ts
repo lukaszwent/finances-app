@@ -36,6 +36,14 @@ export const routes: Routes = [
                     ),
             },
             {
+                path: 'budget/obligations',
+                title: 'Zobowiązania — Finanse',
+                loadComponent: () =>
+                    import('./domains/budget/feature-obligations/obligations-manage-page/obligations-manage-page.component').then(
+                        (m) => m.ObligationsManagePageComponent,
+                    ),
+            },
+            {
                 path: 'schedule',
                 title: 'Harmonogram — Finanse',
                 loadComponent: () =>

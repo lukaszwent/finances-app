@@ -1,0 +1,45 @@
+<h2 mat-dialog-title>Zmień kwotę: {{ data.obligation.name }}</h2>
+<mat-dialog-content>
+  <form class="rate-dialog" novalidate (submit)="$event.preventDefault(); onSubmit()">
+    <app-text-field
+      [field]="rateForm.amountPln"
+      label="Nowa kwota (PLN)"
+      testId="rate-amount"
+      hint="Np. 950,00"
+    />
+
+    <mat-radio-group
+      class="rate-dialog__scope"
+      aria-label="Zakres zmiany kwoty"
+      [value]="model().scope"
+      (change)="onScopeChange($event.value)"
+    >
+      <mat-radio-button value="CURRENT_MONTH_ONLY" data-testid="scope-current-only">
+        Tylko bieżący miesiąc ({{ data.obligation.yearMonth }})
+      </mat-radio-button>
+
+      @if (data.obligation.templateId) {
+        <mat-radio-button
+          value="CURRENT_AND_FUTURE_TEMPLATE"
+          data-testid="scope-current-and-future"
+        >
+          Bieżący miesiąc i szablon na przyszłe miesiące
+        </mat-radio-button>
+      }
+    </mat-radio-group>
+
+    <p class="rate-dialog__note">Poprzednie miesiące pozostają bez zmian.</p>
+
+    <app-form-actions>
+      <button mat-button type="button" [disabled]="saving()" (click)="close()">Anuluj</button>
+      <button
+        mat-flat-button
+        type="submit"
+        data-testid="rate-submit"
+        [disabled]="rateForm().invalid() || saving()"
+      >
+        Zapisz kwotę
+      </button>
+    </app-form-actions>
+  </form>
+</mat-dialog-content>
