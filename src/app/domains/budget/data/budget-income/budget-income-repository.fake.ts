@@ -1,4 +1,5 @@
 import { YearMonth } from '@finances-app/shared/util-date/year-month.types';
+import { Nullable, Optional } from '@finances-app/shared/util-types/nullability.types';
 import { BudgetIncomeRepository } from '../budget-income.repository';
 import { MonthlyIncome } from '../monthly-income.model';
 import { MonthlySettings } from '../monthly-settings.model';
@@ -6,7 +7,7 @@ import { MonthlySettings } from '../monthly-settings.model';
 export class FakeBudgetIncomeRepository extends BudgetIncomeRepository {
     public incomes: MonthlyIncome[] = [];
     public settings: MonthlySettings[] = [];
-    public failNextLoadWith: Error | null = null;
+    public failNextLoadWith: Nullable<Error> = null;
 
     public async getIncomesByMonth(yearMonth: YearMonth): Promise<MonthlyIncome[]> {
         if (this.failNextLoadWith) {
@@ -49,7 +50,7 @@ export class FakeBudgetIncomeRepository extends BudgetIncomeRepository {
         );
     }
 
-    public async getSettingsByMonth(yearMonth: YearMonth): Promise<MonthlySettings | undefined> {
+    public async getSettingsByMonth(yearMonth: YearMonth): Promise<Optional<MonthlySettings>> {
         const match = this.settings.find(
             (item) => item.yearMonth === yearMonth && item.deletedAt === null,
         );

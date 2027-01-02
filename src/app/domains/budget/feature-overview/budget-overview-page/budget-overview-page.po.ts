@@ -5,6 +5,7 @@ import {
     setInputValue,
     StableFixture,
 } from '@finances-app/shared/util-testing/dom-test-helpers/dom-test-helpers';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 
 export class BudgetOverviewPageObject {
     private readonly fixture: StableFixture;
@@ -15,15 +16,15 @@ export class BudgetOverviewPageObject {
         this.root = root;
     }
 
-    public get loadingSpinner(): HTMLElement | null {
+    public get loadingSpinner(): Nullable<HTMLElement> {
         return this.root.querySelector<HTMLElement>('mat-spinner');
     }
 
-    public get errorAlert(): HTMLElement | null {
+    public get errorAlert(): Nullable<HTMLElement> {
         return this.root.querySelector<HTMLElement>('[role="alert"]');
     }
 
-    public get copyRecurringButton(): HTMLButtonElement | null {
+    public get copyRecurringButton(): Nullable<HTMLButtonElement> {
         return this.root.querySelector<HTMLButtonElement>(
             'button[data-testid="copy-recurring-btn"]',
         );

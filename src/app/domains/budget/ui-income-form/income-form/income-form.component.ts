@@ -7,6 +7,7 @@ import { TextFieldComponent } from '@finances-app/shared/ui-form-fields/text-fie
 import { YearMonth } from '@finances-app/shared/util-date/year-month.types';
 import { centsToPlnNumber } from '@finances-app/shared/util-money/cents-to-pln-number/cents-to-pln-number';
 import { plnToCents } from '@finances-app/shared/util-money/pln-to-cents/pln-to-cents';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 import { MonthlyIncome, SaveMonthlyIncomeInput } from '../../data/monthly-income.model';
 import { applyIncomeFormValidation } from '../income-form-validators/income-form-validators';
 import { IncomeFormModel } from '../income-form.types';
@@ -20,7 +21,7 @@ const DEFAULT_PAYDAY = '10';
     styleUrl: './income-form.component.scss',
 })
 export class IncomeFormComponent {
-    public readonly income = input<MonthlyIncome | null>(null);
+    public readonly income = input<Nullable<MonthlyIncome>>(null);
     public readonly memberId = input.required<string>();
     public readonly yearMonth = input.required<YearMonth>();
     public readonly saving = input(false);

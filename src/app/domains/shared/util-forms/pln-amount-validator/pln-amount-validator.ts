@@ -1,4 +1,5 @@
 import { plnToCents } from '../../util-money/pln-to-cents/pln-to-cents';
+import { Nullable } from '../../util-types/nullability.types';
 
 export interface PlnAmountValidationError {
     kind: 'requiredAmount' | 'invalidAmount';
@@ -11,7 +12,7 @@ export function nonNegativePlnAmount(
         negative?: string;
         invalid?: string;
     } = {},
-): ({ value }: { value: () => string }) => PlnAmountValidationError | null {
+): ({ value }: { value: () => string }) => Nullable<PlnAmountValidationError> {
     const requiredMsg = messages.required ?? 'Kwota jest wymagana.';
     const negativeMsg = messages.negative ?? 'Kwota nie może być ujemna.';
     const invalidMsg = messages.invalid ?? 'Podaj poprawną kwotę (np. 9000 lub 9000,50).';

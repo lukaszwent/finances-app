@@ -1,11 +1,12 @@
 import { allocateByWeights } from '@finances-app/shared/util-money/allocate-by-weights/allocate-by-weights';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 import { CustomShareBasisPointsMap } from '../ratio.types';
 
 export const TOTAL_BASIS_POINTS = 10_000;
 
 export function normalizeCustomShareBasisPoints(
     memberIds: readonly string[],
-    rawShares: CustomShareBasisPointsMap | null,
+    rawShares: Nullable<CustomShareBasisPointsMap>,
 ): Record<string, number> {
     if (memberIds.length === 0) {
         return {};
@@ -32,7 +33,7 @@ export function normalizeCustomShareBasisPoints(
 
 export function rebalanceCustomShareForMember(
     memberIds: readonly string[],
-    currentShares: CustomShareBasisPointsMap | null,
+    currentShares: Nullable<CustomShareBasisPointsMap>,
     changedMemberId: string,
     nextBasisPoints: number,
 ): Record<string, number> {

@@ -1,4 +1,5 @@
 import { MoneyCents } from '@finances-app/shared/util-money/money.types';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 
 export type RatioMode = 'BY_INCOME' | 'CUSTOM';
 
@@ -23,7 +24,7 @@ export interface MemberRatioShare {
 export interface HouseholdRatioInput {
     mode: RatioMode;
     members: readonly MemberIncomeShareInput[];
-    customShareBasisPointsByMemberId: CustomShareBasisPointsMap | null;
+    customShareBasisPointsByMemberId: Nullable<CustomShareBasisPointsMap>;
 }
 
 export interface HouseholdRatioResult {

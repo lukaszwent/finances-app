@@ -7,6 +7,7 @@ import { HouseholdDirectoryStore } from '@finances-app/shared/data/household-dir
 import { formatLocalIsoDate } from '@finances-app/shared/util-date/format-local-iso-date/format-local-iso-date';
 import { shiftYearMonth } from '@finances-app/shared/util-date/shift-year-month/shift-year-month';
 import { YearMonth } from '@finances-app/shared/util-date/year-month.types';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 import { calculateHouseholdRatio } from '../../util-ratio/calculate-household-ratio/calculate-household-ratio';
 import { CustomShareBasisPointsMap, RatioMode } from '../../util-ratio/ratio.types';
 import {
@@ -32,13 +33,13 @@ export class BudgetIncomeStore {
 
     private readonly _state = signal<BudgetIncomeState>({ status: 'idle' });
     private readonly _incomes = signal<readonly MonthlyIncome[]>([]);
-    private readonly _settings = signal<MonthlySettings | null>(null);
+    private readonly _settings = signal<Nullable<MonthlySettings>>(null);
     private readonly _previousMonthRecurringCount = signal(0);
 
     private loadVersion = 0;
-    private loadedMonth: YearMonth | null = null;
-    private inFlightMonth: YearMonth | null = null;
-    private inFlightLoad: Promise<void> | null = null;
+    private loadedMonth: Nullable<YearMonth> = null;
+    private inFlightMonth: Nullable<YearMonth> = null;
+    private inFlightLoad: Nullable<Promise<void>> = null;
 
     public readonly state = this._state.asReadonly();
     public readonly incomes = this._incomes.asReadonly();
@@ -147,7 +148,7 @@ export class BudgetIncomeStore {
 
     public async setRatioMode(
         mode: RatioMode,
-        customShareBasisPointsByMemberId?: CustomShareBasisPointsMap | null,
+        customShareBasisPointsByMemberId?: Nullable<CustomShareBasisPointsMap>,
     ): Promise<MonthlySettings> {
         const currentMonth = this.activeMonthStore.activeMonth();
         const nextSettings = toMonthlySettingsEntity({
@@ -244,7 +245,7 @@ export class BudgetIncomeStore {
     private applyMonthData(
         month: YearMonth,
         incomes: readonly MonthlyIncome[],
-        settings: MonthlySettings | null,
+        settings: Nullable<MonthlySettings>,
         previousIncomes: readonly MonthlyIncome[],
     ): void {
         this.loadedMonth = month;

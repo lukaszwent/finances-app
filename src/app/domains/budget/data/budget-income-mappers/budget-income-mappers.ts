@@ -1,5 +1,6 @@
 import { createEntityMeta } from '@finances-app/shared/data/create-entity-meta/create-entity-meta';
 import { YearMonth } from '@finances-app/shared/util-date/year-month.types';
+import { Maybe, Nullable, Optional } from '@finances-app/shared/util-types/nullability.types';
 import { normalizeCustomShareBasisPoints } from '../../util-ratio/normalize-custom-shares/normalize-custom-shares';
 import { CustomShareBasisPointsMap, RatioMode } from '../../util-ratio/ratio.types';
 import { MonthlyIncome, SaveMonthlyIncomeInput } from '../monthly-income.model';
@@ -10,7 +11,7 @@ const MAX_DAY_OF_MONTH = 31;
 
 export function toMonthlyIncomeEntity(
     input: SaveMonthlyIncomeInput,
-    existing: MonthlyIncome | undefined,
+    existing: Optional<MonthlyIncome>,
     now: number,
 ): MonthlyIncome {
     const title = requireNonEmpty(input.title, 'Podaj nazwę źródła dochodu.');
@@ -68,8 +69,8 @@ export function toMonthlySettingsEntity(params: {
     yearMonth: YearMonth;
     mode: RatioMode;
     memberIds: readonly string[];
-    requestedCustomShares: CustomShareBasisPointsMap | null | undefined;
-    existing: MonthlySettings | null;
+    requestedCustomShares: Maybe<CustomShareBasisPointsMap>;
+    existing: Nullable<MonthlySettings>;
     now: number;
 }): MonthlySettings {
     const customShareBasisPointsByMemberId =

@@ -1,3 +1,5 @@
+import { Nullable } from '../../util-types/nullability.types';
+
 const MIN_DAY = 1;
 const MAX_DAY = 31;
 const DAY_PATTERN = /^\d+$/;
@@ -12,7 +14,7 @@ export function dayOfMonthRange(
         format?: string;
         range?: string;
     } = {},
-): ({ value }: { value: () => string }) => DayOfMonthValidationError | null {
+): ({ value }: { value: () => string }) => Nullable<DayOfMonthValidationError> {
     const formatMsg = messages.format ?? 'Podaj liczbę całkowitą od 1 do 31.';
     const rangeMsg = messages.range ?? 'Dzień musi mieścić się w zakresie 1–31.';
 

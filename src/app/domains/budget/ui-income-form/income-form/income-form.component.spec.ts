@@ -4,12 +4,13 @@ import {
     queryRequired,
     setInputValue,
 } from '@finances-app/shared/util-testing/dom-test-helpers/dom-test-helpers';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 import { describe, expect, it, vi } from 'vitest';
 import { MonthlyIncome } from '../../data/monthly-income.model';
 import { IncomeFormComponent } from './income-form.component';
 
 describe('IncomeFormComponent', () => {
-    function setup(income: MonthlyIncome | null = null) {
+    function setup(income: Nullable<MonthlyIncome> = null) {
         TestBed.configureTestingModule({
             imports: [IncomeFormComponent],
         });

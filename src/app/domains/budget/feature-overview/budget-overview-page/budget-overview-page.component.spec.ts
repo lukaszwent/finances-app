@@ -13,6 +13,7 @@ import {
     flushComponentUi,
     queryRequired,
 } from '@finances-app/shared/util-testing/dom-test-helpers/dom-test-helpers';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BudgetIncomeRepository } from '../../data/budget-income.repository';
 import { FakeBudgetIncomeRepository } from '../../data/budget-income/budget-income-repository.fake';
@@ -28,8 +29,8 @@ interface SetupOptions {
 }
 
 describe('BudgetOverviewPageComponent', () => {
-    let overlayContainer: OverlayContainer | null = null;
-    let dialog: MatDialog | null = null;
+    let overlayContainer: Nullable<OverlayContainer> = null;
+    let dialog: Nullable<MatDialog> = null;
 
     afterEach(() => {
         dialog?.closeAll();
@@ -42,7 +43,7 @@ describe('BudgetOverviewPageComponent', () => {
     async function setup(options: SetupOptions = {}) {
         const householdRepo = new FakeHouseholdDirectoryRepository();
         const incomeRepo = new FakeBudgetIncomeRepository();
-        let resolveDeferred: ((rows: MonthlyIncome[]) => void) | null = null;
+        let resolveDeferred: Nullable<(rows: MonthlyIncome[]) => void> = null;
 
         await householdRepo.completeOnboarding(createOnboardingPayload());
 

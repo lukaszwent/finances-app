@@ -1,6 +1,7 @@
 import { inject, Service } from '@angular/core';
 import { FinancesDatabase } from '@finances-app/shared/data/finances-db/finances.db';
 import { YearMonth } from '@finances-app/shared/util-date/year-month.types';
+import { Optional } from '@finances-app/shared/util-types/nullability.types';
 import { Table } from 'dexie';
 import { BudgetIncomeRepository } from '../budget-income.repository';
 import { MonthlyIncome } from '../monthly-income.model';
@@ -52,7 +53,7 @@ export class DexieBudgetIncomeRepository extends BudgetIncomeRepository {
         });
     }
 
-    public async getSettingsByMonth(yearMonth: YearMonth): Promise<MonthlySettings | undefined> {
+    public async getSettingsByMonth(yearMonth: YearMonth): Promise<Optional<MonthlySettings>> {
         return this.settingsTable
             .where('yearMonth')
             .equals(yearMonth)
