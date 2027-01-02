@@ -2,16 +2,32 @@ import { MoneyCents } from '@finances-app/shared/util-money/money.types';
 
 export type RatioMode = 'BY_INCOME' | 'CUSTOM';
 
+/**
+ * Custom contribution share per member expressed in basis points (10000 = 100.00%).
+ * Keys are `Member.id` values. Normalized shares across active members always sum to 10000.
+ */
+export type CustomShareBasisPointsMap = Readonly<Record<string, number>>;
+
+export interface MemberIncomeShareInput {
+    memberId: string;
+    incomeCents: MoneyCents;
+}
+
+export interface MemberRatioShare {
+    memberId: string;
+    incomeCents: MoneyCents;
+    weight: number;
+    shareBasisPoints: number;
+}
+
 export interface HouseholdRatioInput {
     mode: RatioMode;
-    member1IncomeCents: MoneyCents;
-    member2IncomeCents: MoneyCents;
-    customShareBpsMember1: number | null;
+    members: readonly MemberIncomeShareInput[];
+    customShareBasisPointsByMemberId: CustomShareBasisPointsMap | null;
 }
 
 export interface HouseholdRatioResult {
-    weights: readonly [number, number];
-    shareBps: readonly [number, number];
+    shares: readonly MemberRatioShare[];
     totalIncomeCents: MoneyCents;
     isFallbackEqual: boolean;
 }

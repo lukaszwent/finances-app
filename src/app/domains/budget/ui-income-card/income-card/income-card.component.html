@@ -23,49 +23,14 @@
   } @else {
     <ul class="income-card__list">
       @for (income of incomes(); track income.id) {
-        <li class="income-card__item" [attr.data-testid]="'income-item-' + income.id">
-          <div class="income-card__item-main">
-            <div class="income-card__item-info">
-              <span class="income-card__item-title">{{ income.title }}</span>
-              <span class="income-card__item-meta">
-                {{ income.expectedDayOfMonth }}. dzień miesiąca
-                @if (income.isRecurringDefault) {
-                  <span class="income-card__badge">Stały</span>
-                }
-              </span>
-            </div>
-            <div class="income-card__item-amount">
-              <app-money-display [amountCents]="income.amountCents" />
-            </div>
-          </div>
-
-          <div class="income-card__item-actions">
-            <button
-              mat-stroked-button
-              type="button"
-              class="income-card__status-btn"
-              [class.income-card__status-btn--received]="income.receivedAt !== null"
-              [disabled]="disabled()"
-              [attr.aria-pressed]="income.receivedAt !== null"
-              [attr.data-testid]="'toggle-received-' + income.id"
-              (click)="toggleReceived.emit(income)"
-            >
-              <mat-icon aria-hidden="true">
-                {{ income.receivedAt !== null ? 'check_circle' : 'schedule' }}
-              </mat-icon>
-              <span>{{ income.receivedAt !== null ? 'Otrzymano' : 'Oczekuje' }}</span>
-            </button>
-
-            <app-edit-delete-actions
-              [editTestId]="'edit-income-' + income.id"
-              [deleteTestId]="'delete-income-' + income.id"
-              [editAriaLabel]="'Edytuj dochód ' + income.title"
-              [deleteAriaLabel]="'Usuń dochód ' + income.title"
-              [deleteDisabled]="disabled()"
-              (edit)="editIncome.emit(income)"
-              (delete)="deleteIncome.emit(income)"
-            />
-          </div>
+        <li class="income-card__list-item">
+          <app-income-item-row
+            [income]="income"
+            [disabled]="disabled()"
+            (edit)="editIncome.emit($event)"
+            (delete)="deleteIncome.emit($event)"
+            (toggleReceived)="toggleReceived.emit($event)"
+          />
         </li>
       }
     </ul>

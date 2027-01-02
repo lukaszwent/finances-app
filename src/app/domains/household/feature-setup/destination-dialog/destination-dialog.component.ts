@@ -8,9 +8,9 @@ import {
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { HouseholdDirectoryStore } from '@finances-app/shared/data/household-directory/household-directory.store';
 import { SavePaymentDestinationInput } from '@finances-app/shared/data/payment-destination.model';
+import { runMutationWithSnackbar } from '@finances-app/shared/util-feedback/run-mutation-with-snackbar/run-mutation-with-snackbar';
 import { DestinationFormComponent } from '../../ui-destination-form/destination-form/destination-form.component';
 import { DestinationDialogData } from '../household-setup.types';
-import { runMutationWithSnackbar } from '../run-mutation-with-snackbar/run-mutation-with-snackbar';
 
 @Component({
     selector: 'app-destination-dialog',

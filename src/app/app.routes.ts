@@ -3,6 +3,7 @@ import {
     householdConfiguredGuard,
     householdNotConfiguredGuard,
 } from '@finances-app/shared/data/household-configured-guard/household-configured.guard';
+import { budgetIncomePreloadGuard } from './domains/budget/data/budget-income-preload-guard/budget-income-preload.guard';
 
 export const routes: Routes = [
     {
@@ -30,6 +31,7 @@ export const routes: Routes = [
             {
                 path: 'budget',
                 title: 'Budżet — Finanse',
+                canActivate: [budgetIncomePreloadGuard],
                 loadComponent: () =>
                     import('./domains/budget/feature-overview/budget-overview-page/budget-overview-page.component').then(
                         (m) => m.BudgetOverviewPageComponent,

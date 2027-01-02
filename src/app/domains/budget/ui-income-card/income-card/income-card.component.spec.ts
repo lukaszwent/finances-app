@@ -24,7 +24,11 @@ describe('IncomeCardComponent', () => {
         receivedAt: null,
     };
 
-    function setup(incomes: readonly MonthlyIncome[], totalCents: number, shareBps = 6_000) {
+    function setup(
+        incomes: readonly MonthlyIncome[],
+        totalCents: number,
+        shareBasisPoints = 6_000,
+    ) {
         TestBed.configureTestingModule({
             imports: [IncomeCardComponent],
         });
@@ -35,7 +39,7 @@ describe('IncomeCardComponent', () => {
         fixture.componentRef.setInput('member', member);
         fixture.componentRef.setInput('incomes', incomes);
         fixture.componentRef.setInput('totalCents', totalCents);
-        fixture.componentRef.setInput('shareBps', shareBps);
+        fixture.componentRef.setInput('shareBasisPoints', shareBasisPoints);
         fixture.componentRef.setInput('testIdPrefix', 'member1');
         fixture.detectChanges();
 

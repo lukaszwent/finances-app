@@ -6,13 +6,11 @@ import {
     MatDialogTitle,
 } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { runMutationWithSnackbar } from '@finances-app/shared/util-feedback/run-mutation-with-snackbar/run-mutation-with-snackbar';
 import { BudgetIncomeStore } from '../../data/budget-income/budget-income.store';
 import { SaveMonthlyIncomeInput } from '../../data/monthly-income.model';
 import { IncomeFormComponent } from '../../ui-income-form/income-form/income-form.component';
 import { IncomeDialogData } from '../budget-overview.types';
-
-const SNACKBAR_SUCCESS_MS = 3_000;
-const SNACKBAR_ERROR_MS = 5_000;
 
 @Component({
     selector: 'app-income-dialog',
@@ -20,7 +18,7 @@ const SNACKBAR_ERROR_MS = 5_000;
     templateUrl: './income-dialog.component.html',
 })
 export class IncomeDialogComponent {
-    private readonly store = inject(BudgetIncomeStore);
+    private readonly incomeStore = inject(BudgetIncomeStore);
     private readonly dialogRef = inject(MatDialogRef<IncomeDialogComponent>);
     private readonly snackBar = inject(MatSnackBar);
 
@@ -32,21 +30,15 @@ export class IncomeDialogComponent {
     }
 
     protected async onSubmit(input: SaveMonthlyIncomeInput): Promise<void> {
-        this.saving.set(true);
+        const success = await runMutationWithSnackbar({
+            action: () => this.incomeStore.saveIncome(input),
+            successMessage: input.id ? 'Zaktualizowano dochód.' : 'Dodano dochód.',
+            snackBar: this.snackBar,
+            saving: this.saving,
+        });
 
-        try {
-            await this.store.saveIncome(input);
-            this.snackBar.open(input.id ? 'Zaktualizowano dochód.' : 'Dodano dochód.', 'OK', {
-                duration: SNACKBAR_SUCCESS_MS,
-            });
+        if (success) {
             this.dialogRef.close();
-        } catch (error: unknown) {
-            const message =
-                error instanceof Error ? error.message : 'Nie udało się zapisać dochodu.';
-
-            this.snackBar.open(message, 'Zamknij', { duration: SNACKBAR_ERROR_MS });
-        } finally {
-            this.saving.set(false);
         }
     }
 }

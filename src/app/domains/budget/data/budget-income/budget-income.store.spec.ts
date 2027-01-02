@@ -51,12 +51,8 @@ describe('BudgetIncomeStore', () => {
     it('aggregates multiple incomes per partner and computes live household ratio', async () => {
         const { store, member1, member2 } = await setup();
 
-        expect(store.ratio()).toEqual({
-            weights: [0.5, 0.5],
-            shareBps: [5_000, 5_000],
-            totalIncomeCents: 0,
-            isFallbackEqual: true,
-        });
+        expect(store.ratio().isFallbackEqual).toBe(true);
+        expect(store.ratio().shares.map((share) => share.shareBasisPoints)).toEqual([5_000, 5_000]);
 
         await store.saveIncome({
             yearMonth: '2026-11',
@@ -83,10 +79,10 @@ describe('BudgetIncomeStore', () => {
             isRecurringDefault: true,
         });
 
-        expect(store.member1Incomes()).toHaveLength(2);
-        expect(store.member1TotalCents()).toBe(900_000);
-        expect(store.member2TotalCents()).toBe(600_000);
-        expect(store.ratio().shareBps).toEqual([6_000, 4_000]);
+        expect(store.memberSummaries()[0].incomes).toHaveLength(2);
+        expect(store.memberSummaries()[0].totalCents).toBe(900_000);
+        expect(store.memberSummaries()[1].totalCents).toBe(600_000);
+        expect(store.ratio().shares.map((share) => share.shareBasisPoints)).toEqual([6_000, 4_000]);
         expect(store.ratio().isFallbackEqual).toBe(false);
     });
 
@@ -227,9 +223,9 @@ describe('BudgetIncomeStore', () => {
             isRecurringDefault: true,
         });
 
-        await store.setRatioMode('CUSTOM', 5_500);
+        await store.setRatioMode('CUSTOM', { [member1.id]: 5_500, [member2.id]: 4_500 });
         expect(store.settings()?.ratioMode).toBe('CUSTOM');
-        expect(store.ratio().shareBps).toEqual([5_500, 4_500]);
+        expect(store.ratio().shares.map((share) => share.shareBasisPoints)).toEqual([5_500, 4_500]);
 
         activeMonthStore.setMonth('2026-12');
         await store.ensureLoaded();
@@ -237,11 +233,11 @@ describe('BudgetIncomeStore', () => {
 
         activeMonthStore.setMonth('2026-11');
         await store.ensureLoaded();
-        expect(store.ratio().shareBps).toEqual([5_500, 4_500]);
+        expect(store.ratio().shares.map((share) => share.shareBasisPoints)).toEqual([5_500, 4_500]);
 
         await store.setRatioMode('BY_INCOME');
         expect(store.settings()?.ratioMode).toBe('BY_INCOME');
-        expect(store.ratio().shareBps).toEqual([6_000, 4_000]);
+        expect(store.ratio().shares.map((share) => share.shareBasisPoints)).toEqual([6_000, 4_000]);
     });
 
     it('ignores stale month responses when switching months rapidly', async () => {

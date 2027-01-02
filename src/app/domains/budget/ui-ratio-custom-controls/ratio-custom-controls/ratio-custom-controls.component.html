@@ -1,0 +1,36 @@
+<div class="ratio-custom" data-testid="ratio-custom-controls">
+  @for (entry of editableShares(); track entry.memberId) {
+    <div class="ratio-custom__row">
+      <label class="ratio-custom__label" [attr.for]="entry.inputId">
+        Udział {{ entry.name }} (%)
+      </label>
+      <div class="ratio-custom__controls">
+        <input
+          class="ratio-custom__slider"
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          [id]="entry.inputId"
+          [attr.data-testid]="'ratio-custom-slider-' + entry.index"
+          [value]="entry.percentValue"
+          [disabled]="disabled()"
+          [attr.aria-label]="'Udział ' + entry.name + ' w procentach'"
+          (input)="onCustomPercentInput(entry.memberId, $event)"
+        />
+        <input
+          class="ratio-custom__number-input"
+          type="number"
+          min="0"
+          max="100"
+          step="1"
+          [attr.data-testid]="'ratio-custom-input-' + entry.index"
+          [value]="entry.percentValue"
+          [disabled]="disabled()"
+          [attr.aria-label]="'Własny udział ' + entry.name + ' w procentach'"
+          (change)="onCustomPercentInput(entry.memberId, $event)"
+        />
+      </div>
+    </div>
+  }
+</div>

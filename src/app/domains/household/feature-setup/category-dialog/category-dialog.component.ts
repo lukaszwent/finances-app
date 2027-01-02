@@ -8,9 +8,9 @@ import {
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { SaveCategoryInput } from '@finances-app/shared/data/category.model';
 import { HouseholdDirectoryStore } from '@finances-app/shared/data/household-directory/household-directory.store';
+import { runMutationWithSnackbar } from '@finances-app/shared/util-feedback/run-mutation-with-snackbar/run-mutation-with-snackbar';
 import { CategoryFormComponent } from '../../ui-category-form/category-form/category-form.component';
 import { CategoryDialogData } from '../household-setup.types';
-import { runMutationWithSnackbar } from '../run-mutation-with-snackbar/run-mutation-with-snackbar';
 
 @Component({
     selector: 'app-category-dialog',

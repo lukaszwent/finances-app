@@ -3,52 +3,29 @@ import { describe, expect, it, vi } from 'vitest';
 import { runMutationWithSnackbar } from './run-mutation-with-snackbar';
 
 describe('runMutationWithSnackbar', () => {
-    it('runs the action, shows success feedback, and clears saving', async () => {
+    it('shows success feedback, resets saving flag, and returns true when action succeeds', async () => {
         const saving = signal(false);
         const snackBar = { open: vi.fn() };
-        const action = vi.fn(async () => undefined);
 
         const result = await runMutationWithSnackbar({
-            action,
+            action: async () => undefined,
             successMessage: 'Zapisano.',
             snackBar,
             saving,
         });
 
         expect(result).toBe(true);
-        expect(action).toHaveBeenCalledOnce();
-        expect(snackBar.open).toHaveBeenCalledWith('Zapisano.', 'OK', { duration: 3000 });
         expect(saving()).toBe(false);
+        expect(snackBar.open).toHaveBeenCalledWith('Zapisano.', 'OK', { duration: 3_000 });
     });
 
-    it('shows the error message, returns false, and clears saving when the action fails', async () => {
-        const saving = signal(false);
-        const snackBar = { open: vi.fn() };
-        const action = vi.fn(async () => {
-            throw new Error('Nie udało się zapisać.');
-        });
-
-        const result = await runMutationWithSnackbar({
-            action,
-            successMessage: 'Zapisano.',
-            snackBar,
-            saving,
-        });
-
-        expect(result).toBe(false);
-        expect(snackBar.open).toHaveBeenCalledWith('Nie udało się zapisać.', 'Zamknij', {
-            duration: 5000,
-        });
-        expect(saving()).toBe(false);
-    });
-
-    it('uses a generic error message for non-Error failures', async () => {
+    it('shows error message, resets saving flag, and returns false when action throws Error', async () => {
         const saving = signal(false);
         const snackBar = { open: vi.fn() };
 
         const result = await runMutationWithSnackbar({
             action: async () => {
-                throw 'failure';
+                throw new Error('Brak uprawnień.');
             },
             successMessage: 'Zapisano.',
             snackBar,
@@ -56,8 +33,29 @@ describe('runMutationWithSnackbar', () => {
         });
 
         expect(result).toBe(false);
+        expect(saving()).toBe(false);
+        expect(snackBar.open).toHaveBeenCalledWith('Brak uprawnień.', 'Zamknij', {
+            duration: 5_000,
+        });
+    });
+
+    it('shows fallback error message when action throws a non-Error value', async () => {
+        const saving = signal(false);
+        const snackBar = { open: vi.fn() };
+
+        const result = await runMutationWithSnackbar({
+            action: async () => {
+                throw 'unexpected';
+            },
+            successMessage: 'Zapisano.',
+            snackBar,
+            saving,
+        });
+
+        expect(result).toBe(false);
+        expect(saving()).toBe(false);
         expect(snackBar.open).toHaveBeenCalledWith('Wystąpił błąd podczas zapisu.', 'Zamknij', {
-            duration: 5000,
+            duration: 5_000,
         });
     });
 });

@@ -98,7 +98,7 @@ describe('DexieBudgetIncomeRepository', () => {
             deletedAt: null,
             yearMonth: '2026-11',
             ratioMode: 'CUSTOM',
-            customShareBpsMember1: 5_500,
+            customShareBasisPointsByMemberId: { m1: 5_500, m2: 4_500 },
         };
 
         await repository.saveSettings(novSettings);
@@ -109,7 +109,7 @@ describe('DexieBudgetIncomeRepository', () => {
         const updated: MonthlySettings = {
             ...novSettings,
             ratioMode: 'BY_INCOME',
-            customShareBpsMember1: null,
+            customShareBasisPointsByMemberId: null,
             updatedAt: 2_000,
         };
 

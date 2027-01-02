@@ -1,0 +1,44 @@
+<article class="income-item-row" [attr.data-testid]="'income-item-' + income().id">
+  <div class="income-item-row__main">
+    <div class="income-item-row__info">
+      <span class="income-item-row__title">{{ income().title }}</span>
+      <span class="income-item-row__meta">
+        {{ income().expectedDayOfMonth }}. dzień miesiąca
+        @if (income().isRecurringDefault) {
+          <span class="income-item-row__badge">Stały</span>
+        }
+      </span>
+    </div>
+    <div class="income-item-row__amount">
+      <app-money-display [amountCents]="income().amountCents" />
+    </div>
+  </div>
+
+  <div class="income-item-row__actions">
+    <button
+      mat-stroked-button
+      type="button"
+      class="income-item-row__status-btn"
+      [class.income-item-row__status-btn--received]="income().receivedAt !== null"
+      [disabled]="disabled()"
+      [attr.aria-pressed]="income().receivedAt !== null"
+      [attr.data-testid]="'toggle-received-' + income().id"
+      (click)="toggleReceived.emit(income())"
+    >
+      <mat-icon aria-hidden="true">
+        {{ income().receivedAt !== null ? 'check_circle' : 'schedule' }}
+      </mat-icon>
+      <span>{{ income().receivedAt !== null ? 'Otrzymano' : 'Oczekuje' }}</span>
+    </button>
+
+    <app-edit-delete-actions
+      [editTestId]="'edit-income-' + income().id"
+      [deleteTestId]="'delete-income-' + income().id"
+      [editAriaLabel]="'Edytuj dochód ' + income().title"
+      [deleteAriaLabel]="'Usuń dochód ' + income().title"
+      [deleteDisabled]="disabled()"
+      (edit)="edit.emit(income())"
+      (delete)="delete.emit(income())"
+    />
+  </div>
+</article>

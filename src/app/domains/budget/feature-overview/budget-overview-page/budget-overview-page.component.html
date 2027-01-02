@@ -2,7 +2,7 @@
   <header class="budget-page__header">
     <h1 id="budget-page-title" class="budget-page__title">Budżet</h1>
     <p class="budget-page__subtitle">
-      Miesięczne dochody obu osób i proporcja podziału kosztów wspólnych.
+      Miesięczne dochody domowników i proporcja podziału kosztów wspólnych.
     </p>
   </header>
 
@@ -29,46 +29,32 @@
         </div>
       }
 
-      @if (member1(); as firstMember) {
-        @if (member2(); as secondMember) {
-          <app-ratio-summary-bar
-            [member1]="firstMember"
-            [member2]="secondMember"
-            [ratio]="ratio()"
-            [mode]="ratioMode()"
-            [disabled]="busy()"
-            (modeChange)="onRatioModeChange($event)"
-            (customShareChange)="onCustomShareChange($event)"
-          />
+      @if (memberSummaries().length > 0) {
+        <app-ratio-summary-bar
+          [shares]="ratioSummaryShares()"
+          [isFallbackEqual]="ratio().isFallbackEqual"
+          [mode]="ratioMode()"
+          [disabled]="busy()"
+          (modeChange)="onRatioModeChange($event)"
+          (customSharesChange)="onCustomSharesChange($event)"
+        />
 
-          <div class="budget-page__grid">
+        <div class="budget-page__grid">
+          @for (summary of memberSummaries(); track summary.member.id; let idx = $index) {
             <app-income-card
-              [member]="firstMember"
-              [incomes]="member1Incomes()"
-              [totalCents]="member1TotalCents()"
-              [shareBps]="ratio().shareBps[0]"
-              testIdPrefix="member1"
+              [member]="summary.member"
+              [incomes]="summary.incomes"
+              [totalCents]="summary.totalCents"
+              [shareBasisPoints]="summary.shareBasisPoints"
+              [testIdPrefix]="'member' + (idx + 1)"
               [disabled]="busy()"
-              (addIncome)="openAddIncome(firstMember)"
-              (editIncome)="openEditIncome(firstMember, $event)"
+              (addIncome)="openAddIncome(summary.member)"
+              (editIncome)="openEditIncome(summary.member, $event)"
               (deleteIncome)="onDeleteIncome($event)"
               (toggleReceived)="onToggleReceived($event)"
             />
-
-            <app-income-card
-              [member]="secondMember"
-              [incomes]="member2Incomes()"
-              [totalCents]="member2TotalCents()"
-              [shareBps]="ratio().shareBps[1]"
-              testIdPrefix="member2"
-              [disabled]="busy()"
-              (addIncome)="openAddIncome(secondMember)"
-              (editIncome)="openEditIncome(secondMember, $event)"
-              (deleteIncome)="onDeleteIncome($event)"
-              (toggleReceived)="onToggleReceived($event)"
-            />
-          </div>
-        }
+          }
+        </div>
       }
     }
     @default {

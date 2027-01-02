@@ -1,0 +1,40 @@
+@use 'mixins' as m;
+
+.ratio-custom {
+    @include m.flex-column($gap: var(--app-space-3));
+    padding-top: var(--app-space-2);
+    border-top: var(--app-border-subtle);
+
+    &__row {
+        @include m.flex-column($gap: var(--app-space-1));
+    }
+
+    &__label {
+        color: var(--app-color-text-muted);
+        font: var(--app-font-label-lg);
+    }
+
+    &__controls {
+        @include m.flex-row($gap: var(--app-space-3), $align: center);
+    }
+
+    &__slider {
+        flex: 1;
+        min-width: 0;
+        min-height: var(--app-touch-target-min);
+        accent-color: var(--app-color-primary);
+    }
+
+    &__number-input {
+        @include m.focus-ring;
+        width: var(--app-ratio-input-width);
+        min-height: var(--app-touch-target-min);
+        padding: var(--app-space-2) var(--app-space-3);
+        border: var(--app-border-subtle);
+        border-radius: var(--app-radius-sm);
+        background-color: var(--app-color-surface);
+        color: var(--app-color-text);
+        font: var(--app-font-body-md);
+        font-variant-numeric: tabular-nums;
+    }
+}

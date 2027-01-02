@@ -4,18 +4,16 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { HouseholdDirectoryStore } from '@finances-app/shared/data/household-directory/household-directory.store';
 import { Member } from '@finances-app/shared/data/member.model';
+import { runMutationWithSnackbar } from '@finances-app/shared/util-feedback/run-mutation-with-snackbar/run-mutation-with-snackbar';
 import { BudgetIncomeStore } from '../../data/budget-income/budget-income.store';
 import { MonthlyIncome } from '../../data/monthly-income.model';
 import { IncomeCardComponent } from '../../ui-income-card/income-card/income-card.component';
+import { RatioSummaryMemberShare } from '../../ui-ratio-summary-bar/ratio-summary-bar.types';
 import { RatioSummaryBarComponent } from '../../ui-ratio-summary-bar/ratio-summary-bar/ratio-summary-bar.component';
-import { RatioMode } from '../../util-ratio/ratio.types';
+import { CustomShareBasisPointsMap, RatioMode } from '../../util-ratio/ratio.types';
 import { IncomeDialogData } from '../budget-overview.types';
 import { IncomeDialogComponent } from '../income-dialog/income-dialog.component';
-
-const SNACKBAR_SUCCESS_MS = 3_000;
-const SNACKBAR_ERROR_MS = 5_000;
 
 @Component({
     selector: 'app-budget-overview-page',
@@ -31,29 +29,25 @@ const SNACKBAR_ERROR_MS = 5_000;
 })
 export class BudgetOverviewPageComponent {
     private readonly incomeStore = inject(BudgetIncomeStore);
-    private readonly householdStore = inject(HouseholdDirectoryStore);
     private readonly dialog = inject(MatDialog);
     private readonly snackBar = inject(MatSnackBar);
 
     protected readonly state = this.incomeStore.state;
-    protected readonly members = this.householdStore.members;
-    protected readonly member1 = computed(() => this.members()[0] ?? null);
-    protected readonly member2 = computed(() => this.members()[1] ?? null);
-    protected readonly member1Incomes = this.incomeStore.member1Incomes;
-    protected readonly member2Incomes = this.incomeStore.member2Incomes;
-    protected readonly member1TotalCents = this.incomeStore.member1TotalCents;
-    protected readonly member2TotalCents = this.incomeStore.member2TotalCents;
+    protected readonly memberSummaries = this.incomeStore.memberSummaries;
     protected readonly ratio = this.incomeStore.ratio;
+    protected readonly ratioSummaryShares = computed<readonly RatioSummaryMemberShare[]>(() =>
+        this.memberSummaries().map((summary) => ({
+            memberId: summary.member.id,
+            name: summary.member.name,
+            colorHex: summary.member.colorHex,
+            shareBasisPoints: summary.shareBasisPoints,
+        })),
+    );
     protected readonly ratioMode = computed<RatioMode>(
         () => this.incomeStore.settings()?.ratioMode ?? 'BY_INCOME',
     );
     protected readonly canCopyFromPreviousMonth = this.incomeStore.canCopyFromPreviousMonth;
     protected readonly busy = signal(false);
-
-    constructor() {
-        void this.householdStore.ensureLoaded();
-        void this.incomeStore.ensureLoaded();
-    }
 
     protected onRetryLoad(): void {
         void this.incomeStore.reload();
@@ -78,10 +72,12 @@ export class BudgetOverviewPageComponent {
     }
 
     protected async onDeleteIncome(income: MonthlyIncome): Promise<void> {
-        await this.executeWithFeedback(
-            () => this.incomeStore.deleteIncome(income.id),
-            `Usunięto dochód „${income.title}”.`,
-        );
+        await runMutationWithSnackbar({
+            action: () => this.incomeStore.deleteIncome(income.id),
+            successMessage: `Usunięto dochód „${income.title}”.`,
+            snackBar: this.snackBar,
+            saving: this.busy,
+        });
     }
 
     protected async onToggleReceived(income: MonthlyIncome): Promise<void> {
@@ -90,29 +86,42 @@ export class BudgetOverviewPageComponent {
                 ? `Oznaczono „${income.title}” jako otrzymany.`
                 : `Oznaczono „${income.title}” jako oczekujący.`;
 
-        await this.executeWithFeedback(() => this.incomeStore.toggleReceived(income.id), message);
+        await runMutationWithSnackbar({
+            action: () => this.incomeStore.toggleReceived(income.id),
+            successMessage: message,
+            snackBar: this.snackBar,
+            saving: this.busy,
+        });
     }
 
     protected async onCopyFromPreviousMonth(): Promise<void> {
-        await this.executeWithFeedback(async () => {
-            await this.incomeStore.copyRecurringFromPreviousMonth();
-        }, 'Skopiowano stałe dochody z poprzedniego miesiąca.');
+        await runMutationWithSnackbar({
+            action: () => this.incomeStore.copyRecurringFromPreviousMonth(),
+            successMessage: 'Skopiowano stałe dochody z poprzedniego miesiąca.',
+            snackBar: this.snackBar,
+            saving: this.busy,
+        });
     }
 
     protected async onRatioModeChange(mode: RatioMode): Promise<void> {
-        await this.executeWithFeedback(
-            () => this.incomeStore.setRatioMode(mode),
-            mode === 'CUSTOM'
-                ? 'Włączono własną proporcję podziału.'
-                : 'Przywrócono podział według dochodu.',
-        );
+        await runMutationWithSnackbar({
+            action: () => this.incomeStore.setRatioMode(mode),
+            successMessage:
+                mode === 'CUSTOM'
+                    ? 'Włączono własną proporcję podziału.'
+                    : 'Przywrócono podział według dochodu.',
+            snackBar: this.snackBar,
+            saving: this.busy,
+        });
     }
 
-    protected async onCustomShareChange(shareBpsMember1: number): Promise<void> {
-        await this.executeWithFeedback(
-            () => this.incomeStore.setRatioMode('CUSTOM', shareBpsMember1),
-            'Zaktualizowano własną proporcję podziału.',
-        );
+    protected async onCustomSharesChange(shares: CustomShareBasisPointsMap): Promise<void> {
+        await runMutationWithSnackbar({
+            action: () => this.incomeStore.setRatioMode('CUSTOM', shares),
+            successMessage: 'Zaktualizowano własną proporcję podziału.',
+            snackBar: this.snackBar,
+            saving: this.busy,
+        });
     }
 
     private openIncomeDialog(data: IncomeDialogData): void {
@@ -121,24 +130,5 @@ export class BudgetOverviewPageComponent {
             maxWidth: '94vw',
             data,
         });
-    }
-
-    private async executeWithFeedback(
-        action: () => Promise<unknown>,
-        successMessage: string,
-    ): Promise<void> {
-        this.busy.set(true);
-
-        try {
-            await action();
-            this.snackBar.open(successMessage, 'OK', { duration: SNACKBAR_SUCCESS_MS });
-        } catch (error: unknown) {
-            const message =
-                error instanceof Error ? error.message : 'Wystąpił błąd podczas zapisu.';
-
-            this.snackBar.open(message, 'Zamknij', { duration: SNACKBAR_ERROR_MS });
-        } finally {
-            this.busy.set(false);
-        }
     }
 }

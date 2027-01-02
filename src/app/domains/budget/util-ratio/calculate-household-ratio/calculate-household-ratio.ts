@@ -1,55 +1,79 @@
 import { allocateByWeights } from '@finances-app/shared/util-money/allocate-by-weights/allocate-by-weights';
+import {
+    normalizeCustomShareBasisPoints,
+    TOTAL_BASIS_POINTS,
+} from '../normalize-custom-shares/normalize-custom-shares';
 import { HouseholdRatioInput, HouseholdRatioResult } from '../ratio.types';
 
-const TOTAL_BPS = 10_000;
-const HALF_BPS = 5_000;
-const EQUAL_WEIGHT = 0.5;
-
 export function calculateHouseholdRatio(input: HouseholdRatioInput): HouseholdRatioResult {
-    const income1 = Math.max(0, Math.round(input.member1IncomeCents));
-    const income2 = Math.max(0, Math.round(input.member2IncomeCents));
-    const totalIncomeCents = income1 + income2;
+    const sanitizedMembers = input.members.map((member) => ({
+        memberId: member.memberId,
+        incomeCents: Math.max(0, Math.round(member.incomeCents)),
+    }));
+    const totalIncomeCents = sanitizedMembers.reduce((sum, member) => sum + member.incomeCents, 0);
+
+    if (sanitizedMembers.length === 0) {
+        return {
+            shares: [],
+            totalIncomeCents: 0,
+            isFallbackEqual: true,
+        };
+    }
 
     if (input.mode === 'CUSTOM') {
-        const rawBps = input.customShareBpsMember1 ?? HALF_BPS;
-        const member1Bps = clampBps(rawBps);
-        const member2Bps = TOTAL_BPS - member1Bps;
+        const normalized = normalizeCustomShareBasisPoints(
+            sanitizedMembers.map((member) => member.memberId),
+            input.customShareBasisPointsByMemberId,
+        );
 
         return {
-            weights: [member1Bps / TOTAL_BPS, member2Bps / TOTAL_BPS],
-            shareBps: [member1Bps, member2Bps],
+            shares: sanitizedMembers.map((member) => {
+                const shareBasisPoints = normalized[member.memberId];
+
+                return {
+                    memberId: member.memberId,
+                    incomeCents: member.incomeCents,
+                    weight: shareBasisPoints / TOTAL_BASIS_POINTS,
+                    shareBasisPoints,
+                };
+            }),
             totalIncomeCents,
             isFallbackEqual: false,
         };
     }
 
     if (totalIncomeCents === 0) {
+        const equalBasisPoints = allocateByWeights(
+            TOTAL_BASIS_POINTS,
+            sanitizedMembers.map(() => 0),
+        );
+        const equalWeight = 1 / sanitizedMembers.length;
+
         return {
-            weights: [EQUAL_WEIGHT, EQUAL_WEIGHT],
-            shareBps: [HALF_BPS, HALF_BPS],
+            shares: sanitizedMembers.map((member, index) => ({
+                memberId: member.memberId,
+                incomeCents: 0,
+                weight: equalWeight,
+                shareBasisPoints: equalBasisPoints[index],
+            })),
             totalIncomeCents: 0,
             isFallbackEqual: true,
         };
     }
 
-    const weights: readonly [number, number] = [
-        income1 / totalIncomeCents,
-        income2 / totalIncomeCents,
-    ];
-    const [bps1, bps2] = allocateByWeights(TOTAL_BPS, [income1, income2]);
+    const allocatedBasisPoints = allocateByWeights(
+        TOTAL_BASIS_POINTS,
+        sanitizedMembers.map((member) => member.incomeCents),
+    );
 
     return {
-        weights,
-        shareBps: [bps1, bps2],
+        shares: sanitizedMembers.map((member, index) => ({
+            memberId: member.memberId,
+            incomeCents: member.incomeCents,
+            weight: member.incomeCents / totalIncomeCents,
+            shareBasisPoints: allocatedBasisPoints[index],
+        })),
         totalIncomeCents,
         isFallbackEqual: false,
     };
-}
-
-function clampBps(value: number): number {
-    if (!Number.isFinite(value)) {
-        return HALF_BPS;
-    }
-
-    return Math.min(TOTAL_BPS, Math.max(0, Math.round(value)));
 }

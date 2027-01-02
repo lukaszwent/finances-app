@@ -31,14 +31,14 @@ export class BudgetOverviewPageObject {
 
     public get member1Percent(): string {
         return normalizeWhitespace(
-            queryRequired<HTMLElement>(this.root, '[data-testid="ratio-member1-percent"]')
+            queryRequired<HTMLElement>(this.root, '[data-testid="ratio-member-percent-0"]')
                 .textContent ?? '',
         );
     }
 
     public get member2Percent(): string {
         return normalizeWhitespace(
-            queryRequired<HTMLElement>(this.root, '[data-testid="ratio-member2-percent"]')
+            queryRequired<HTMLElement>(this.root, '[data-testid="ratio-member-percent-1"]')
                 .textContent ?? '',
         );
     }
@@ -123,7 +123,7 @@ export class BudgetOverviewPageObject {
     public async setCustomPercent(percent: string): Promise<void> {
         const input = queryRequired<HTMLInputElement>(
             this.root,
-            'input[data-testid="ratio-custom-input"]',
+            'input[data-testid="ratio-custom-input-0"]',
         );
 
         input.value = percent;
