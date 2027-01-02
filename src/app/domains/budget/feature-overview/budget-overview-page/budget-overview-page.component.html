@@ -1,0 +1,66 @@
+<section class="budget-page" aria-labelledby="budget-page-title">
+  <header class="budget-page__header">
+    <h1 id="budget-page-title" class="budget-page__title">Budżet</h1>
+    <p class="budget-page__subtitle">
+      Miesięczne dochody domowników i proporcja podziału kosztów wspólnych.
+    </p>
+  </header>
+
+  @switch (state().status) {
+    @case ('error') {
+      <div class="budget-page__error" role="alert">
+        <p class="budget-page__error-text">Nie udało się wczytać dochodów dla tego miesiąca.</p>
+        <button mat-stroked-button type="button" (click)="onRetryLoad()">Spróbuj ponownie</button>
+      </div>
+    }
+    @case ('success') {
+      @if (canCopyFromPreviousMonth()) {
+        <div class="budget-page__copy-banner">
+          <button
+            mat-stroked-button
+            type="button"
+            data-testid="copy-recurring-btn"
+            [disabled]="busy()"
+            (click)="onCopyFromPreviousMonth()"
+          >
+            <mat-icon aria-hidden="true">content_copy</mat-icon>
+            <span>Skopiuj stałe dochody z poprzedniego miesiąca</span>
+          </button>
+        </div>
+      }
+
+      @if (memberSummaries().length > 0) {
+        <app-ratio-summary-bar
+          [shares]="ratioSummaryShares()"
+          [isFallbackEqual]="ratio().isFallbackEqual"
+          [mode]="ratioMode()"
+          [disabled]="busy()"
+          (modeChange)="onRatioModeChange($event)"
+          (customSharesChange)="onCustomSharesChange($event)"
+        />
+
+        <div class="budget-page__grid">
+          @for (summary of memberSummaries(); track summary.member.id; let idx = $index) {
+            <app-income-card
+              [member]="summary.member"
+              [incomes]="summary.incomes"
+              [totalCents]="summary.totalCents"
+              [shareBasisPoints]="summary.shareBasisPoints"
+              [testIdPrefix]="'member' + (idx + 1)"
+              [disabled]="busy()"
+              (addIncome)="openAddIncome(summary.member)"
+              (editIncome)="openEditIncome(summary.member, $event)"
+              (deleteIncome)="onDeleteIncome($event)"
+              (toggleReceived)="onToggleReceived($event)"
+            />
+          }
+        </div>
+      }
+    }
+    @default {
+      <div class="budget-page__status">
+        <mat-spinner diameter="36" aria-label="Wczytywanie budżetu" />
+      </div>
+    }
+  }
+</section>

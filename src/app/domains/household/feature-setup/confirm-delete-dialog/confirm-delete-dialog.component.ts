@@ -9,8 +9,8 @@ import {
 } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { HouseholdDirectoryStore } from '@finances-app/shared/data/household-directory/household-directory.store';
+import { runMutationWithSnackbar } from '@finances-app/shared/util-feedback/run-mutation-with-snackbar/run-mutation-with-snackbar';
 import { DeleteTarget } from '../household-setup.types';
-import { runMutationWithSnackbar } from '../run-mutation-with-snackbar/run-mutation-with-snackbar';
 
 @Component({
     selector: 'app-confirm-delete-dialog',

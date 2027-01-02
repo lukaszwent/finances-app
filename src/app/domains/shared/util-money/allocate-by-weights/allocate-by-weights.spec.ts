@@ -32,4 +32,12 @@ describe('allocateByWeights', () => {
         expect(() => allocateByWeights(100, [-1, 2])).toThrow();
         expect(() => allocateByWeights(10.5, [50, 50])).toThrow();
     });
+
+    it('supports arbitrary member counts while preserving exact cent totals', () => {
+        expect(allocateByWeights(100, [])).toEqual([]);
+        expect(allocateByWeights(100, [1])).toEqual([100]);
+        expect(allocateByWeights(100, [1, 1, 1])).toEqual([34, 33, 33]);
+        expect(allocateByWeights(10_000, [1, 1, 1])).toEqual([3_334, 3_333, 3_333]);
+        expect(allocateByWeights(101, [0, 0, 0])).toEqual([34, 34, 33]);
+    });
 });

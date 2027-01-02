@@ -1,0 +1,62 @@
+<section class="ratio-summary" aria-label="Proporcja podziału kosztów">
+  <div class="ratio-summary__header">
+    <h2 class="ratio-summary__title">Proporcja podziału kosztów</h2>
+    <mat-button-toggle-group
+      class="ratio-summary__mode-toggle"
+      aria-label="Tryb obliczania proporcji"
+      hideSingleSelectionIndicator
+      [value]="mode()"
+      [disabled]="disabled()"
+      (change)="onModeChange($event.value)"
+    >
+      <mat-button-toggle value="BY_INCOME" data-testid="ratio-mode-by-income">
+        Według dochodu
+      </mat-button-toggle>
+      <mat-button-toggle value="CUSTOM" data-testid="ratio-mode-custom"> Własny </mat-button-toggle>
+    </mat-button-toggle-group>
+  </div>
+
+  <div class="ratio-summary__labels">
+    @for (entry of shareViews(); track entry.memberId) {
+      <span class="ratio-summary__member" [attr.data-testid]="'ratio-member-label-' + entry.index">
+        <span
+          class="ratio-summary__dot"
+          [style.background-color]="entry.colorHex"
+          aria-hidden="true"
+        ></span>
+        <span class="ratio-summary__name">{{ entry.name }}</span>
+        <strong
+          class="ratio-summary__percent"
+          [attr.data-testid]="'ratio-member-percent-' + entry.index"
+        >
+          {{ entry.percentLabel }}
+        </strong>
+      </span>
+    }
+  </div>
+
+  <div class="ratio-summary__bar" role="img" [attr.aria-label]="barAriaLabel()">
+    @for (entry of shareViews(); track entry.memberId) {
+      <div
+        class="ratio-summary__segment"
+        [style.flex-grow]="entry.shareBasisPoints"
+        [style.background-color]="entry.colorHex"
+      ></div>
+    }
+  </div>
+
+  @if (isFallbackEqual()) {
+    <p class="ratio-summary__notice" role="status" data-testid="ratio-fallback-notice">
+      <mat-icon class="ratio-summary__notice-icon" aria-hidden="true">info</mat-icon>
+      <span>Brak dochodów w tym miesiącu — domyślny równy podział</span>
+    </p>
+  }
+
+  @if (mode() === 'CUSTOM') {
+    <app-ratio-custom-controls
+      [shares]="shares()"
+      [disabled]="disabled()"
+      (customSharesChange)="customSharesChange.emit($event)"
+    />
+  }
+</section>

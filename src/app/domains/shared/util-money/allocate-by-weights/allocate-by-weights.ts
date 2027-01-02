@@ -1,63 +1,71 @@
 import { MoneyCents } from '../money.types';
 
-const EQUAL_SPLIT_RATIO = 0.5;
 const TIE_EPSILON = 1e-12;
 
 export function allocateByWeights(
     totalCents: MoneyCents,
     weights: readonly [number, number],
-): [MoneyCents, MoneyCents] {
+): [MoneyCents, MoneyCents];
+export function allocateByWeights(totalCents: MoneyCents, weights: readonly number[]): MoneyCents[];
+export function allocateByWeights(
+    totalCents: MoneyCents,
+    weights: readonly number[],
+): MoneyCents[] {
     if (!Number.isInteger(totalCents)) {
         throw new Error(`totalCents must be an integer, received ${totalCents}`);
     }
 
-    const [rawWeight1, rawWeight2] = weights;
-
-    if (
-        !Number.isFinite(rawWeight1) ||
-        !Number.isFinite(rawWeight2) ||
-        rawWeight1 < 0 ||
-        rawWeight2 < 0
-    ) {
-        throw new Error('Weights must be non-negative finite numbers');
+    if (weights.length === 0) {
+        return [];
     }
 
-    if (totalCents === 0) {
-        return [0, 0];
-    }
-
-    const weightSum: number = rawWeight1 + rawWeight2;
-    const w1: number = weightSum === 0 ? EQUAL_SPLIT_RATIO : rawWeight1 / weightSum;
-    const w2: number = weightSum === 0 ? EQUAL_SPLIT_RATIO : rawWeight2 / weightSum;
-    const sign: number = totalCents < 0 ? -1 : 1;
-    const absTotal: number = Math.abs(totalCents);
-    const exact1: number = absTotal * w1;
-    const exact2: number = absTotal * w2;
-    const floor1: number = Math.floor(exact1);
-    const floor2: number = Math.floor(exact2);
-    const remaining: number = absTotal - (floor1 + floor2);
-    let share1: number = floor1;
-    let share2: number = floor2;
-
-    if (remaining > 0) {
-        const rem1: number = exact1 - floor1;
-        const rem2: number = exact2 - floor2;
-
-        if (Math.abs(rem1 - rem2) <= TIE_EPSILON) {
-            if (w2 > w1) {
-                share2 += remaining;
-            } else {
-                share1 += remaining;
-            }
-        } else if (rem1 > rem2) {
-            share1 += remaining;
-        } else {
-            share2 += remaining;
+    for (const weight of weights) {
+        if (!Number.isFinite(weight) || weight < 0) {
+            throw new Error('Weights must be non-negative finite numbers');
         }
     }
 
-    const signed1: MoneyCents = share1 === 0 ? 0 : sign * share1;
-    const signed2: MoneyCents = share2 === 0 ? 0 : sign * share2;
+    if (totalCents === 0) {
+        return weights.map(() => 0);
+    }
 
-    return [signed1, signed2];
+    const weightSum = weights.reduce((sum, weight) => sum + weight, 0);
+    const normalizedWeights =
+        weightSum === 0
+            ? weights.map(() => 1 / weights.length)
+            : weights.map((weight) => weight / weightSum);
+    const sign = totalCents < 0 ? -1 : 1;
+    const absTotal = Math.abs(totalCents);
+    const parts = normalizedWeights.map((weight, index) => {
+        const exact = absTotal * weight;
+        const floor = Math.floor(exact);
+
+        return {
+            index,
+            weight,
+            share: floor,
+            remainder: exact - floor,
+        };
+    });
+    const remaining = absTotal - parts.reduce((sum, part) => sum + part.share, 0);
+
+    if (remaining > 0) {
+        const ranked = [...parts].sort((a, b) => {
+            if (Math.abs(a.remainder - b.remainder) > TIE_EPSILON) {
+                return b.remainder - a.remainder;
+            }
+
+            if (Math.abs(a.weight - b.weight) > TIE_EPSILON) {
+                return b.weight - a.weight;
+            }
+
+            return a.index - b.index;
+        });
+
+        for (let i = 0; i < remaining; i += 1) {
+            ranked[i % ranked.length].share += 1;
+        }
+    }
+
+    return parts.map((part) => (part.share === 0 ? 0 : sign * part.share));
 }

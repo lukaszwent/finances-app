@@ -11,6 +11,7 @@ import {
     PaymentDestination,
     PaymentDestinationKind,
 } from '@finances-app/shared/data/payment-destination.model';
+import { runMutationWithSnackbar } from '@finances-app/shared/util-feedback/run-mutation-with-snackbar/run-mutation-with-snackbar';
 import { CategoryManagerComponent } from '../../ui-category-manager/category-manager/category-manager.component';
 import { DestinationListComponent } from '../../ui-destination-list/destination-list/destination-list.component';
 import { MemberFormComponent } from '../../ui-member-form/member-form/member-form.component';
@@ -18,7 +19,6 @@ import { CategoryDialogComponent } from '../category-dialog/category-dialog.comp
 import { ConfirmDeleteDialogComponent } from '../confirm-delete-dialog/confirm-delete-dialog.component';
 import { DestinationDialogComponent } from '../destination-dialog/destination-dialog.component';
 import { CategoryDialogData, DeleteTarget, DestinationDialogData } from '../household-setup.types';
-import { runMutationWithSnackbar } from '../run-mutation-with-snackbar/run-mutation-with-snackbar';
 
 @Component({
     selector: 'app-household-setup-page',

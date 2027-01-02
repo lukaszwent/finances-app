@@ -1,0 +1,52 @@
+<section
+  class="income-card"
+  [attr.aria-label]="'Dochody: ' + member().name"
+  [attr.data-testid]="'income-card-' + testIdPrefix()"
+>
+  <header class="income-card__header">
+    <div class="income-card__identity">
+      <span
+        class="income-card__dot"
+        [style.background-color]="member().colorHex"
+        aria-hidden="true"
+      ></span>
+      <h3 class="income-card__name">{{ member().name }}</h3>
+      <span class="income-card__share">{{ sharePercentLabel() }}</span>
+    </div>
+    <div class="income-card__total" [attr.data-testid]="'income-total-' + testIdPrefix()">
+      <app-money-display [amountCents]="totalCents()" tone="positive" />
+    </div>
+  </header>
+
+  @if (incomes().length === 0) {
+    <p class="income-card__empty">Brak dodanych dochodów w tym miesiącu.</p>
+  } @else {
+    <ul class="income-card__list">
+      @for (income of incomes(); track income.id) {
+        <li class="income-card__list-item">
+          <app-income-item-row
+            [income]="income"
+            [disabled]="disabled()"
+            (edit)="editIncome.emit($event)"
+            (delete)="deleteIncome.emit($event)"
+            (toggleReceived)="toggleReceived.emit($event)"
+          />
+        </li>
+      }
+    </ul>
+  }
+
+  <footer class="income-card__footer">
+    <button
+      mat-stroked-button
+      type="button"
+      class="income-card__add-btn"
+      [disabled]="disabled()"
+      [attr.data-testid]="'add-income-' + testIdPrefix()"
+      (click)="addIncome.emit()"
+    >
+      <mat-icon aria-hidden="true">add</mat-icon>
+      <span>Dodaj dochód</span>
+    </button>
+  </footer>
+</section>

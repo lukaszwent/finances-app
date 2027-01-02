@@ -17,6 +17,8 @@ import { BehaviorSubject } from 'rxjs';
 import { afterEach, describe, expect, it, Mock, vi } from 'vitest';
 import { App } from './app';
 import { routes } from './app.routes';
+import { BudgetIncomeRepository } from './domains/budget/data/budget-income.repository';
+import { FakeBudgetIncomeRepository } from './domains/budget/data/budget-income/budget-income-repository.fake';
 
 describe('App', () => {
     afterEach(() => {
@@ -49,6 +51,7 @@ describe('App', () => {
                 },
                 { provide: CURRENT_DATE_PROVIDER, useValue: () => new Date(2026, 11, 17) },
                 { provide: HouseholdDirectoryRepository, useValue: householdRepo },
+                { provide: BudgetIncomeRepository, useValue: new FakeBudgetIncomeRepository() },
                 {
                     provide: STORAGE_MANAGER,
                     useValue: {

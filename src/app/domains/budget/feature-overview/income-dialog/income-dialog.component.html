@@ -1,0 +1,13 @@
+<h2 mat-dialog-title>
+  {{ data.income ? 'Edytuj dochód' : 'Nowy dochód' }} — {{ data.memberName }}
+</h2>
+<mat-dialog-content>
+  <app-income-form
+    [income]="data.income"
+    [memberId]="data.memberId"
+    [yearMonth]="data.yearMonth"
+    [saving]="saving()"
+    (submitted)="onSubmit($event)"
+    (cancelled)="close()"
+  />
+</mat-dialog-content>
