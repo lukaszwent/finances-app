@@ -1,0 +1,125 @@
+<section
+  class="member-column"
+  [attr.data-testid]="testId()"
+  [attr.aria-label]="member().name + ' płaci'"
+>
+  <header class="member-column__header">
+    <span
+      class="member-column__dot"
+      [style.background-color]="member().colorHex"
+      aria-hidden="true"
+    ></span>
+    <h3 class="member-column__title">{{ member().name }} płaci</h3>
+  </header>
+
+  <ul class="member-column__list">
+    @for (bill of allocation().bills; track bill.obligationId) {
+      <li class="member-column__item" [class.member-column__item--skipped]="bill.isSkipped">
+        <div class="member-column__item-info">
+          <span class="member-column__item-title">
+            @if (bill.isPinned) {
+              <mat-icon class="member-column__pin-icon" aria-label="Przypisane ręcznie" role="img">
+                push_pin
+              </mat-icon>
+            }
+            <span class="member-column__item-name">{{ bill.name }}</span>
+          </span>
+          @if (bill.isEstimated || bill.isSkipped) {
+            <span class="member-column__badges">
+              @if (bill.isEstimated) {
+                <span class="member-column__badge">Szacunek</span>
+              }
+              @if (bill.isSkipped) {
+                <span class="member-column__badge">Pominięty</span>
+              }
+            </span>
+          }
+        </div>
+
+        <app-money-display
+          class="member-column__item-amount"
+          [amountCents]="bill.effectiveAmountCents"
+          [estimated]="bill.isEstimated"
+        />
+
+        <button
+          mat-icon-button
+          type="button"
+          class="member-column__action-btn"
+          [matMenuTriggerFor]="billMenu"
+          [attr.data-testid]="'bill-actions-' + bill.obligationId"
+          [attr.aria-label]="'Zmień przypisanie: ' + bill.name"
+        >
+          <mat-icon aria-hidden="true">more_vert</mat-icon>
+        </button>
+
+        <mat-menu #billMenu="matMenu">
+          @for (target of otherMembers(); track target.id) {
+            <button
+              mat-menu-item
+              type="button"
+              [attr.data-testid]="'reassign-member-' + target.id + '-' + bill.obligationId"
+              (click)="onPinToMember(bill.obligationId, target.id)"
+            >
+              <mat-icon aria-hidden="true">person</mat-icon>
+              <span>Przenieś do: {{ target.name }}</span>
+            </button>
+          }
+          <button
+            mat-menu-item
+            type="button"
+            [attr.data-testid]="'reassign-joint-' + bill.obligationId"
+            (click)="moveToJoint.emit(bill.obligationId)"
+          >
+            <mat-icon aria-hidden="true">account_balance</mat-icon>
+            <span>Przenieś na konto wspólne</span>
+          </button>
+          @if (bill.payerMode !== 'AUTO') {
+            <button
+              mat-menu-item
+              type="button"
+              [attr.data-testid]="'reassign-auto-' + bill.obligationId"
+              (click)="resetToAuto.emit(bill.obligationId)"
+            >
+              <mat-icon aria-hidden="true">auto_awesome</mat-icon>
+              <span>Ustaw automatycznie</span>
+            </button>
+          }
+        </mat-menu>
+      </li>
+    } @empty {
+      <li class="member-column__empty">Brak bezpośrednich rachunków</li>
+    }
+  </ul>
+
+  <div class="member-column__summary">
+    <div class="member-column__summary-row">
+      <span class="member-column__summary-label">Wpłata na konto wspólne</span>
+      <app-money-display [amountCents]="allocation().jointDepositCents" />
+    </div>
+
+    @for (notice of transferNotices(); track notice.kind + '-' + notice.counterpartId) {
+      <div
+        class="member-column__transfer"
+        [class.member-column__transfer--outgoing]="notice.kind === 'outgoing'"
+        [class.member-column__transfer--incoming]="notice.kind === 'incoming'"
+        [attr.data-testid]="
+          notice.kind === 'outgoing' ? 'balancing-transfer' : 'balancing-transfer-incoming'
+        "
+      >
+        @if (notice.kind === 'outgoing') {
+          <span>Przelew wyrównawczy do: {{ notice.counterpartName }}</span>
+          <app-money-display [amountCents]="notice.amountCents" tone="negative" />
+        } @else {
+          <span>Otrzymasz od: {{ notice.counterpartName }}</span>
+          <app-money-display [amountCents]="notice.amountCents" tone="positive" />
+        }
+      </div>
+    }
+
+    <div class="member-column__total-row">
+      <span>Razem ({{ sharePercentLabel() }})</span>
+      <app-money-display [amountCents]="allocation().targetCents" />
+    </div>
+  </div>
+</section>

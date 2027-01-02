@@ -8,253 +8,299 @@ import {
     BalancingTransfer,
 } from '../allocation.types';
 
-const MAX_EXACT_AUTO_ITEMS = 18;
+const EXACT_SEARCH_STATE_LIMIT = 262_144;
 
-interface AutoAssignmentResult {
-    member1Bills: AllocatedBill[];
-    member2Bills: AllocatedBill[];
-    member1AutoCents: MoneyCents;
-    member2AutoCents: MoneyCents;
-    usedGreedyFallback: boolean;
+interface ClassifiedBill {
+    bill: AllocatedBill;
+    amount: MoneyCents;
 }
 
-function normalizeZero(cents: MoneyCents): MoneyCents {
-    return cents === 0 ? 0 : cents;
-}
+export function allocateMonthlyObligations(input: AllocationInput): AllocationPlan {
+    const memberCount = input.members.length;
+    const memberIndexById = new Map(input.members.map((member, index) => [member.memberId, index]));
+    const jointBills: AllocatedBill[] = [];
+    const memberBills: AllocatedBill[][] = input.members.map(() => []);
+    const pinnedDirectCents = input.members.map(() => 0);
+    const autoItems: ClassifiedBill[] = [];
+    let jointPoolTotalCents = 0;
+    let totalCostCents = 0;
 
-function toAllocatedBill(item: AllocationObligationItem, isPinned: boolean): AllocatedBill {
-    const isSkipped = item.amountStatus === 'SKIPPED_CYCLE';
-    const rawAmount = isSkipped ? 0 : (item.actualAmountCents ?? item.plannedAmountCents);
+    for (const obligation of input.obligations) {
+        const effectiveAmount = resolveEffectiveAmount(obligation);
+        const isSkipped = obligation.amountStatus === 'SKIPPED_CYCLE';
+        const isEstimated = obligation.amountStatus === 'ESTIMATED';
+
+        totalCostCents += effectiveAmount;
+
+        if (obligation.kind === 'JOINT_POOL' || obligation.payerMode === 'JOINT_ACCOUNT') {
+            jointPoolTotalCents += effectiveAmount;
+            jointBills.push(
+                toAllocatedBill(obligation, effectiveAmount, false, isEstimated, isSkipped),
+            );
+            continue;
+        }
+
+        const pinnedIndex =
+            obligation.payerMode === 'PINNED_MEMBER' && obligation.assignedMemberId !== null
+                ? memberIndexById.get(obligation.assignedMemberId)
+                : undefined;
+
+        if (pinnedIndex !== undefined) {
+            pinnedDirectCents[pinnedIndex] += effectiveAmount;
+            memberBills[pinnedIndex].push(
+                toAllocatedBill(obligation, effectiveAmount, true, isEstimated, isSkipped),
+            );
+            continue;
+        }
+
+        if (memberCount === 0) {
+            jointPoolTotalCents += effectiveAmount;
+            jointBills.push(
+                toAllocatedBill(obligation, effectiveAmount, false, isEstimated, isSkipped),
+            );
+            continue;
+        }
+
+        autoItems.push({
+            bill: toAllocatedBill(obligation, effectiveAmount, false, isEstimated, isSkipped),
+            amount: effectiveAmount,
+        });
+    }
+
+    const targets = allocateByWeights(
+        totalCostCents,
+        input.members.map((member) => member.weight),
+    );
+    const directCents = [...pinnedDirectCents];
+    const autoAssignments = assignAutoBills(autoItems, targets, directCents, memberCount);
+
+    for (let i = 0; i < autoItems.length; i += 1) {
+        const ownerIndex = autoAssignments.ownerIndexes[i];
+
+        directCents[ownerIndex] += autoItems[i].amount;
+        memberBills[ownerIndex].push(autoItems[i].bill);
+    }
+
+    const { jointDeposits, balancingTransfers } = settleMemberCashflows(
+        input.members.map((member) => member.memberId),
+        targets,
+        directCents,
+    );
 
     return {
-        obligationId: item.id,
-        name: item.name,
-        effectiveAmountCents: normalizeZero(rawAmount),
+        totalCostCents,
+        jointPoolTotalCents,
+        memberAllocations: input.members.map((member, index) => ({
+            memberId: member.memberId,
+            targetCents: targets[index],
+            directCents: directCents[index],
+            jointDepositCents: jointDeposits[index],
+            bills: memberBills[index],
+        })),
+        jointBills,
+        balancingTransfers,
+        usedGreedyFallback: autoAssignments.usedGreedyFallback,
+    };
+}
+
+function resolveEffectiveAmount(obligation: AllocationObligationItem): MoneyCents {
+    if (obligation.amountStatus === 'SKIPPED_CYCLE') {
+        return 0;
+    }
+
+    return obligation.actualAmountCents ?? obligation.plannedAmountCents;
+}
+
+function toAllocatedBill(
+    obligation: AllocationObligationItem,
+    effectiveAmountCents: MoneyCents,
+    isPinned: boolean,
+    isEstimated: boolean,
+    isSkipped: boolean,
+): AllocatedBill {
+    return {
+        obligationId: obligation.id,
+        name: obligation.name,
+        effectiveAmountCents,
         isPinned,
-        isEstimated: item.amountStatus === 'ESTIMATED',
+        isEstimated,
         isSkipped,
-        payerMode: item.payerMode,
+        payerMode: obligation.payerMode,
     };
 }
 
-function assignAutoExact(
-    autoBills: readonly AllocatedBill[],
-    pinned1Cents: MoneyCents,
-    pinned2Cents: MoneyCents,
-    autoTotalCents: MoneyCents,
-    target1Cents: MoneyCents,
-    target2Cents: MoneyCents,
-): AutoAssignmentResult {
-    const count = autoBills.length;
-    const totalMasks = 1 << count;
-    let bestMask = 0;
-    let bestOvershoot = Number.POSITIVE_INFINITY;
-    let bestBufferDiff = Number.POSITIVE_INFINITY;
-    let bestAuto1Cents = 0;
-
-    for (let mask = 0; mask < totalMasks; mask++) {
-        let auto1Cents = 0;
-
-        for (let i = 0; i < count; i++) {
-            if ((mask & (1 << i)) !== 0) {
-                auto1Cents += autoBills[i].effectiveAmountCents;
-            }
-        }
-
-        const auto2Cents = autoTotalCents - auto1Cents;
-        const direct1Cents = pinned1Cents + auto1Cents;
-        const direct2Cents = pinned2Cents + auto2Cents;
-        const overshoot =
-            Math.max(0, direct1Cents - target1Cents) + Math.max(0, direct2Cents - target2Cents);
-        const bufferDiff = Math.abs(target1Cents - direct1Cents - (target2Cents - direct2Cents));
-
-        if (
-            overshoot < bestOvershoot ||
-            (overshoot === bestOvershoot && bufferDiff < bestBufferDiff)
-        ) {
-            bestOvershoot = overshoot;
-            bestBufferDiff = bufferDiff;
-            bestMask = mask;
-            bestAuto1Cents = auto1Cents;
-        }
+function assignAutoBills(
+    autoItems: readonly ClassifiedBill[],
+    targets: readonly MoneyCents[],
+    pinnedDirectCents: readonly MoneyCents[],
+    memberCount: number,
+): { ownerIndexes: number[]; usedGreedyFallback: boolean } {
+    if (autoItems.length === 0 || memberCount === 0) {
+        return { ownerIndexes: [], usedGreedyFallback: false };
     }
 
-    const member1Bills: AllocatedBill[] = [];
-    const member2Bills: AllocatedBill[] = [];
+    if (memberCount === 1) {
+        return {
+            ownerIndexes: autoItems.map(() => 0),
+            usedGreedyFallback: false,
+        };
+    }
 
-    for (let i = 0; i < count; i++) {
-        if ((bestMask & (1 << i)) !== 0) {
-            member1Bills.push(autoBills[i]);
-        } else {
-            member2Bills.push(autoBills[i]);
-        }
+    const canSearchExactly = Math.pow(memberCount, autoItems.length) <= EXACT_SEARCH_STATE_LIMIT;
+
+    if (canSearchExactly) {
+        return {
+            ownerIndexes: findExactAssignment(autoItems, targets, pinnedDirectCents, memberCount),
+            usedGreedyFallback: false,
+        };
     }
 
     return {
-        member1Bills,
-        member2Bills,
-        member1AutoCents: normalizeZero(bestAuto1Cents),
-        member2AutoCents: normalizeZero(autoTotalCents - bestAuto1Cents),
-        usedGreedyFallback: false,
-    };
-}
-
-function assignAutoGreedy(
-    autoBills: readonly AllocatedBill[],
-    pinned1Cents: MoneyCents,
-    pinned2Cents: MoneyCents,
-    target1Cents: MoneyCents,
-    target2Cents: MoneyCents,
-): AutoAssignmentResult {
-    const indexed = autoBills.map((bill, index) => ({ bill, index }));
-
-    indexed.sort((a, b) => {
-        if (b.bill.effectiveAmountCents !== a.bill.effectiveAmountCents) {
-            return b.bill.effectiveAmountCents - a.bill.effectiveAmountCents;
-        }
-
-        return a.index - b.index;
-    });
-
-    const assignedToMember1 = new Array<boolean>(autoBills.length).fill(false);
-    let direct1Cents = pinned1Cents;
-    let direct2Cents = pinned2Cents;
-
-    for (const entry of indexed) {
-        const headroom1 = target1Cents - direct1Cents;
-        const headroom2 = target2Cents - direct2Cents;
-
-        if (headroom1 >= headroom2) {
-            assignedToMember1[entry.index] = true;
-            direct1Cents += entry.bill.effectiveAmountCents;
-        } else {
-            direct2Cents += entry.bill.effectiveAmountCents;
-        }
-    }
-
-    const member1Bills: AllocatedBill[] = [];
-    const member2Bills: AllocatedBill[] = [];
-
-    for (let i = 0; i < autoBills.length; i++) {
-        if (assignedToMember1[i]) {
-            member1Bills.push(autoBills[i]);
-        } else {
-            member2Bills.push(autoBills[i]);
-        }
-    }
-
-    return {
-        member1Bills,
-        member2Bills,
-        member1AutoCents: normalizeZero(direct1Cents - pinned1Cents),
-        member2AutoCents: normalizeZero(direct2Cents - pinned2Cents),
+        ownerIndexes: findGreedyAssignment(autoItems, targets, pinnedDirectCents),
         usedGreedyFallback: true,
     };
 }
 
-export function allocateMonthlyObligations(input: AllocationInput): AllocationPlan {
-    const { member1Id, member2Id, weights, obligations } = input;
-    const jointBills: AllocatedBill[] = [];
-    const member1PinnedBills: AllocatedBill[] = [];
-    const member2PinnedBills: AllocatedBill[] = [];
-    const autoBills: AllocatedBill[] = [];
-    let jointPoolTotalCents = 0;
-    let pinned1Cents = 0;
-    let pinned2Cents = 0;
-    let autoTotalCents = 0;
+function findExactAssignment(
+    autoItems: readonly ClassifiedBill[],
+    targets: readonly MoneyCents[],
+    pinnedDirectCents: readonly MoneyCents[],
+    memberCount: number,
+): number[] {
+    const runningDirect = [...pinnedDirectCents];
+    const currentOwners = new Array<number>(autoItems.length).fill(0);
+    let bestOwners = new Array<number>(autoItems.length).fill(0);
+    let bestOvershoot = Number.POSITIVE_INFINITY;
+    let bestBufferSpread = Number.POSITIVE_INFINITY;
 
-    for (const item of obligations) {
-        if (item.kind === 'JOINT_POOL' || item.payerMode === 'JOINT_ACCOUNT') {
-            const bill = toAllocatedBill(item, false);
+    const search = (itemIndex: number): void => {
+        if (itemIndex === autoItems.length) {
+            let overshoot = 0;
+            let minBuffer = Number.POSITIVE_INFINITY;
+            let maxBuffer = Number.NEGATIVE_INFINITY;
 
-            jointBills.push(bill);
-            jointPoolTotalCents += bill.effectiveAmountCents;
-            continue;
+            for (let m = 0; m < memberCount; m += 1) {
+                const diff = targets[m] - runningDirect[m];
+
+                if (diff < 0) {
+                    overshoot += -diff;
+                }
+
+                if (diff < minBuffer) {
+                    minBuffer = diff;
+                }
+
+                if (diff > maxBuffer) {
+                    maxBuffer = diff;
+                }
+            }
+
+            const spread = maxBuffer - minBuffer;
+
+            if (
+                overshoot < bestOvershoot ||
+                (overshoot === bestOvershoot && spread < bestBufferSpread)
+            ) {
+                bestOvershoot = overshoot;
+                bestBufferSpread = spread;
+                bestOwners = [...currentOwners];
+            }
+
+            return;
         }
 
-        if (item.payerMode === 'PINNED_MEMBER' && item.assignedMemberId === member1Id) {
-            const bill = toAllocatedBill(item, true);
+        const amount = autoItems[itemIndex].amount;
 
-            member1PinnedBills.push(bill);
-            pinned1Cents += bill.effectiveAmountCents;
-            continue;
+        for (let m = 0; m < memberCount; m += 1) {
+            currentOwners[itemIndex] = m;
+            runningDirect[m] += amount;
+            search(itemIndex + 1);
+            runningDirect[m] -= amount;
         }
-
-        if (item.payerMode === 'PINNED_MEMBER' && item.assignedMemberId === member2Id) {
-            const bill = toAllocatedBill(item, true);
-
-            member2PinnedBills.push(bill);
-            pinned2Cents += bill.effectiveAmountCents;
-            continue;
-        }
-
-        const bill = toAllocatedBill(item, false);
-
-        autoBills.push(bill);
-        autoTotalCents += bill.effectiveAmountCents;
-    }
-
-    const totalCostCents = normalizeZero(
-        jointPoolTotalCents + pinned1Cents + pinned2Cents + autoTotalCents,
-    );
-    const [member1TargetCents, member2TargetCents] = allocateByWeights(totalCostCents, weights);
-    const autoResult =
-        autoBills.length > MAX_EXACT_AUTO_ITEMS
-            ? assignAutoGreedy(
-                  autoBills,
-                  pinned1Cents,
-                  pinned2Cents,
-                  member1TargetCents,
-                  member2TargetCents,
-              )
-            : assignAutoExact(
-                  autoBills,
-                  pinned1Cents,
-                  pinned2Cents,
-                  autoTotalCents,
-                  member1TargetCents,
-                  member2TargetCents,
-              );
-    const member1DirectCents = normalizeZero(pinned1Cents + autoResult.member1AutoCents);
-    const member2DirectCents = normalizeZero(pinned2Cents + autoResult.member2AutoCents);
-    let member1JointDepositCents: MoneyCents;
-    let member2JointDepositCents: MoneyCents;
-    let balancingTransfer: BalancingTransfer | null = null;
-
-    if (member1DirectCents > member1TargetCents) {
-        member1JointDepositCents = 0;
-        member2JointDepositCents = normalizeZero(jointPoolTotalCents);
-        balancingTransfer = {
-            fromMemberId: member2Id,
-            toMemberId: member1Id,
-            amountCents: member1DirectCents - member1TargetCents,
-        };
-    } else if (member2DirectCents > member2TargetCents) {
-        member1JointDepositCents = normalizeZero(jointPoolTotalCents);
-        member2JointDepositCents = 0;
-        balancingTransfer = {
-            fromMemberId: member1Id,
-            toMemberId: member2Id,
-            amountCents: member2DirectCents - member2TargetCents,
-        };
-    } else {
-        member1JointDepositCents = normalizeZero(member1TargetCents - member1DirectCents);
-        member2JointDepositCents = normalizeZero(member2TargetCents - member2DirectCents);
-    }
-
-    return {
-        totalCostCents,
-        jointPoolTotalCents: normalizeZero(jointPoolTotalCents),
-        member1TargetCents,
-        member2TargetCents,
-        member1DirectCents,
-        member2DirectCents,
-        member1JointDepositCents,
-        member2JointDepositCents,
-        member1Bills: [...member1PinnedBills, ...autoResult.member1Bills],
-        member2Bills: [...member2PinnedBills, ...autoResult.member2Bills],
-        jointBills,
-        balancingTransfer,
-        usedGreedyFallback: autoResult.usedGreedyFallback,
     };
+
+    search(0);
+
+    return bestOwners;
+}
+
+function findGreedyAssignment(
+    autoItems: readonly ClassifiedBill[],
+    targets: readonly MoneyCents[],
+    pinnedDirectCents: readonly MoneyCents[],
+): number[] {
+    const runningDirect = [...pinnedDirectCents];
+    const ownerIndexes = new Array<number>(autoItems.length).fill(0);
+    const orderedIndexes = autoItems
+        .map((item, index) => ({ index, amount: item.amount }))
+        .sort((a, b) => b.amount - a.amount || a.index - b.index);
+
+    for (const entry of orderedIndexes) {
+        let bestMemberIndex = 0;
+        let bestHeadroom = Number.NEGATIVE_INFINITY;
+
+        for (let m = 0; m < targets.length; m += 1) {
+            const headroom = targets[m] - runningDirect[m];
+
+            if (headroom > bestHeadroom) {
+                bestHeadroom = headroom;
+                bestMemberIndex = m;
+            }
+        }
+
+        ownerIndexes[entry.index] = bestMemberIndex;
+        runningDirect[bestMemberIndex] += entry.amount;
+    }
+
+    return ownerIndexes;
+}
+
+function settleMemberCashflows(
+    memberIds: readonly string[],
+    targets: readonly MoneyCents[],
+    directCents: readonly MoneyCents[],
+): { jointDeposits: MoneyCents[]; balancingTransfers: BalancingTransfer[] } {
+    const jointDeposits = memberIds.map(() => 0);
+    const balancingTransfers: BalancingTransfer[] = [];
+    const creditors: { memberId: string; remaining: MoneyCents }[] = [];
+    const debtors: { index: number; memberId: string; remaining: MoneyCents }[] = [];
+
+    for (let i = 0; i < memberIds.length; i += 1) {
+        const balance = targets[i] - directCents[i];
+
+        if (balance < 0) {
+            creditors.push({ memberId: memberIds[i], remaining: -balance });
+        } else if (balance > 0) {
+            debtors.push({ index: i, memberId: memberIds[i], remaining: balance });
+        }
+    }
+
+    let debtorIdx = 0;
+
+    for (const creditor of creditors) {
+        while (creditor.remaining > 0 && debtorIdx < debtors.length) {
+            const debtor = debtors[debtorIdx];
+            const transferAmount = Math.min(creditor.remaining, debtor.remaining);
+
+            if (transferAmount > 0) {
+                balancingTransfers.push({
+                    fromMemberId: debtor.memberId,
+                    toMemberId: creditor.memberId,
+                    amountCents: transferAmount,
+                });
+                creditor.remaining -= transferAmount;
+                debtor.remaining -= transferAmount;
+            }
+
+            if (debtor.remaining === 0) {
+                debtorIdx += 1;
+            }
+        }
+    }
+
+    for (const debtor of debtors) {
+        jointDeposits[debtor.index] = debtor.remaining;
+    }
+
+    return { jointDeposits, balancingTransfers };
 }

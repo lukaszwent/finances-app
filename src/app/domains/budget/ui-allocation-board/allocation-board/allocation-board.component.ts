@@ -1,108 +1,77 @@
 import { Component, computed, input, output } from '@angular/core';
-import { MatIconButton } from '@angular/material/button';
-import { MatIcon } from '@angular/material/icon';
-import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
-import { MoneyDisplayComponent } from '@finances-app/shared/ui-money-display/money-display/money-display.component';
-import { formatSharePercent } from '../../util-allocation/allocation-format-helpers/allocation-format-helpers';
-import { AllocationPlan, BalancingTransfer } from '../../util-allocation/allocation.types';
+import { AllocationJointColumnComponent } from '../../ui-allocation-joint-column/allocation-joint-column/allocation-joint-column.component';
+import { AllocationMemberColumnComponent } from '../../ui-allocation-member-column/allocation-member-column/allocation-member-column.component';
+import { AllocationPlan, MemberAllocation } from '../../util-allocation/allocation.types';
 import {
-    MemberBoardColumn,
-    MemberBoardTransferNotice,
+    AllocationBoardMember,
+    AllocationBoardMemberRef,
+    JointMemberDeposit,
     PinToMemberEvent,
 } from '../allocation-board.types';
 
+interface MemberColumnEntry {
+    member: AllocationBoardMember;
+    otherMembers: readonly AllocationBoardMemberRef[];
+    allocation: MemberAllocation;
+}
+
 @Component({
     selector: 'app-allocation-board',
-    imports: [MatIcon, MatIconButton, MatMenu, MatMenuItem, MatMenuTrigger, MoneyDisplayComponent],
+    imports: [AllocationJointColumnComponent, AllocationMemberColumnComponent],
     templateUrl: './allocation-board.component.html',
     styleUrl: './allocation-board.component.scss',
 })
 export class AllocationBoardComponent {
     public readonly plan = input.required<AllocationPlan>();
-    public readonly member1Name = input.required<string>();
-    public readonly member1Id = input.required<string>();
-    public readonly member1Color = input.required<string>();
-    public readonly member1ShareBps = input.required<number>();
-    public readonly member2Name = input.required<string>();
-    public readonly member2Id = input.required<string>();
-    public readonly member2Color = input.required<string>();
-    public readonly member2ShareBps = input.required<number>();
+    public readonly members = input.required<readonly AllocationBoardMember[]>();
 
     public readonly pinToMember = output<PinToMemberEvent>();
     public readonly moveToJoint = output<string>();
     public readonly resetToAuto = output<string>();
 
-    protected readonly memberColumns = computed<readonly MemberBoardColumn[]>(() =>
+    protected readonly memberRefs = computed<readonly AllocationBoardMemberRef[]>(() =>
+        this.members().map((member) => ({ id: member.id, name: member.name })),
+    );
+    protected readonly memberColumns = computed<readonly MemberColumnEntry[]>(() =>
         this.buildMemberColumns(),
     );
+    protected readonly jointDeposits = computed<readonly JointMemberDeposit[]>(() =>
+        this.buildJointDeposits(),
+    );
 
-    protected onPinToMember(obligationId: string, memberId: string): void {
-        this.pinToMember.emit({ obligationId, memberId });
+    private buildMemberColumns(): readonly MemberColumnEntry[] {
+        const allocationByMemberId = new Map(
+            this.plan().memberAllocations.map((allocation) => [allocation.memberId, allocation]),
+        );
+        const allMembers = this.members();
+        const entries: MemberColumnEntry[] = [];
+
+        for (const member of allMembers) {
+            const allocation = allocationByMemberId.get(member.id);
+
+            if (!allocation) {
+                continue;
+            }
+
+            entries.push({
+                member,
+                otherMembers: allMembers
+                    .filter((candidate) => candidate.id !== member.id)
+                    .map((candidate) => ({ id: candidate.id, name: candidate.name })),
+                allocation,
+            });
+        }
+
+        return entries;
     }
 
-    private buildMemberColumns(): readonly MemberBoardColumn[] {
-        const currentPlan = this.plan();
-        const transfer = currentPlan.balancingTransfer;
-        const member1Id = this.member1Id();
-        const member1Name = this.member1Name();
-        const member2Id = this.member2Id();
-        const member2Name = this.member2Name();
+    private buildJointDeposits(): readonly JointMemberDeposit[] {
+        const memberNameById = new Map(this.members().map((member) => [member.id, member.name]));
 
-        return [
-            {
-                testId: 'column-member-1',
-                memberId: member1Id,
-                memberName: member1Name,
-                memberColor: this.member1Color(),
-                partnerId: member2Id,
-                partnerName: member2Name,
-                sharePercentLabel: formatSharePercent(this.member1ShareBps()),
-                bills: currentPlan.member1Bills,
-                jointDepositCents: currentPlan.member1JointDepositCents,
-                targetCents: currentPlan.member1TargetCents,
-                transferNotice: this.resolveTransferNotice(transfer, member1Id, member2Name),
-            },
-            {
-                testId: 'column-member-2',
-                memberId: member2Id,
-                memberName: member2Name,
-                memberColor: this.member2Color(),
-                partnerId: member1Id,
-                partnerName: member1Name,
-                sharePercentLabel: formatSharePercent(this.member2ShareBps()),
-                bills: currentPlan.member2Bills,
-                jointDepositCents: currentPlan.member2JointDepositCents,
-                targetCents: currentPlan.member2TargetCents,
-                transferNotice: this.resolveTransferNotice(transfer, member2Id, member1Name),
-            },
-        ];
-    }
-
-    private resolveTransferNotice(
-        transfer: BalancingTransfer | null,
-        memberId: string,
-        partnerName: string,
-    ): MemberBoardTransferNotice | null {
-        if (!transfer) {
-            return null;
-        }
-
-        if (transfer.fromMemberId === memberId) {
-            return {
-                kind: 'outgoing',
-                counterpartName: partnerName,
-                amountCents: transfer.amountCents,
-            };
-        }
-
-        if (transfer.toMemberId === memberId) {
-            return {
-                kind: 'incoming',
-                counterpartName: partnerName,
-                amountCents: transfer.amountCents,
-            };
-        }
-
-        return null;
+        return this.plan().memberAllocations.map((allocation) => ({
+            memberId: allocation.memberId,
+            memberName: memberNameById.get(allocation.memberId) ?? '',
+            amountCents: allocation.jointDepositCents,
+        }));
     }
 }

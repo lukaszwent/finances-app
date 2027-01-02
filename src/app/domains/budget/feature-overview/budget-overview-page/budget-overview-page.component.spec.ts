@@ -300,7 +300,7 @@ describe('BudgetOverviewPageComponent', () => {
 
         queryRequired<HTMLButtonElement>(
             document,
-            'button[data-testid="reassign-partner-bill-hoa"]',
+            `button[data-testid="reassign-member-${member2.id}-bill-hoa"]`,
         ).click();
         await flushComponentUi(fixture);
 

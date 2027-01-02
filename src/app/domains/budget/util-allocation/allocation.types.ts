@@ -1,10 +1,13 @@
 import { MoneyCents } from '@finances-app/shared/util-money/money.types';
 
 export type ObligationKind = 'FIXED_BILL' | 'VARIABLE_BILL' | 'JOINT_POOL';
-
 export type ObligationPayerMode = 'AUTO' | 'PINNED_MEMBER' | 'JOINT_ACCOUNT';
-
 export type ObligationAmountStatus = 'ESTIMATED' | 'CONFIRMED' | 'SKIPPED_CYCLE';
+
+export interface AllocationMemberInput {
+    memberId: string;
+    weight: number;
+}
 
 export interface AllocationObligationItem {
     id: string;
@@ -18,9 +21,7 @@ export interface AllocationObligationItem {
 }
 
 export interface AllocationInput {
-    member1Id: string;
-    member2Id: string;
-    weights: readonly [number, number];
+    members: readonly AllocationMemberInput[];
     obligations: readonly AllocationObligationItem[];
 }
 
@@ -34,6 +35,14 @@ export interface AllocatedBill {
     payerMode: ObligationPayerMode;
 }
 
+export interface MemberAllocation {
+    memberId: string;
+    targetCents: MoneyCents;
+    directCents: MoneyCents;
+    jointDepositCents: MoneyCents;
+    bills: readonly AllocatedBill[];
+}
+
 export interface BalancingTransfer {
     fromMemberId: string;
     toMemberId: string;
@@ -43,15 +52,8 @@ export interface BalancingTransfer {
 export interface AllocationPlan {
     totalCostCents: MoneyCents;
     jointPoolTotalCents: MoneyCents;
-    member1TargetCents: MoneyCents;
-    member2TargetCents: MoneyCents;
-    member1DirectCents: MoneyCents;
-    member2DirectCents: MoneyCents;
-    member1JointDepositCents: MoneyCents;
-    member2JointDepositCents: MoneyCents;
-    member1Bills: readonly AllocatedBill[];
-    member2Bills: readonly AllocatedBill[];
+    memberAllocations: readonly MemberAllocation[];
     jointBills: readonly AllocatedBill[];
-    balancingTransfer: BalancingTransfer | null;
+    balancingTransfers: readonly BalancingTransfer[];
     usedGreedyFallback: boolean;
 }

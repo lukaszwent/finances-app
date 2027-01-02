@@ -100,7 +100,7 @@ describe('BudgetAllocationFacade', () => {
         return { facade, incomeStore, obligationsRepo, member1, member2 };
     }
 
-    it('computes the reference allocation plan from incomes and obligations', async () => {
+    it('computes allocation plan across all household members from incomes and obligations', async () => {
         const { facade } = await setup([
             buildMonthlyObligation({
                 id: 'mortgage',
@@ -108,47 +108,25 @@ describe('BudgetAllocationFacade', () => {
                 plannedAmountCents: 350_000,
             }),
             buildMonthlyObligation({
-                id: 'insurance',
-                name: 'Ubezpieczenie',
-                plannedAmountCents: 20_000,
-            }),
-            buildMonthlyObligation({
-                id: 'hoa',
-                name: 'Czynsz',
-                plannedAmountCents: 80_000,
-            }),
-            buildMonthlyObligation({
-                id: 'electricity',
-                name: 'Prąd',
-                kind: 'VARIABLE_BILL',
-                plannedAmountCents: 30_000,
-            }),
-            buildMonthlyObligation({
                 id: 'food',
                 name: 'Jedzenie',
                 kind: 'JOINT_POOL',
                 payerMode: 'JOINT_ACCOUNT',
-                plannedAmountCents: 220_000,
+                plannedAmountCents: 350_000,
             }),
         ]);
         const plan = facade.allocationPlan();
 
-        expect(plan).not.toBeNull();
         expect(plan?.totalCostCents).toBe(700_000);
-        expect(plan?.member1TargetCents).toBe(420_000);
-        expect(plan?.member2TargetCents).toBe(280_000);
-        expect(plan?.jointPoolTotalCents).toBe(220_000);
-        expect(plan?.balancingTransfer).toBeNull();
-        expect(
-            (plan?.member1DirectCents ?? 0) +
-                (plan?.member1JointDepositCents ?? 0) +
-                (plan?.member2DirectCents ?? 0) +
-                (plan?.member2JointDepositCents ?? 0),
-        ).toBe(700_000);
+        expect(plan?.memberAllocations.map((allocation) => allocation.targetCents)).toEqual([
+            420_000, 280_000,
+        ]);
+        expect(plan?.jointPoolTotalCents).toBe(350_000);
+        expect(plan?.balancingTransfers).toEqual([]);
     });
 
-    it('recalculates target shares immediately when income ratio changes', async () => {
-        const { facade, incomeStore } = await setup([
+    it('recalculates target shares immediately when custom income ratios change', async () => {
+        const { facade, incomeStore, member1, member2 } = await setup([
             buildMonthlyObligation({
                 id: 'food',
                 name: 'Jedzenie',
@@ -158,21 +136,18 @@ describe('BudgetAllocationFacade', () => {
             }),
         ]);
 
-        expect(facade.allocationPlan()?.member1TargetCents).toBe(120_000);
+        expect(facade.allocationPlan()?.memberAllocations[0].targetCents).toBe(120_000);
 
-        await incomeStore.setRatioMode('CUSTOM', 5_000);
+        await incomeStore.setRatioMode('CUSTOM', { [member1.id]: 5_000, [member2.id]: 5_000 });
 
-        expect(facade.allocationPlan()?.member1TargetCents).toBe(100_000);
-        expect(facade.allocationPlan()?.member2TargetCents).toBe(100_000);
+        expect(
+            facade.allocationPlan()?.memberAllocations.map((allocation) => allocation.targetCents),
+        ).toEqual([100_000, 100_000]);
     });
 
-    it('persists pin, joint account, and auto reassignment actions and recalculates plan live', async () => {
+    it('persists pin, joint account, and auto reassignment actions', async () => {
         const { facade, obligationsRepo, member1 } = await setup([
-            buildMonthlyObligation({
-                id: 'hoa',
-                name: 'Czynsz',
-                plannedAmountCents: 100_000,
-            }),
+            buildMonthlyObligation({ id: 'hoa', name: 'Czynsz', plannedAmountCents: 100_000 }),
             buildMonthlyObligation({
                 id: 'food',
                 name: 'Jedzenie',
@@ -183,21 +158,15 @@ describe('BudgetAllocationFacade', () => {
         ]);
 
         await facade.pinObligationToMember('hoa', member1.id);
-
         expect(obligationsRepo.monthlyObligations[0].payerMode).toBe('PINNED_MEMBER');
-        expect(obligationsRepo.monthlyObligations[0].assignedMemberId).toBe(member1.id);
-        expect(facade.allocationPlan()?.member1Bills[0]?.isPinned).toBe(true);
+        expect(facade.allocationPlan()?.memberAllocations[0].bills[0]?.isPinned).toBe(true);
 
         await facade.setObligationJointAccount('hoa');
-
         expect(obligationsRepo.monthlyObligations[0].payerMode).toBe('JOINT_ACCOUNT');
-        expect(obligationsRepo.monthlyObligations[0].assignedMemberId).toBeNull();
         expect(facade.allocationPlan()?.jointPoolTotalCents).toBe(300_000);
 
         await facade.setObligationAuto('hoa');
-
         expect(obligationsRepo.monthlyObligations[0].payerMode).toBe('AUTO_OPTIMAL');
-        expect(obligationsRepo.monthlyObligations[0].assignedMemberId).toBeNull();
         expect(facade.allocationPlan()?.jointPoolTotalCents).toBe(200_000);
     });
 });

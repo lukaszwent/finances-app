@@ -1,24 +1,26 @@
 import { MoneyCents } from '@finances-app/shared/util-money/money.types';
-import { AllocatedBill } from '../util-allocation/allocation.types';
+
+export interface AllocationBoardMemberRef {
+    id: string;
+    name: string;
+}
+
+export interface AllocationBoardMember extends AllocationBoardMemberRef {
+    colorHex: string;
+    shareBasisPoints: number;
+}
 
 export interface MemberBoardTransferNotice {
     kind: 'outgoing' | 'incoming';
+    counterpartId: string;
     counterpartName: string;
     amountCents: MoneyCents;
 }
 
-export interface MemberBoardColumn {
-    testId: string;
+export interface JointMemberDeposit {
     memberId: string;
     memberName: string;
-    memberColor: string;
-    partnerId: string;
-    partnerName: string;
-    sharePercentLabel: string;
-    bills: readonly AllocatedBill[];
-    jointDepositCents: MoneyCents;
-    targetCents: MoneyCents;
-    transferNotice: MemberBoardTransferNotice | null;
+    amountCents: MoneyCents;
 }
 
 export interface PinToMemberEvent {

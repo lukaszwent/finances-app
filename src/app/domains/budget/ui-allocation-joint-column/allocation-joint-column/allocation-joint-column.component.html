@@ -1,0 +1,83 @@
+<section class="joint-column" data-testid="column-joint" aria-label="Konto wspólne — pula">
+  <header class="joint-column__header">
+    <mat-icon class="joint-column__header-icon" aria-hidden="true">account_balance</mat-icon>
+    <h3 class="joint-column__title">Konto wspólne — pula</h3>
+  </header>
+
+  <div class="joint-column__balance">
+    @for (deposit of deposits(); track deposit.memberId) {
+      <div class="joint-column__summary-row">
+        <span class="joint-column__summary-label">Wpłata {{ deposit.memberName }}</span>
+        <app-money-display [amountCents]="deposit.amountCents" />
+      </div>
+    }
+    <div class="joint-column__total-row">
+      <span>Suma puli</span>
+      <app-money-display [amountCents]="jointPoolTotalCents()" />
+    </div>
+  </div>
+
+  <ul class="joint-column__list">
+    @for (bill of jointBills(); track bill.obligationId) {
+      <li class="joint-column__item" [class.joint-column__item--skipped]="bill.isSkipped">
+        <div class="joint-column__item-info">
+          <span class="joint-column__item-name">{{ bill.name }}</span>
+          @if (bill.isEstimated || bill.isSkipped) {
+            <span class="joint-column__badges">
+              @if (bill.isEstimated) {
+                <span class="joint-column__badge">Szacunek</span>
+              }
+              @if (bill.isSkipped) {
+                <span class="joint-column__badge">Pominięty</span>
+              }
+            </span>
+          }
+        </div>
+
+        <app-money-display
+          class="joint-column__item-amount"
+          [amountCents]="bill.effectiveAmountCents"
+          [estimated]="bill.isEstimated"
+        />
+
+        <button
+          mat-icon-button
+          type="button"
+          class="joint-column__action-btn"
+          [matMenuTriggerFor]="jointBillMenu"
+          [attr.data-testid]="'bill-actions-' + bill.obligationId"
+          [attr.aria-label]="'Zmień przypisanie: ' + bill.name"
+        >
+          <mat-icon aria-hidden="true">more_vert</mat-icon>
+        </button>
+
+        <mat-menu #jointBillMenu="matMenu">
+          @for (target of members(); track target.id) {
+            <button
+              mat-menu-item
+              type="button"
+              [attr.data-testid]="'reassign-member-' + target.id + '-' + bill.obligationId"
+              (click)="onPinToMember(bill.obligationId, target.id)"
+            >
+              <mat-icon aria-hidden="true">person</mat-icon>
+              <span>Przenieś do: {{ target.name }}</span>
+            </button>
+          }
+          @if (bill.payerMode !== 'AUTO') {
+            <button
+              mat-menu-item
+              type="button"
+              [attr.data-testid]="'reassign-auto-' + bill.obligationId"
+              (click)="resetToAuto.emit(bill.obligationId)"
+            >
+              <mat-icon aria-hidden="true">auto_awesome</mat-icon>
+              <span>Ustaw automatycznie</span>
+            </button>
+          }
+        </mat-menu>
+      </li>
+    } @empty {
+      <li class="joint-column__empty">Brak rachunków i puli na koncie wspólnym</li>
+    }
+  </ul>
+</section>

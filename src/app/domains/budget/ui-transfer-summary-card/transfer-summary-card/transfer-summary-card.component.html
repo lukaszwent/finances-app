@@ -16,7 +16,7 @@
     }
     @case ('plan') {
       <ul class="transfer-summary__list">
-        @for (line of [state.member1, state.member2]; track line.name) {
+        @for (line of state.members; track line.memberId) {
           <li class="transfer-summary__line">
             <strong>{{ line.name }}</strong>
             @if (line.billNamesLabel && line.depositCents > 0) {
@@ -36,7 +36,7 @@
         }
       </ul>
 
-      @if (state.transfer; as transfer) {
+      @for (transfer of state.transfers; track transfer.fromMemberId + '-' + transfer.toMemberId) {
         <p
           class="transfer-summary__transfer"
           role="status"

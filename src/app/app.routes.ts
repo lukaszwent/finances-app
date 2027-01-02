@@ -32,7 +32,7 @@ export const routes: Routes = [
             {
                 path: 'budget',
                 title: 'Budżet — Finanse',
-                canActivate: [budgetIncomePreloadGuard],
+                canActivate: [budgetIncomePreloadGuard, obligationsPreloadGuard],
                 loadComponent: () =>
                     import('./domains/budget/feature-overview/budget-overview-page/budget-overview-page.component').then(
                         (m) => m.BudgetOverviewPageComponent,

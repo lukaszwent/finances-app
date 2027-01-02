@@ -67,6 +67,41 @@
             />
           }
         </div>
+
+        <section class="budget-page__allocation" aria-labelledby="budget-allocation-title">
+          <h2 id="budget-allocation-title" class="budget-page__section-title">Podział kosztów</h2>
+
+          @switch (obligationsState().status) {
+            @case ('error') {
+              <div class="budget-page__error" role="alert">
+                <p class="budget-page__error-text">
+                  Nie udało się wczytać zobowiązań dla tego miesiąca.
+                </p>
+                <button mat-stroked-button type="button" (click)="onRetryObligations()">
+                  Spróbuj ponownie
+                </button>
+              </div>
+            }
+            @case ('success') {
+              @if (allocationPlan(); as plan) {
+                <app-transfer-summary-card [plan]="plan" [members]="transferSummaryMembers()" />
+
+                <app-allocation-board
+                  [plan]="plan"
+                  [members]="allocationBoardMembers()"
+                  (pinToMember)="onPinToMember($event)"
+                  (moveToJoint)="onMoveToJoint($event)"
+                  (resetToAuto)="onResetToAuto($event)"
+                />
+              }
+            }
+            @default {
+              <div class="budget-page__status">
+                <mat-spinner diameter="32" aria-label="Wczytywanie podziału kosztów" />
+              </div>
+            }
+          }
+        </section>
       }
     }
     @default {

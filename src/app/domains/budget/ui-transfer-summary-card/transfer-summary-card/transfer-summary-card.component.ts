@@ -4,7 +4,12 @@ import { MoneyDisplayComponent } from '@finances-app/shared/ui-money-display/mon
 import { MoneyCents } from '@finances-app/shared/util-money/money.types';
 import { formatPolishList } from '../../util-allocation/allocation-format-helpers/allocation-format-helpers';
 import { AllocatedBill, AllocationPlan } from '../../util-allocation/allocation.types';
-import { MemberSummaryLine, TransferSummaryState } from '../transfer-summary-card.types';
+import {
+    MemberSummaryLine,
+    TransferSummaryLine,
+    TransferSummaryMember,
+    TransferSummaryState,
+} from '../transfer-summary-card.types';
 
 @Component({
     selector: 'app-transfer-summary-card',
@@ -14,17 +19,16 @@ import { MemberSummaryLine, TransferSummaryState } from '../transfer-summary-car
 })
 export class TransferSummaryCardComponent {
     public readonly plan = input.required<AllocationPlan>();
-    public readonly member1Name = input.required<string>();
-    public readonly member2Name = input.required<string>();
+    public readonly members = input.required<readonly TransferSummaryMember[]>();
 
     protected readonly summaryState = computed(() => this.buildSummaryState());
 
     private buildSummaryState(): TransferSummaryState {
         const currentPlan = this.plan();
-        const hasAnyObligation =
-            currentPlan.member1Bills.length > 0 ||
-            currentPlan.member2Bills.length > 0 ||
-            currentPlan.jointBills.length > 0;
+        const hasMemberBills = currentPlan.memberAllocations.some(
+            (allocation) => allocation.bills.length > 0,
+        );
+        const hasAnyObligation = hasMemberBills || currentPlan.jointBills.length > 0;
 
         if (!hasAnyObligation && currentPlan.totalCostCents === 0) {
             return { kind: 'empty' };
@@ -34,32 +38,30 @@ export class TransferSummaryCardComponent {
             return { kind: 'skipped' };
         }
 
-        const name1 = this.member1Name();
-        const name2 = this.member2Name();
-        const member1 = this.buildMemberLine(
-            name1,
-            currentPlan.member1Bills,
-            currentPlan.member1JointDepositCents,
+        const memberNameById = new Map(this.members().map((member) => [member.id, member.name]));
+        const memberLines = currentPlan.memberAllocations.map((allocation) =>
+            this.buildMemberLine(
+                allocation.memberId,
+                memberNameById.get(allocation.memberId) ?? '',
+                allocation.bills,
+                allocation.jointDepositCents,
+            ),
         );
-        const member2 = this.buildMemberLine(
-            name2,
-            currentPlan.member2Bills,
-            currentPlan.member2JointDepositCents,
+        const transfers: readonly TransferSummaryLine[] = currentPlan.balancingTransfers.map(
+            (transfer) => ({
+                fromMemberId: transfer.fromMemberId,
+                fromName: memberNameById.get(transfer.fromMemberId) ?? '',
+                toMemberId: transfer.toMemberId,
+                toName: memberNameById.get(transfer.toMemberId) ?? '',
+                amountCents: transfer.amountCents,
+            }),
         );
-        const balancing = currentPlan.balancingTransfer;
-        const member1Overloaded = currentPlan.member1DirectCents > currentPlan.member1TargetCents;
-        const transfer = balancing
-            ? {
-                  fromName: member1Overloaded ? name2 : name1,
-                  toName: member1Overloaded ? name1 : name2,
-                  amountCents: balancing.amountCents,
-              }
-            : null;
 
-        return { kind: 'plan', member1, member2, transfer };
+        return { kind: 'plan', members: memberLines, transfers };
     }
 
     private buildMemberLine(
+        memberId: string,
         name: string,
         bills: readonly AllocatedBill[],
         depositCents: MoneyCents,
@@ -67,6 +69,7 @@ export class TransferSummaryCardComponent {
         const activeNames = bills.filter((bill) => !bill.isSkipped).map((bill) => bill.name);
 
         return {
+            memberId,
             name,
             billNamesLabel: formatPolishList(activeNames),
             depositCents,

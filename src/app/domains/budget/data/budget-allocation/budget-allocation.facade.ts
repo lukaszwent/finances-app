@@ -18,8 +18,7 @@ export class BudgetAllocationFacade {
     private readonly householdStore = inject(HouseholdDirectoryStore);
 
     public readonly obligationsState = this.obligationsStore.state;
-    public readonly member1 = computed(() => this.householdStore.members()[0] ?? null);
-    public readonly member2 = computed(() => this.householdStore.members()[1] ?? null);
+    public readonly memberSummaries = this.incomeStore.memberSummaries;
     public readonly ratio = this.incomeStore.ratio;
     public readonly allocationPlan = computed<AllocationPlan | null>(() =>
         this.computeAllocationPlan(),
@@ -54,10 +53,9 @@ export class BudgetAllocationFacade {
     }
 
     private computeAllocationPlan(): AllocationPlan | null {
-        const firstMember = this.member1();
-        const secondMember = this.member2();
+        const summaries = this.memberSummaries();
 
-        if (!firstMember || !secondMember) {
+        if (summaries.length === 0) {
             return null;
         }
 
@@ -66,9 +64,10 @@ export class BudgetAllocationFacade {
             .map((obligation) => this.mapObligationToAllocationItem(obligation));
 
         return allocateMonthlyObligations({
-            member1Id: firstMember.id,
-            member2Id: secondMember.id,
-            weights: this.incomeStore.ratio().weights,
+            members: summaries.map((summary) => ({
+                memberId: summary.member.id,
+                weight: summary.weight,
+            })),
             obligations,
         });
     }
