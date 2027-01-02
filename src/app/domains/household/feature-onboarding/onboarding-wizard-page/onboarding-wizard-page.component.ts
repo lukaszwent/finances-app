@@ -15,6 +15,7 @@ import { HouseholdDirectoryStore } from '@finances-app/shared/data/household-dir
 import { MEMBER_COLOR_PALETTE } from '@finances-app/shared/data/member.model';
 import { FormActionsComponent } from '@finances-app/shared/ui-form-fields/form-actions/form-actions.component';
 import { notBlank } from '@finances-app/shared/util-forms/not-blank-validator/not-blank-validator';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 import { AccountFieldsGroupComponent } from '../../ui-account-fields-group/account-fields-group/account-fields-group.component';
 import { MemberFieldsGroupComponent } from '../../ui-member-fields-group/member-fields-group/member-fields-group.component';
 import {
@@ -61,7 +62,7 @@ export class OnboardingWizardPageComponent {
 
     protected readonly colorPalette = MEMBER_COLOR_PALETTE;
     protected readonly saving = signal(false);
-    protected readonly submitError = signal<string | null>(null);
+    protected readonly submitError = signal<Nullable<string>>(null);
     protected readonly membersModel = signal<OnboardingMemberDraft[]>(
         createInitialMembersDraft(MVP_ONBOARDING_MEMBER_COUNT),
     );

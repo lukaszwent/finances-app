@@ -1,3 +1,4 @@
+import { Nullable } from '../util-types/nullability.types';
 import { BaseEntity } from './base-entity.model';
 
 export const MIN_HOUSEHOLD_MEMBERS = 2;
@@ -8,7 +9,7 @@ export interface Member extends BaseEntity {
     name: string;
     colorHex: string;
     roleOrder: MemberRoleOrder;
-    defaultPersonalAccountId: string | null;
+    defaultPersonalAccountId: Nullable<string>;
 }
 
 export interface MemberColorOption {
@@ -20,7 +21,7 @@ export interface UpdateMemberInput {
     id: string;
     name: string;
     colorHex: string;
-    defaultPersonalAccountId?: string | null;
+    defaultPersonalAccountId?: Nullable<string>;
 }
 
 export const MEMBER_COLOR_PALETTE: readonly MemberColorOption[] = [

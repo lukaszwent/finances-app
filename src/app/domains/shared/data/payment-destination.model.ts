@@ -1,3 +1,4 @@
+import { Nullable } from '../util-types/nullability.types';
 import { BaseEntity } from './base-entity.model';
 
 export type PaymentDestinationKind = 'PERSONAL_ACCOUNT' | 'JOINT_ACCOUNT' | 'EXTERNAL_PAYEE';
@@ -5,7 +6,7 @@ export type PaymentDestinationKind = 'PERSONAL_ACCOUNT' | 'JOINT_ACCOUNT' | 'EXT
 export interface PaymentDestination extends BaseEntity {
     name: string;
     kind: PaymentDestinationKind;
-    ownerMemberId: string | null;
+    ownerMemberId: Nullable<string>;
     accountNumberOrHint: string;
 }
 
@@ -13,6 +14,6 @@ export interface SavePaymentDestinationInput {
     id?: string;
     name: string;
     kind: PaymentDestinationKind;
-    ownerMemberId: string | null;
+    ownerMemberId: Nullable<string>;
     accountNumberOrHint: string;
 }

@@ -9,6 +9,7 @@ import {
     queryRequired,
     setInputValue,
 } from '@finances-app/shared/util-testing/dom-test-helpers/dom-test-helpers';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OnboardingWizardPageComponent } from './onboarding-wizard-page.component';
 
@@ -47,7 +48,7 @@ class OnboardingWizardPageObject {
         );
     }
 
-    public get errorAlert(): HTMLElement | null {
+    public get errorAlert(): Nullable<HTMLElement> {
         return this.root.querySelector<HTMLElement>('[role="alert"]');
     }
 

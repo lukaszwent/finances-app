@@ -6,6 +6,7 @@ import {
     queryRequired,
     setInputValue,
 } from '@finances-app/shared/util-testing/dom-test-helpers/dom-test-helpers';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 import { describe, expect, it } from 'vitest';
 import { DestinationFormComponent } from './destination-form.component';
 
@@ -42,7 +43,7 @@ describe('DestinationFormComponent', () => {
 
     it('lets the user change the kind and the owner of an account', async () => {
         const fixture = TestBed.createComponent(DestinationFormComponent);
-        let submitted: SavePaymentDestinationInput | null = null;
+        let submitted: Nullable<SavePaymentDestinationInput> = null;
 
         fixture.componentRef.setInput('members', MEMBERS_FIXTURE);
         fixture.componentInstance.submitted.subscribe((value) => {

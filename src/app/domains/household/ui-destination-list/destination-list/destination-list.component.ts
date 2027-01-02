@@ -7,6 +7,7 @@ import {
     PaymentDestinationKind,
 } from '@finances-app/shared/data/payment-destination.model';
 import { EditDeleteActionsComponent } from '@finances-app/shared/ui-list/edit-delete-actions/edit-delete-actions.component';
+import { Nullable, Optional } from '@finances-app/shared/util-types/nullability.types';
 import { DestinationSection } from '../destination-list.types';
 
 @Component({
@@ -27,7 +28,7 @@ export class DestinationListComponent {
 
     protected readonly sections = computed(() => this.buildSections());
 
-    protected findOwner(ownerMemberId: string | null): Member | undefined {
+    protected findOwner(ownerMemberId: Nullable<string>): Optional<Member> {
         if (!ownerMemberId) {
             return undefined;
         }

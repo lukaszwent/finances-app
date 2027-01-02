@@ -1,6 +1,7 @@
 import { Component, input, output } from '@angular/core';
 import { FieldTree } from '@angular/forms/signals';
 import { TextFieldComponent } from '@finances-app/shared/ui-form-fields/text-field/text-field.component';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 
 @Component({
     selector: 'app-account-fields-group',
@@ -14,7 +15,7 @@ export class AccountFieldsGroupComponent {
     public readonly nameLabel = input.required<string>();
     public readonly nameTestId = input.required<string>();
     public readonly hintTestId = input.required<string>();
-    public readonly hint = input<string | null>(null);
+    public readonly hint = input<Nullable<string>>(null);
 
     public readonly nameEdited = output<void>();
 }

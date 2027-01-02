@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { StoragePersistenceState } from '../../data/storage-persistence.model';
 import { YearMonth } from '../../util-date/year-month.types';
 import { queryRequired } from '../../util-testing/dom-test-helpers/dom-test-helpers';
+import { Nullable } from '../../util-types/nullability.types';
 import { NavItem } from '../app-shell.model';
 import { AppShellComponent } from './app-shell.component';
 
@@ -59,7 +60,7 @@ class AppShellPageObject {
         this.root = fixture.nativeElement as HTMLElement;
     }
 
-    public get sidebar(): HTMLElement | null {
+    public get sidebar(): Nullable<HTMLElement> {
         return this.root.querySelector<HTMLElement>('mat-sidenav');
     }
 
@@ -69,7 +70,7 @@ class AppShellPageObject {
         return nav ? Array.from(nav.querySelectorAll<HTMLAnchorElement>('a')) : [];
     }
 
-    public get bottomNav(): HTMLElement | null {
+    public get bottomNav(): Nullable<HTMLElement> {
         return this.root.querySelector<HTMLElement>('nav[aria-label="Dolna nawigacja"]');
     }
 
@@ -79,7 +80,7 @@ class AppShellPageObject {
             : [];
     }
 
-    public get settingsLink(): HTMLAnchorElement | null {
+    public get settingsLink(): Nullable<HTMLAnchorElement> {
         return this.root.querySelector<HTMLAnchorElement>('a[aria-label="Ustawienia"]');
     }
 
@@ -91,11 +92,11 @@ class AppShellPageObject {
         return queryRequired<HTMLElement>(this.root, '[data-testid="projected-page"]');
     }
 
-    public get storageStatusFooter(): HTMLElement | null {
+    public get storageStatusFooter(): Nullable<HTMLElement> {
         return this.root.querySelector<HTMLElement>('mat-sidenav [aria-live="polite"]');
     }
 
-    public get storageRetryButton(): HTMLButtonElement | null {
+    public get storageRetryButton(): Nullable<HTMLButtonElement> {
         return this.storageStatusFooter?.querySelector<HTMLButtonElement>('button') ?? null;
     }
 

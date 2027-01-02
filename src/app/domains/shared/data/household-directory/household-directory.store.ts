@@ -1,4 +1,5 @@
 import { computed, inject, Service, signal } from '@angular/core';
+import { Nullable } from '../../util-types/nullability.types';
 import { CURRENT_DATE_PROVIDER } from '../active-month/active-month.store';
 import { Category, SaveCategoryInput } from '../category.model';
 import { createEntityMeta } from '../create-entity-meta/create-entity-meta';
@@ -20,7 +21,7 @@ export class HouseholdDirectoryStore {
     private readonly _members = signal<readonly Member[]>([]);
     private readonly _paymentDestinations = signal<readonly PaymentDestination[]>([]);
     private readonly _categories = signal<readonly Category[]>([]);
-    private inFlightLoad: Promise<void> | null = null;
+    private inFlightLoad: Nullable<Promise<void>> = null;
 
     public readonly state = this._state.asReadonly();
     public readonly members = this._members.asReadonly();

@@ -9,6 +9,7 @@ import {
     PaymentDestinationKind,
 } from '@finances-app/shared/data/payment-destination.model';
 import { queryRequired } from '@finances-app/shared/util-testing/dom-test-helpers/dom-test-helpers';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 import { describe, expect, it } from 'vitest';
 import { DestinationListComponent } from './destination-list.component';
 
@@ -125,7 +126,7 @@ describe('DestinationListComponent', () => {
 
     it('emits addRequested with the section kind when add button is clicked', async () => {
         const fixture = await setup({ jointAccounts: [JOINT_1, JOINT_2] });
-        let addedKind: PaymentDestinationKind | null = null;
+        let addedKind: Nullable<PaymentDestinationKind> = null;
 
         fixture.componentInstance.addRequested.subscribe((kind) => {
             addedKind = kind;
@@ -141,7 +142,7 @@ describe('DestinationListComponent', () => {
 
     it('emits editRequested when an item edit button is clicked', async () => {
         const fixture = await setup({ jointAccounts: [JOINT_1, JOINT_2] });
-        let edited: PaymentDestination | null = null;
+        let edited: Nullable<PaymentDestination> = null;
 
         fixture.componentInstance.editRequested.subscribe((dest) => {
             edited = dest;
@@ -157,7 +158,7 @@ describe('DestinationListComponent', () => {
 
     it('emits deleteRequested when an enabled item delete button is clicked', async () => {
         const fixture = await setup({ jointAccounts: [JOINT_1, JOINT_2] });
-        let deleted: PaymentDestination | null = null;
+        let deleted: Nullable<PaymentDestination> = null;
 
         fixture.componentInstance.deleteRequested.subscribe((dest) => {
             deleted = dest;
