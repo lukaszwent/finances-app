@@ -16,6 +16,7 @@ import {
     flushComponentUi,
     normalizeWhitespace,
 } from '@finances-app/shared/util-testing/dom-test-helpers/dom-test-helpers';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ObligationsRepository } from '../../data/obligations.repository';
 import { FakeObligationsRepository } from '../../data/obligations/obligations-repository.fake';
@@ -23,8 +24,8 @@ import { ObligationsManagePageComponent } from './obligations-manage-page.compon
 import { ObligationsManagePageObject } from './obligations-manage-page.po';
 
 describe('ObligationsManagePageComponent', () => {
-    let dialog: MatDialog | null = null;
-    let overlayContainer: OverlayContainer | null = null;
+    let dialog: Nullable<MatDialog> = null;
+    let overlayContainer: Nullable<OverlayContainer> = null;
 
     afterEach(() => {
         dialog?.closeAll();

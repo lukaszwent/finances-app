@@ -5,6 +5,7 @@ import {
 } from '@finances-app/shared/data/active-month/active-month.store';
 import { createEntityMeta } from '@finances-app/shared/data/create-entity-meta/create-entity-meta';
 import { YearMonth } from '@finances-app/shared/util-date/year-month.types';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 import { generateMonthObligations } from '../../util-obligations/generate-month-obligations/generate-month-obligations';
 import {
     ConfirmedHistoryEntry,
@@ -31,9 +32,9 @@ export class ObligationsStore {
     private readonly _state = signal<ObligationsState>({ status: 'idle' });
     private readonly _templates = signal<readonly ObligationTemplate[]>([]);
     private readonly _monthlyObligations = signal<readonly MonthlyObligation[]>([]);
-    private loadedMonth: YearMonth | null = null;
-    private inFlightMonth: YearMonth | null = null;
-    private inFlightLoad: Promise<void> | null = null;
+    private loadedMonth: Nullable<YearMonth> = null;
+    private inFlightMonth: Nullable<YearMonth> = null;
+    private inFlightLoad: Nullable<Promise<void>> = null;
     private loadToken = 0;
 
     public readonly activeMonth = this.activeMonthStore.activeMonth;
@@ -142,7 +143,7 @@ export class ObligationsStore {
     public async updateObligationAssignment(
         obligationId: string,
         payerMode: PayerAssignmentMode,
-        assignedMemberId: string | null,
+        assignedMemberId: Nullable<string>,
     ): Promise<MonthlyObligation> {
         if (payerMode === 'PINNED_MEMBER' && !assignedMemberId) {
             throw new Error('Wybierz domownika dla przypisanego zobowiązania.');

@@ -1,5 +1,6 @@
 import { YearMonth } from '@finances-app/shared/util-date/year-month.types';
 import { MoneyCents } from '@finances-app/shared/util-money/money.types';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 
 export type ObligationKind = 'FIXED_BILL' | 'VARIABLE_BILL' | 'JOINT_POOL';
 export type BillingCycle = 'MONTHLY' | 'BIMONTHLY' | 'QUARTERLY' | 'IRREGULAR';
@@ -17,7 +18,7 @@ export interface PlannableObligationTemplate {
     dueDayOfMonth: number;
     paymentDestinationId: string;
     payerAssignmentMode: PayerAssignmentMode;
-    pinnedMemberId: string | null;
+    pinnedMemberId: Nullable<string>;
     billingCycle: BillingCycle;
     variableStrategy: VariableStrategy;
     isActive: boolean;
@@ -28,12 +29,12 @@ export interface ConfirmedHistoryEntry {
     templateId: string;
     yearMonth: YearMonth;
     plannedAmountCents: MoneyCents;
-    actualAmountCents: MoneyCents | null;
+    actualAmountCents: Nullable<MoneyCents>;
     amountStatus: AmountStatus;
 }
 
 export interface ExistingMonthObligationRef {
-    templateId: string | null;
+    templateId: Nullable<string>;
 }
 
 export interface VariableBillEstimateResult {
@@ -53,7 +54,7 @@ export interface GeneratedMonthlyObligationDraft {
     actualAmountCents: null;
     amountStatus: AmountStatus;
     payerMode: PayerAssignmentMode;
-    assignedMemberId: string | null;
+    assignedMemberId: Nullable<string>;
     paymentStatus: PaymentStatus;
     paidAt: null;
     paymentNote: string;

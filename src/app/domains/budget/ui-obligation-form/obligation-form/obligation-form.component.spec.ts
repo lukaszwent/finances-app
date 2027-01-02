@@ -9,6 +9,7 @@ import {
     queryRequired,
     setInputValue,
 } from '@finances-app/shared/util-testing/dom-test-helpers/dom-test-helpers';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
     ObligationTemplate,
@@ -21,7 +22,7 @@ describe('ObligationFormComponent', () => {
         vi.restoreAllMocks();
     });
 
-    async function setup(template: ObligationTemplate | null = null): Promise<{
+    async function setup(template: Nullable<ObligationTemplate> = null): Promise<{
         fixture: ComponentFixture<ObligationFormComponent>;
         emitted: SaveObligationTemplateInput[];
     }> {

@@ -1,4 +1,5 @@
 import { YearMonth } from '@finances-app/shared/util-date/year-month.types';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 import { MonthlyObligation } from '../monthly-obligation.model';
 import { ObligationTemplate } from '../obligation-template.model';
 import { ObligationsRepository } from '../obligations.repository';
@@ -6,8 +7,8 @@ import { ObligationsRepository } from '../obligations.repository';
 export class FakeObligationsRepository extends ObligationsRepository {
     public templates: ObligationTemplate[] = [];
     public monthlyObligations: MonthlyObligation[] = [];
-    public failNextLoadWith: Error | null = null;
-    public failNextSaveWith: Error | null = null;
+    public failNextLoadWith: Nullable<Error> = null;
+    public failNextSaveWith: Nullable<Error> = null;
     public getActiveTemplatesCalls = 0;
 
     public async getActiveTemplates(): Promise<ObligationTemplate[]> {

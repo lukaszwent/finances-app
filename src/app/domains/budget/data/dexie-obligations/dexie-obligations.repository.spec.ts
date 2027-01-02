@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { FinancesDatabase } from '@finances-app/shared/data/finances-db/finances.db';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 import Dexie from 'dexie';
 import { IDBKeyRange, indexedDB } from 'fake-indexeddb';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -56,7 +57,7 @@ function createMonthlyObligation(overrides: Partial<MonthlyObligation> = {}): Mo
 }
 
 describe('DexieObligationsRepository', () => {
-    let db: FinancesDatabase | null = null;
+    let db: Nullable<FinancesDatabase> = null;
     let originalIndexedDb: typeof Dexie.dependencies.indexedDB;
     let originalIdbKeyRange: typeof Dexie.dependencies.IDBKeyRange;
 

@@ -10,6 +10,7 @@ import { SelectFieldComponent } from '@finances-app/shared/ui-form-fields/select
 import { TextFieldComponent } from '@finances-app/shared/ui-form-fields/text-field/text-field.component';
 import { YearMonth } from '@finances-app/shared/util-date/year-month.types';
 import { centsToPlnNumber } from '@finances-app/shared/util-money/cents-to-pln-number/cents-to-pln-number';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 import {
     ObligationTemplate,
     SaveObligationTemplateInput,
@@ -65,7 +66,7 @@ const VARIABLE_STRATEGY_OPTIONS: readonly SelectOption<VariableStrategy>[] = [
     styleUrl: './obligation-form.component.scss',
 })
 export class ObligationFormComponent {
-    public readonly template = input<ObligationTemplate | null>(null);
+    public readonly template = input<Nullable<ObligationTemplate>>(null);
     public readonly categories = input.required<readonly Category[]>();
     public readonly destinations = input.required<readonly PaymentDestination[]>();
     public readonly members = input.required<readonly Member[]>();

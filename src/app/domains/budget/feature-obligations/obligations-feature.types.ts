@@ -1,10 +1,11 @@
 import { WritableSignal } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 import { MonthlyObligation, RateUpdateScope } from '../data/monthly-obligation.model';
 import { ObligationTemplate } from '../data/obligation-template.model';
 
 export interface ObligationFormDialogData {
-    template: ObligationTemplate | null;
+    template: Nullable<ObligationTemplate>;
 }
 
 export interface RateUpdateScopeDialogData {

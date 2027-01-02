@@ -1,6 +1,7 @@
 import { BaseEntity } from '@finances-app/shared/data/base-entity.model';
 import { YearMonth } from '@finances-app/shared/util-date/year-month.types';
 import { MoneyCents } from '@finances-app/shared/util-money/money.types';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 import {
     AmountStatus,
     ObligationKind,
@@ -18,21 +19,21 @@ export type ObligationsState =
 
 export interface MonthlyObligation extends BaseEntity {
     yearMonth: YearMonth;
-    templateId: string | null;
+    templateId: Nullable<string>;
     name: string;
     categoryId: string;
     kind: ObligationKind;
     dueDate: string;
     paymentDestinationId: string;
     plannedAmountCents: MoneyCents;
-    actualAmountCents: MoneyCents | null;
+    actualAmountCents: Nullable<MoneyCents>;
     amountStatus: AmountStatus;
     payerMode: PayerAssignmentMode;
-    assignedMemberId: string | null;
+    assignedMemberId: Nullable<string>;
     paymentStatus: PaymentStatus;
-    paidAt: number | null;
+    paidAt: Nullable<number>;
     paymentNote: string;
-    deltaAdjustmentExpenseId: string | null;
+    deltaAdjustmentExpenseId: Nullable<string>;
 }
 
 export interface UpdateObligationAmountInput {

@@ -1,6 +1,7 @@
 import { BaseEntity } from '@finances-app/shared/data/base-entity.model';
 import { YearMonth } from '@finances-app/shared/util-date/year-month.types';
 import { MoneyCents } from '@finances-app/shared/util-money/money.types';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 import {
     BillingCycle,
     ObligationKind,
@@ -16,7 +17,7 @@ export interface ObligationTemplate extends BaseEntity {
     dueDayOfMonth: number;
     paymentDestinationId: string;
     payerAssignmentMode: PayerAssignmentMode;
-    pinnedMemberId: string | null;
+    pinnedMemberId: Nullable<string>;
     billingCycle: BillingCycle;
     variableStrategy: VariableStrategy;
     isActive: boolean;
@@ -32,7 +33,7 @@ export interface SaveObligationTemplateInput {
     dueDayOfMonth: number;
     paymentDestinationId: string;
     payerAssignmentMode: PayerAssignmentMode;
-    pinnedMemberId: string | null;
+    pinnedMemberId: Nullable<string>;
     billingCycle: BillingCycle;
     variableStrategy: VariableStrategy;
     isActive: boolean;

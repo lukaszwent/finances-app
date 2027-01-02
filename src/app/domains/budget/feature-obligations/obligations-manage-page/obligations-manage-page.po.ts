@@ -4,6 +4,7 @@ import {
     setInputValue,
     StableFixture,
 } from '@finances-app/shared/util-testing/dom-test-helpers/dom-test-helpers';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 
 export class ObligationsManagePageObject {
     private readonly fixture: StableFixture;
@@ -14,15 +15,15 @@ export class ObligationsManagePageObject {
         this.root = root;
     }
 
-    public get loadingSpinner(): HTMLElement | null {
+    public get loadingSpinner(): Nullable<HTMLElement> {
         return this.root.querySelector<HTMLElement>('mat-spinner');
     }
 
-    public get errorAlert(): HTMLElement | null {
+    public get errorAlert(): Nullable<HTMLElement> {
         return this.root.querySelector<HTMLElement>('[role="alert"]');
     }
 
-    public get backLink(): HTMLAnchorElement | null {
+    public get backLink(): Nullable<HTMLAnchorElement> {
         return this.root.querySelector<HTMLAnchorElement>('a[data-testid="back-to-budget"]');
     }
 
