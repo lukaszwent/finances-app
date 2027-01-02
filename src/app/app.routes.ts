@@ -4,6 +4,7 @@ import {
     householdNotConfiguredGuard,
 } from '@finances-app/shared/data/household-configured-guard/household-configured.guard';
 import { budgetIncomePreloadGuard } from './domains/budget/data/budget-income-preload-guard/budget-income-preload.guard';
+import { obligationsPreloadGuard } from './domains/budget/data/obligations-preload-guard/obligations-preload.guard';
 
 export const routes: Routes = [
     {
@@ -40,6 +41,7 @@ export const routes: Routes = [
             {
                 path: 'budget/obligations',
                 title: 'Zobowiązania — Finanse',
+                canActivate: [obligationsPreloadGuard],
                 loadComponent: () =>
                     import('./domains/budget/feature-obligations/obligations-manage-page/obligations-manage-page.component').then(
                         (m) => m.ObligationsManagePageComponent,

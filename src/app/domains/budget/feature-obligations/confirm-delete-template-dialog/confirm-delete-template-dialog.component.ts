@@ -8,9 +8,9 @@ import {
     MatDialogTitle,
 } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { runMutationWithSnackbar } from '@finances-app/shared/util-feedback/run-mutation-with-snackbar/run-mutation-with-snackbar';
 import { ObligationsStore } from '../../data/obligations/obligations.store';
 import { ConfirmDeleteTemplateDialogData } from '../obligations-feature.types';
-import { runObligationMutation } from '../run-obligation-mutation/run-obligation-mutation';
 
 @Component({
     selector: 'app-confirm-delete-template-dialog',
@@ -30,7 +30,7 @@ export class ConfirmDeleteTemplateDialogComponent {
     }
 
     protected async onConfirmDelete(): Promise<void> {
-        const success = await runObligationMutation({
+        const success = await runMutationWithSnackbar({
             action: () => this.obligationsStore.deleteTemplate(this.data.template.id),
             successMessage: 'Usunięto szablon zobowiązania.',
             snackBar: this.snackBar,

@@ -1,5 +1,5 @@
 import { Component, computed, effect, input, output, signal } from '@angular/core';
-import { form, maxLength, required, validate } from '@angular/forms/signals';
+import { form } from '@angular/forms/signals';
 import { MatButton } from '@angular/material/button';
 import { Category } from '@finances-app/shared/data/category.model';
 import { Member } from '@finances-app/shared/data/member.model';
@@ -9,7 +9,6 @@ import { SelectOption } from '@finances-app/shared/ui-form-fields/select-field.t
 import { SelectFieldComponent } from '@finances-app/shared/ui-form-fields/select-field/select-field.component';
 import { TextFieldComponent } from '@finances-app/shared/ui-form-fields/text-field/text-field.component';
 import { YearMonth } from '@finances-app/shared/util-date/year-month.types';
-import { notBlank } from '@finances-app/shared/util-forms/not-blank-validator/not-blank-validator';
 import { centsToPlnNumber } from '@finances-app/shared/util-money/cents-to-pln-number/cents-to-pln-number';
 import {
     ObligationTemplate,
@@ -31,9 +30,9 @@ import {
     PayerAssignmentMode,
     VariableStrategy,
 } from '../../util-obligations/obligation-planning.types';
+import { applyObligationFormValidation } from '../obligation-form-validators/obligation-form-validators';
 import { ObligationFormModel } from '../obligation-form.types';
 
-const MAX_NAME_LENGTH = 60;
 const KIND_OPTIONS: readonly SelectOption<ObligationKind>[] = [
     { value: 'FIXED_BILL', label: getObligationKindLabel('FIXED_BILL') },
     { value: 'VARIABLE_BILL', label: getObligationKindLabel('VARIABLE_BILL') },
@@ -101,7 +100,9 @@ export class ObligationFormComponent {
         billingCycle: 'MONTHLY',
         variableStrategy: 'ESTIMATE_THEN_ACTUAL',
     });
-    protected readonly obligationForm = this.createObligationForm();
+    protected readonly obligationForm = form(this.model, (path) =>
+        applyObligationFormValidation(path),
+    );
     protected readonly isVariableBill = computed(() => this.model().kind === 'VARIABLE_BILL');
     protected readonly showPayerMode = computed(
         () =>
@@ -155,46 +156,6 @@ export class ObligationFormComponent {
             variableStrategy,
             isActive: existing ? existing.isActive : true,
             activeFromMonth: existing ? existing.activeFromMonth : this.defaultMonth(),
-        });
-    }
-
-    private createObligationForm() {
-        return form(this.model, (path) => {
-            required(path.name, { message: 'Nazwa jest wymagana.' });
-            validate(path.name, notBlank('Nazwa jest wymagana.'));
-            maxLength(path.name, MAX_NAME_LENGTH, { message: 'Maksymalnie 60 znaków.' });
-            required(path.categoryId, { message: 'Wybierz kategorię.' });
-            required(path.paymentDestinationId, { message: 'Wybierz miejsce płatności.' });
-            validate(path.amountPln, ({ value }) => {
-                if (parseNonNegativePlnCents(value()) === null) {
-                    return { kind: 'invalidAmount', message: 'Podaj poprawną kwotę (np. 350,00).' };
-                }
-
-                return null;
-            });
-            validate(path.dueDayOfMonth, ({ value }) => {
-                if (parseDueDayOfMonth(value()) === null) {
-                    return { kind: 'invalidDueDay', message: 'Podaj dzień od 1 do 31.' };
-                }
-
-                return null;
-            });
-            validate(path.pinnedMemberId, ({ value, valueOf }) => {
-                const isForcedJoint =
-                    valueOf(path.kind) === 'JOINT_POOL' ||
-                    (valueOf(path.kind) === 'VARIABLE_BILL' &&
-                        valueOf(path.variableStrategy) === 'MONTHLY_RESERVE');
-
-                if (
-                    !isForcedJoint &&
-                    valueOf(path.payerAssignmentMode) === 'PINNED_MEMBER' &&
-                    value().trim().length === 0
-                ) {
-                    return { kind: 'requiredMember', message: 'Wybierz domownika.' };
-                }
-
-                return null;
-            });
         });
     }
 

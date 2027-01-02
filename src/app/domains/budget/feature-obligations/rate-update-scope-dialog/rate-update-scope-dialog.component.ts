@@ -11,12 +11,12 @@ import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { FormActionsComponent } from '@finances-app/shared/ui-form-fields/form-actions/form-actions.component';
 import { TextFieldComponent } from '@finances-app/shared/ui-form-fields/text-field/text-field.component';
+import { runMutationWithSnackbar } from '@finances-app/shared/util-feedback/run-mutation-with-snackbar/run-mutation-with-snackbar';
 import { centsToPlnNumber } from '@finances-app/shared/util-money/cents-to-pln-number/cents-to-pln-number';
 import { RateUpdateScope } from '../../data/monthly-obligation.model';
 import { ObligationsStore } from '../../data/obligations/obligations.store';
 import { parseNonNegativePlnCents } from '../../util-obligations/obligation-input-parsers/obligation-input-parsers';
 import { RateUpdateFormModel, RateUpdateScopeDialogData } from '../obligations-feature.types';
-import { runObligationMutation } from '../run-obligation-mutation/run-obligation-mutation';
 
 @Component({
     selector: 'app-rate-update-scope-dialog',
@@ -68,7 +68,7 @@ export class RateUpdateScopeDialogComponent {
         const effectiveScope: RateUpdateScope = this.data.obligation.templateId
             ? current.scope
             : 'CURRENT_MONTH_ONLY';
-        const success = await runObligationMutation({
+        const success = await runMutationWithSnackbar({
             action: () =>
                 this.obligationsStore.updateObligationAmount({
                     obligationId: this.data.obligation.id,

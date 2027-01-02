@@ -8,6 +8,7 @@ import { RouterLink } from '@angular/router';
 import { ActiveMonthStore } from '@finances-app/shared/data/active-month/active-month.store';
 import { HouseholdDirectoryStore } from '@finances-app/shared/data/household-directory/household-directory.store';
 import { MonthPickerComponent } from '@finances-app/shared/ui-month-picker/month-picker/month-picker.component';
+import { runMutationWithSnackbar } from '@finances-app/shared/util-feedback/run-mutation-with-snackbar/run-mutation-with-snackbar';
 import { MonthlyObligation, ObligationsState } from '../../data/monthly-obligation.model';
 import { ObligationTemplate } from '../../data/obligation-template.model';
 import { ObligationsStore } from '../../data/obligations/obligations.store';
@@ -21,7 +22,6 @@ import {
     RateUpdateScopeDialogData,
 } from '../obligations-feature.types';
 import { RateUpdateScopeDialogComponent } from '../rate-update-scope-dialog/rate-update-scope-dialog.component';
-import { runObligationMutation } from '../run-obligation-mutation/run-obligation-mutation';
 
 @Component({
     selector: 'app-obligations-manage-page',
@@ -54,11 +54,6 @@ export class ObligationsManagePageComponent {
     protected readonly members = this.householdStore.members;
     protected readonly saving = signal(false);
     protected readonly pageState = computed<ObligationsState>(() => this.resolvePageState());
-
-    constructor() {
-        void this.obligationsStore.ensureLoaded();
-        void this.householdStore.ensureLoaded();
-    }
 
     protected onRetryLoad(): void {
         void this.obligationsStore.reload();
@@ -106,7 +101,7 @@ export class ObligationsManagePageComponent {
     }
 
     protected async onActivateSkipped(obligation: MonthlyObligation): Promise<void> {
-        await runObligationMutation({
+        await runMutationWithSnackbar({
             action: () => this.obligationsStore.activateSkippedObligation(obligation.id),
             successMessage: `Aktywowano cykl dla: ${obligation.name}.`,
             snackBar: this.snackBar,

@@ -6,6 +6,7 @@ import { provideRouter } from '@angular/router';
 import { CURRENT_DATE_PROVIDER } from '@finances-app/shared/data/active-month/active-month.store';
 import { HouseholdDirectoryRepository } from '@finances-app/shared/data/household-directory.repository';
 import { FakeHouseholdDirectoryRepository } from '@finances-app/shared/data/household-directory/household-directory-repository.fake';
+import { HouseholdDirectoryStore } from '@finances-app/shared/data/household-directory/household-directory.store';
 import {
     createCategory,
     createMember,
@@ -90,6 +91,8 @@ describe('ObligationsManagePageComponent', () => {
 
         dialog = TestBed.inject(MatDialog);
         overlayContainer = TestBed.inject(OverlayContainer);
+
+        await TestBed.inject(HouseholdDirectoryStore).ensureLoaded();
 
         const fixture = TestBed.createComponent(ObligationsManagePageComponent);
         const po = new ObligationsManagePageObject(fixture, fixture.nativeElement as HTMLElement);
