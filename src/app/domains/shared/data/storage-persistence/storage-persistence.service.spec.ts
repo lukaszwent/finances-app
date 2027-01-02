@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
+import { Nullable } from '../../util-types/nullability.types';
 import { StorageManagerLike } from '../storage-persistence.model';
 import { STORAGE_MANAGER, StoragePersistenceService } from './storage-persistence.service';
 
 describe('StoragePersistenceService', () => {
-    function setup(storageManager: StorageManagerLike | null): StoragePersistenceService {
+    function setup(storageManager: Nullable<StorageManagerLike>): StoragePersistenceService {
         TestBed.configureTestingModule({
             providers: [{ provide: STORAGE_MANAGER, useValue: storageManager }],
         });

@@ -9,6 +9,7 @@ import {
     queryRequired,
     setInputValue,
 } from '@finances-app/shared/util-testing/dom-test-helpers/dom-test-helpers';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 import { describe, expect, it } from 'vitest';
 import { MemberFormComponent } from './member-form.component';
 
@@ -62,7 +63,7 @@ describe('MemberFormComponent', () => {
     it('emits updated members when name and color swatch are changed', async () => {
         const fixture = await setup();
         const el = fixture.nativeElement as HTMLElement;
-        let emitted: readonly UpdateMemberInput[] | null = null;
+        let emitted: Nullable<readonly UpdateMemberInput[]> = null;
 
         fixture.componentInstance.saveMembers.subscribe((value) => {
             emitted = value;
@@ -104,7 +105,7 @@ describe('MemberFormComponent', () => {
         ];
         const fixture = await setup(threeMembers);
         const el = fixture.nativeElement as HTMLElement;
-        let emitted: readonly UpdateMemberInput[] | null = null;
+        let emitted: Nullable<readonly UpdateMemberInput[]> = null;
 
         fixture.componentInstance.saveMembers.subscribe((value) => {
             emitted = value;

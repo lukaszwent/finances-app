@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Category } from '@finances-app/shared/data/category.model';
 import { createCategory } from '@finances-app/shared/data/household-test-factories/household-test-factories';
 import { queryRequired } from '@finances-app/shared/util-testing/dom-test-helpers/dom-test-helpers';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 import { describe, expect, it } from 'vitest';
 import { CategoryManagerComponent } from './category-manager.component';
 
@@ -77,7 +78,7 @@ describe('CategoryManagerComponent', () => {
 
     it('emits editRequested for a system category when its edit button is clicked', async () => {
         const fixture = await setup();
-        let edited: Category | null = null;
+        let edited: Nullable<Category> = null;
 
         fixture.componentInstance.editRequested.subscribe((category) => {
             edited = category;
@@ -93,7 +94,7 @@ describe('CategoryManagerComponent', () => {
 
     it('emits deleteRequested for a custom category when its delete button is clicked', async () => {
         const fixture = await setup();
-        let deleted: Category | null = null;
+        let deleted: Nullable<Category> = null;
 
         fixture.componentInstance.deleteRequested.subscribe((category) => {
             deleted = category;

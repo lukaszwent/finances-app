@@ -10,6 +10,7 @@ import {
 } from '@finances-app/shared/data/category.model';
 import { FormActionsComponent } from '@finances-app/shared/ui-form-fields/form-actions/form-actions.component';
 import { TextFieldComponent } from '@finances-app/shared/ui-form-fields/text-field/text-field.component';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 
 const MAX_CATEGORY_NAME_LENGTH = 40;
 
@@ -20,7 +21,7 @@ const MAX_CATEGORY_NAME_LENGTH = 40;
     styleUrl: './category-form.component.scss',
 })
 export class CategoryFormComponent {
-    public readonly category = input<Category | null>(null);
+    public readonly category = input<Nullable<Category>>(null);
     public readonly iconOptions = input<readonly CategoryIconOption[]>(CATEGORY_ICON_OPTIONS);
     public readonly existingNames = input<readonly string[]>([]);
     public readonly saving = input(false);

@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MEMBER_COLOR_PALETTE } from '@finances-app/shared/data/member.model';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 import { describe, expect, it } from 'vitest';
 import { ColorSwatchPickerComponent } from './color-swatch-picker.component';
 
@@ -33,7 +34,7 @@ describe('ColorSwatchPickerComponent', () => {
     it('emits colorSelected with clicked swatch hex', async () => {
         const fixture = await setup(MEMBER_COLOR_PALETTE[0].hex);
         const el = fixture.nativeElement as HTMLElement;
-        let emitted: string | null = null;
+        let emitted: Nullable<string> = null;
 
         fixture.componentInstance.colorSelected.subscribe((hex) => {
             emitted = hex;

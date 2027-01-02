@@ -12,6 +12,7 @@ import { SelectOption } from '@finances-app/shared/ui-form-fields/select-field.t
 import { SelectFieldComponent } from '@finances-app/shared/ui-form-fields/select-field/select-field.component';
 import { TextFieldComponent } from '@finances-app/shared/ui-form-fields/text-field/text-field.component';
 import { notBlank } from '@finances-app/shared/util-forms/not-blank-validator/not-blank-validator';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 import { DestinationFormModel } from '../destination-form.types';
 
 const MAX_NAME_LENGTH = 50;
@@ -29,7 +30,7 @@ const KIND_OPTIONS: readonly SelectOption<PaymentDestinationKind>[] = [
     styleUrl: './destination-form.component.scss',
 })
 export class DestinationFormComponent {
-    public readonly destination = input<PaymentDestination | null>(null);
+    public readonly destination = input<Nullable<PaymentDestination>>(null);
     public readonly initialKind = input<PaymentDestinationKind>('EXTERNAL_PAYEE');
     public readonly members = input.required<readonly Member[]>();
     public readonly saving = input(false);

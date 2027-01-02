@@ -2,6 +2,7 @@ import {
     PaymentDestination,
     PaymentDestinationKind,
 } from '@finances-app/shared/data/payment-destination.model';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 
 export interface DestinationSection {
     kind: PaymentDestinationKind;
@@ -11,5 +12,5 @@ export interface DestinationSection {
     items: readonly PaymentDestination[];
     showOwnerMeta: boolean;
     canDelete: boolean;
-    deleteBlockedHint: string | null;
+    deleteBlockedHint: Nullable<string>;
 }

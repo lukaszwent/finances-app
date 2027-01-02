@@ -1,3 +1,4 @@
+import { Nullable } from '../../util-types/nullability.types';
 import { Category } from '../category.model';
 import {
     buildActiveSnapshot,
@@ -13,7 +14,7 @@ export class FakeHouseholdDirectoryRepository extends HouseholdDirectoryReposito
     public members: Member[] = [];
     public paymentDestinations: PaymentDestination[] = [];
     public categories: Category[] = [];
-    public failNextLoadWith: Error | null = null;
+    public failNextLoadWith: Nullable<Error> = null;
     public seedCalls = 0;
 
     public async seedDefaultCategoriesIfNeeded(now = Date.now()): Promise<void> {

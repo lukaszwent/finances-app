@@ -3,14 +3,15 @@ import {
     PaymentDestination,
     PaymentDestinationKind,
 } from '@finances-app/shared/data/payment-destination.model';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 
 export interface DestinationDialogData {
-    readonly destination: PaymentDestination | null;
+    readonly destination: Nullable<PaymentDestination>;
     readonly initialKind: PaymentDestinationKind;
 }
 
 export interface CategoryDialogData {
-    readonly category: Category | null;
+    readonly category: Nullable<Category>;
 }
 
 export type DeleteTarget =

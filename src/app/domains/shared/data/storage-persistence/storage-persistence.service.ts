@@ -1,7 +1,8 @@
 import { computed, inject, InjectionToken, Service, signal } from '@angular/core';
+import { Nullable } from '../../util-types/nullability.types';
 import { StorageManagerLike, StoragePersistenceState } from '../storage-persistence.model';
 
-export const STORAGE_MANAGER = new InjectionToken<StorageManagerLike | null>('STORAGE_MANAGER', {
+export const STORAGE_MANAGER = new InjectionToken<Nullable<StorageManagerLike>>('STORAGE_MANAGER', {
     providedIn: 'root',
     factory: () => globalThis.navigator?.storage ?? null,
 });

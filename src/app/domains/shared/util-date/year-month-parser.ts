@@ -1,3 +1,4 @@
+import { Optional } from '../util-types/nullability.types';
 import { MonthNumber, YearMonth } from './year-month.types';
 
 const MONTH_NUMBERS: readonly MonthNumber[] = [
@@ -16,7 +17,7 @@ const MONTH_NUMBERS: readonly MonthNumber[] = [
 ];
 
 export function toYearMonth(year: number, monthIndexZeroBased: number): YearMonth {
-    const month: MonthNumber | undefined = MONTH_NUMBERS[monthIndexZeroBased];
+    const month: Optional<MonthNumber> = MONTH_NUMBERS[monthIndexZeroBased];
 
     if (!month) {
         throw new Error(`Invalid month index: ${monthIndexZeroBased}`);

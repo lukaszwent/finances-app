@@ -8,6 +8,7 @@ import { FakeHouseholdDirectoryRepository } from '@finances-app/shared/data/hous
 import { HouseholdDirectoryStore } from '@finances-app/shared/data/household-directory/household-directory.store';
 import { createOnboardingPayload } from '@finances-app/shared/data/household-test-factories/household-test-factories';
 import { flushComponentUi } from '@finances-app/shared/util-testing/dom-test-helpers/dom-test-helpers';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HouseholdSetupPageComponent } from './household-setup-page.component';
 import { HouseholdSetupPageObject } from './household-setup-page.po';
@@ -20,8 +21,8 @@ interface SetupOptions {
 }
 
 describe('HouseholdSetupPageComponent', () => {
-    let overlayContainer: OverlayContainer | null = null;
-    let dialog: MatDialog | null = null;
+    let overlayContainer: Nullable<OverlayContainer> = null;
+    let dialog: Nullable<MatDialog> = null;
 
     afterEach(() => {
         dialog?.closeAll();
@@ -35,7 +36,7 @@ describe('HouseholdSetupPageComponent', () => {
         const repo = new FakeHouseholdDirectoryRepository();
         const shouldSeed = options.seedOnboarding ?? true;
         const shouldPreload = options.preload ?? true;
-        let resolveDeferredLoad: ((snapshot: HouseholdDirectorySnapshot) => void) | null = null;
+        let resolveDeferredLoad: Nullable<(snapshot: HouseholdDirectorySnapshot) => void> = null;
 
         if (shouldSeed) {
             await repo.completeOnboarding(createOnboardingPayload());

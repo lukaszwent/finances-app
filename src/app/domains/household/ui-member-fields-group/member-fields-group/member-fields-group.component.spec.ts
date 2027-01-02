@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { form } from '@angular/forms/signals';
 import { MEMBER_COLOR_PALETTE } from '@finances-app/shared/data/member.model';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 import { describe, expect, it } from 'vitest';
 import { MemberFieldsGroupComponent } from './member-fields-group.component';
 
@@ -22,7 +23,7 @@ import { MemberFieldsGroupComponent } from './member-fields-group.component';
     `,
 })
 class TestHostComponent {
-    public lastSelectedColor: string | null = null;
+    public lastSelectedColor: Nullable<string> = null;
     protected readonly nameModel = signal('Jan');
     protected readonly nameForm = form(this.nameModel);
     protected readonly selectedColor = signal(MEMBER_COLOR_PALETTE[0].hex);
