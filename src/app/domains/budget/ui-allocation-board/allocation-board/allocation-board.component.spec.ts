@@ -5,6 +5,7 @@ import {
     normalizeWhitespace,
     queryRequired,
 } from '@finances-app/shared/util-testing/dom-test-helpers/dom-test-helpers';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AllocationPlan } from '../../util-allocation/allocation.types';
 import { AllocationBoardMember, PinToMemberEvent } from '../allocation-board.types';
@@ -144,7 +145,7 @@ const THREE_MEMBER_PLAN: AllocationPlan = {
 };
 
 describe('AllocationBoardComponent', () => {
-    let overlayContainer: OverlayContainer | null = null;
+    let overlayContainer: Nullable<OverlayContainer> = null;
 
     afterEach(() => {
         overlayContainer?.getContainerElement().replaceChildren();

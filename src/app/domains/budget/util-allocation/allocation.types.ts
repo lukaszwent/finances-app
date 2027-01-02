@@ -1,4 +1,5 @@
 import { MoneyCents } from '@finances-app/shared/util-money/money.types';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 
 export type ObligationKind = 'FIXED_BILL' | 'VARIABLE_BILL' | 'JOINT_POOL';
 export type ObligationPayerMode = 'AUTO' | 'PINNED_MEMBER' | 'JOINT_ACCOUNT';
@@ -14,9 +15,9 @@ export interface AllocationObligationItem {
     name: string;
     kind: ObligationKind;
     payerMode: ObligationPayerMode;
-    assignedMemberId: string | null;
+    assignedMemberId: Nullable<string>;
     plannedAmountCents: MoneyCents;
-    actualAmountCents: MoneyCents | null;
+    actualAmountCents: Nullable<MoneyCents>;
     amountStatus: ObligationAmountStatus;
 }
 

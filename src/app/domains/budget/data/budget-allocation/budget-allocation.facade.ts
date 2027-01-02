@@ -1,5 +1,6 @@
 import { computed, inject, Service } from '@angular/core';
 import { HouseholdDirectoryStore } from '@finances-app/shared/data/household-directory/household-directory.store';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 import { allocateMonthlyObligations } from '../../util-allocation/allocate-monthly-obligations/allocate-monthly-obligations';
 import {
     AllocationObligationItem,
@@ -20,7 +21,7 @@ export class BudgetAllocationFacade {
     public readonly obligationsState = this.obligationsStore.state;
     public readonly memberSummaries = this.incomeStore.memberSummaries;
     public readonly ratio = this.incomeStore.ratio;
-    public readonly allocationPlan = computed<AllocationPlan | null>(() =>
+    public readonly allocationPlan = computed<Nullable<AllocationPlan>>(() =>
         this.computeAllocationPlan(),
     );
 
@@ -52,7 +53,7 @@ export class BudgetAllocationFacade {
         await this.obligationsStore.updateObligationAssignment(obligationId, 'JOINT_ACCOUNT', null);
     }
 
-    private computeAllocationPlan(): AllocationPlan | null {
+    private computeAllocationPlan(): Nullable<AllocationPlan> {
         const summaries = this.memberSummaries();
 
         if (summaries.length === 0) {

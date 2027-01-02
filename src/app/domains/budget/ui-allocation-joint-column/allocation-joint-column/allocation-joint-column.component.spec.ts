@@ -5,6 +5,7 @@ import {
     normalizeWhitespace,
     queryRequired,
 } from '@finances-app/shared/util-testing/dom-test-helpers/dom-test-helpers';
+import { Nullable } from '@finances-app/shared/util-types/nullability.types';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
     AllocationBoardMemberRef,
@@ -39,7 +40,7 @@ const JOINT_BILLS: readonly AllocatedBill[] = [
 ];
 
 describe('AllocationJointColumnComponent', () => {
-    let overlayContainer: OverlayContainer | null = null;
+    let overlayContainer: Nullable<OverlayContainer> = null;
 
     afterEach(() => {
         overlayContainer?.getContainerElement().replaceChildren();
